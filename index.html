@@ -479,6 +479,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .ncx{border:0;background:none;font-size:22px;line-height:1;color:var(--mute);padding:2px 6px;min-height:0;box-shadow:none}
 #newsMini{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:3px;font-size:14px}#newsMini li{display:flex;gap:8px;align-items:center}#newsMini li i{font-style:normal;width:20px;text-align:center}#newsMini li.more{color:var(--mute);font-size:13px;padding-left:28px}
 .nclink{border:0;background:none;padding:4px 0;min-height:0;box-shadow:none;color:light-dark(#a87400,#f2b632);font-weight:700;font-size:13px}
+.herogo{display:inline-block;margin-top:6px;min-height:0;padding:6px 12px;border-radius:999px;border:0;background:#f2b632;color:#1e2a4f;font-weight:800;font-size:13px;box-shadow:none}
 /* ---- Quartale ---- */
 .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .qc{display:grid;gap:3px;text-align:left;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;min-height:0;box-shadow:none}
@@ -1405,6 +1406,9 @@ function migrate(d){
     if (hit.length === 5) hit.forEach(c => c.budget = 0);
   }
   if (Array.isArray(d.cats)) d._qz = 1;
+  if (!d._ia && Array.isArray(d.rec) && Array.isArray(d.incPlan)){ // ältere Einrichtungen: Gehalt aus der Einrichtung automatisch buchen
+    d.rec.forEach(r => { if (r.kind === 'in' && r.mode === 'ask' && !r.note && d.incPlan.some(pl => pl.src === r.src && pl.by === r.by && pl.amt === r.amt)) r.mode = 'auto'; });
+    d._ia = 1; }
   if (!Array.isArray(d.people) || !d.people.length) d.people = [{id:'me', name:'Ich', income:+d.income || 0, share:100, color:'#2c3c73'}];
   if (!Array.isArray(d.settle)) d.settle = [];
   if (!Array.isArray(d.debts)) d.debts = [];
@@ -1586,14 +1590,15 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-tipo
 const QUAK = ['Quak!', 'Gut notiert.', 'Ommm.', 'Kröte gezählt.', 'Weiter so.'];
 function rOv(){
   const y = Y(), m = M(), t = monthTotals(y, m), r = t.budget ? t.spent/t.budget : (t.spent ? 1 : 0);
-  const noBud = !t.budget;
-  $('heroLbl').textContent = (noBud ? 'Ausgegeben im ' : t.left >= 0 ? 'Noch frei im ' : 'Überzogen im ') + MONTHS[m] + (multi() && who !== 'all' ? ' · ' + ownerLbl(who) : '');
-  $('heroBig').textContent = fm(noBud ? t.spent : Math.abs(t.left));
-  $('heroBig').style.color = t.left < 0 && !noBud ? 'var(--bad)' : '';
+  const noBud = !t.budget, preStart = S.startYM && ymOf(y, m) < S.startYM;
+  $('heroLbl').textContent = (noBud || preStart ? 'Ausgegeben im ' : t.left >= 0 ? 'Noch frei im ' : 'Überzogen im ') + MONTHS[m] + (multi() && who !== 'all' ? ' · ' + ownerLbl(who) : '');
+  $('heroBig').textContent = fm(noBud || preStart ? t.spent : Math.abs(t.left));
+  $('heroBig').style.color = t.left < 0 && !noBud && !preStart ? 'var(--bad)' : '';
   $('heroBar').style.width = pct(r); $('heroBar').className = cls(r);
-  $('heroSpent').textContent = noBud ? '' : fm(t.spent) + ' ausgegeben (' + Math.round(r*100) + ' % vom Budget' + (t.fixSpent ? ', davon ' + fm0(t.fixSpent) + ' Fixkosten' : '') + ')' + (t.moved ? ' · ' + fm0(t.moved) + ' in Töpfe' : '');
+  $('heroSpent').textContent = noBud || preStart ? '' : fm(t.spent) + ' ausgegeben (' + Math.round(r*100) + ' % vom Budget' + (t.fixSpent ? ', davon ' + fm0(t.fixSpent) + ' Fixkosten' : '') + ')' + (t.moved ? ' · ' + fm0(t.moved) + ' in Töpfe' : '');
   const carried = sum(S.cats.filter(c => c.per==='m' && inScope(c)), c => carry(c,y,m));
-  $('heroBudget').textContent = noBud ? 'Noch kein Budget festgelegt. Das machst du unter „Budgets“ oder über „Einrichten“.' : 'Monatsbudget ' + fm0(t.budget) + (Math.round(carried) ? ' (inkl. ' + (carried > 0 ? '+' : '') + fm0(carried) + ' Übertrag)' : '');
+  if (preStart){ const [sy, sm] = S.startYM.split('-').map(Number); $('heroBudget').innerHTML = 'Dein Budget startet im ' + MONTHS[sm - 1] + ' ' + sy + '. Ab dann zählen auch Gehalt und Daueraufträge. <button type="button" class="herogo" id="heroGo">Zum ' + MONTHS[sm - 1] + '</button>'; $('heroGo').onclick = () => { cur = new Date(sy, sm - 1, 1); render(); }; }
+  else $('heroBudget').textContent = noBud ? 'Noch kein Budget festgelegt. Das machst du unter „Budgets“ oder über „Einrichten“.' : 'Monatsbudget ' + fm0(t.budget) + (Math.round(carried) ? ' (inkl. ' + (carried > 0 ? '+' : '') + fm0(carried) + ' Übertrag)' : '');
   const now = new Date(), isCur = now.getFullYear() === y && now.getMonth() === m, isPast = new Date(y, m+1, 1) <= now;
   const dim = new Date(y, m+1, 0).getDate();
   // Soll-Marke: Fixkosten fallen am Monatsanfang an, variable Ausgaben verteilen sich über den Monat
@@ -2813,7 +2818,7 @@ function freshStart(){
   S.fresh = 1; S._ts = 0; save(true); obInit();
 }
 function quickStart(msg){
-  obInit(); const n = new Date(); ob.startYM = ymOf(n.getFullYear(), n.getMonth()); ob.inc = {}; obCats(); ob.budTouched = ob.budTouched || {}; Object.entries(ob.cats).forEach(([n, k]) => { k.bud = ''; ob.budTouched[n] = 1; }); // ohne Einrichtung kein vorgeschlagenes Budget obApply(true, msg);
+  obInit(); const n = new Date(); ob.startYM = ymOf(n.getFullYear(), n.getMonth()); ob.inc = {}; obCats(); ob.budTouched = ob.budTouched || {}; Object.entries(ob.cats).forEach(([n, k]) => { k.bud = ''; ob.budTouched[n] = 1; }); obApply(true, msg); // ohne Einrichtung kein vorgeschlagenes Budget
 }
 function obApply(quick, msg, silent){
   const n = obAd(), sh = Math.max(0, Math.min(100, +num(ob.share) || 50));
@@ -2837,7 +2842,7 @@ function obApply(quick, msg, silent){
   const rec = []; const r0 = ob.startYM;
   cats.filter(c => c.fix && c.budget > 0 && c.name !== 'Abos').forEach(c => rec.push({id:uid(), kind:'out', amt:c.budget, day:1, every:1, from:r0, mode:'ask', note:c.name, cat:c.id, done:[]}));
   { const ac = cats.find(c => c.name === 'Abos'); if (ac) Object.entries(ob.abos).filter(([,a]) => a.on && a.per !== 'y' && pos(a.amt) > 0).forEach(([n, a]) => rec.push({id:uid(), kind:'out', amt:pos(a.amt), day:1, every:1, from:r0, mode:'ask', note:n, cat:ac.id, done:[]})); }
-  incPlan.forEach(pl => rec.push({id:uid(), kind:'in', amt:pl.amt, day:1, every:1, from:r0, mode:'ask', note:'', src:pl.src, by:pl.by, done:[]}));
+  incPlan.forEach(pl => rec.push({id:uid(), kind:'in', amt:pl.amt, day:1, every:1, from:r0, mode:'auto' /* Gehalt aus der Einrichtung zählt sofort, ohne Bestätigung */, note:'', src:pl.src, by:pl.by, done:[]}));
   if (ob.inc.Gehalt?.on) (ob.inc13 || []).slice(0, n).forEach((t, i) => { if (!t?.on) return; const a = pos(t.amt) || pos(ob.inc.Gehalt.amt[i]); if (!(a > 0)) return;
     const [sy0, sm0] = r0.split('-').map(Number), m13 = +t.m || 0, y13 = (m13 + 1) >= sm0 ? sy0 : sy0 + 1;
     if (!srcs.includes('13. Gehalt')) srcs.splice(Math.max(0, srcs.indexOf('Sonstiges')), 0, '13. Gehalt');
