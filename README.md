@@ -23,3 +23,7 @@ Beide Dateien enthalten erfundene Zahlen.
 
 - `Beispiel-Budget.xlsx`: Kategorie/Zeitraum/Betrag mit Formelspalte und Summenzeile, Monatsplan Jan–Dez, Ausgabenliste, Sparziele.
 - `Beispiel-Formeln.xlsx`: Formeln mit Blattbezügen, WENN, RUNDEN und Summen.
+
+## Schriften
+
+Eingebettet sind [Fredoka](https://fonts.google.com/specimen/Fredoka) und [Nunito](https://fonts.google.com/specimen/Nunito), beide unter der SIL Open Font License 1.1.
