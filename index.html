@@ -138,7 +138,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 @media(max-width:480px){.donut{grid-template-columns:minmax(0,1fr)}.donut svg{max-width:220px;margin:0 auto}}
 .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .m12{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:12;max-width:calc(100% - 40px)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:12;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}
+.toast #toastT{flex:1;min-width:0}
 .toast.on{display:flex}
 .toast button{min-height:36px;background:transparent;color:var(--acc);border-color:var(--acc)}
 .empty{padding:20px 0;color:var(--mute)}
@@ -380,7 +381,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .dq button.on{background:light-dark(#1e2a4f,#aab8ee);color:light-dark(#fff,#10162d);border-color:transparent}
 .dcal input{min-height:40px;padding:0 10px;border-radius:12px;font:inherit;font-size:15px;max-width:150px}
 .dlbl{margin-top:-6px}
-@media(max-width:380px){.dq [data-dq="2"]{display:none}.dcal input{max-width:128px;padding:0 6px;font-size:14px}.dq button{padding:0 10px}}
+@media(max-width:430px){.dq [data-dq="2"]{display:none}}@media(max-width:380px){.dcal input{max-width:128px;padding:0 6px;font-size:14px}.dq button{padding:0 10px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .ideaadd{display:grid;gap:8px;margin-bottom:10px}
 .sheet form.ideaadd{background:none;box-shadow:none;padding:0;border-radius:0;max-height:none;overflow:visible;max-width:none}
@@ -464,6 +465,11 @@ nav.tabs a.on::before{content:"";position:absolute;top:4px;width:46px;height:30p
 .meter i.x{background:linear-gradient(90deg,#ff8a7a,#d62839)}
 .hero .meter i:not(.w):not(.x){background:linear-gradient(90deg,#ffe27a,#f6c445)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 100% 0%,light-dark(#dde3f7,#1e2a5066),transparent 70%),radial-gradient(50% 35% at 0% 100%,light-dark(#fbefc9aa,#2a281533),transparent 70%)}
+.list li .nm{min-width:0}.list li .nm .who{flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis}
+#whoSeg,.seg{overflow-x:auto;scrollbar-width:none}
+.scanrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 2px}
+.scanbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;background:light-dark(#eef0fa,#232b4a);color:light-dark(#1e2a4f,#e3e8ff);border:1px solid light-dark(#d9ddeb,#323b60)}
+.scanbtn svg{width:20px;height:20px}.scanbtn.busy{opacity:.6;pointer-events:none}
 /* ---- Quartale ---- */
 .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .qc{display:grid;gap:3px;text-align:left;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;min-height:0;box-shadow:none}
@@ -781,6 +787,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="grab" aria-hidden="true"></div>
     <div class="row"><h2 id="sExpT" style="margin:0">Eintragen</h2><button type="button" class="ghost" data-close>Abbrechen</button></div>
     <div class="typ" id="eTyp"><button type="button" data-typ="out" style="--c:#d62839">Ausgabe</button><button type="button" data-typ="in" style="--c:#0f9d74">Einnahme</button></div>
+    <div class="scanrow" id="scanRow" hidden><label class="scanbtn" for="scanIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="8" y="7" width="8" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 10h4M10 13h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Rechnung scannen</label><input type="file" id="scanIn" accept="image/*" hidden><span class="small" id="scanSt" role="status"></span></div>
     <input id="eAmt" class="bigin" inputmode="decimal" placeholder="0,00 €" aria-label="Betrag" autocomplete="off" required enterkeyhint="done">
     <div class="dpick"><div class="dq" id="eDq" role="group" aria-label="Datum"><button type="button" data-dq="0">Heute</button><button type="button" data-dq="1">Gestern</button><button type="button" data-dq="2">Vorgestern</button></div><label class="dcal"><span class="sr">Datum wählen</span><input id="eDate" type="date" required aria-label="Datum"></label></div>
     <div class="small dlbl" id="eDLbl"></div>
@@ -1286,7 +1293,7 @@ const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August',
 const pDate = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d||1); };
 const dShort = s => { const d = pDate(s); return d.getDate() + '. ' + MONTHS[d.getMonth()].slice(0,3) + '.'; };
 const FIXRX = /miete|nebenkost|strom|gas|wasser|internet|handy|telefon|versicher|kredit|rate|abo|streaming|gez|rundfunk|beitrag|kita|unterhalt|leasing/i;
-const fmIn = n => n ? String(n).replace('.', ',') : '';
+const fmIn = n => n ? (Number.isInteger(+n) ? String(n) : (+n).toFixed(2)).replace('.', ',') : '';
 const PAL = ['#4f6bff','#ff6b5b','#12b5a9','#ff9f43','#e5579a','#8b5cf6','#2bb3ff','#f2c12e','#5cc96b','#ff7eb6','#00a3a3','#b45f3c'];
 const hex = v => /^#[0-9a-f]{6}$/i.test(v||'') ? v : null;
 const colC = c => hex(c?.color) || PAL[Math.max(0, S.cats.indexOf(c)) % PAL.length];
@@ -1761,7 +1768,7 @@ function projYear(y){
 function rProg(){
   const y = Y(), m = M(), el = $('prog');
   const head = t => `<div class="ptop"><h2 style="margin:0">Hochrechnung</h2><div class="typ" role="tablist"><button type="button" data-pm="m" class="${progMode==='m'?'on':''}" style="--c:#2c3c73">Monat</button><button type="button" data-pm="q" class="${progMode==='q'?'on':''}" style="--c:#2c3c73">Quartal</button><button type="button" data-pm="y" class="${progMode==='y'?'on':''}" style="--c:#2c3c73">Jahr</button></div></div>${t}`;
-  const bar = (act, proj, budget) => { const base = Math.max(proj, budget, 1);
+  const bar = (act, proj, budget) => { proj = Math.max(proj, act); const base = Math.max(proj, budget, 1);
     return `<div class="pbar" aria-hidden="true"><i class="${proj > budget ? 'over' : 'fut'}" style="width:${(proj/base*100).toFixed(1)}%"></i><i class="act" style="width:${(act/base*100).toFixed(1)}%"></i><span class="bl" style="left:calc(${(budget/base*100).toFixed(1)}% - 1px)"></span></div>`; };
   const diffTxt = (proj, budget) => { const d = proj - budget; return Math.abs(d) < 1 ? 'genau im Budget' : d > 0 ? `<span style="color:var(--bad)">${fm0(d)} über Budget</span>` : `<span style="color:var(--good)">${fm0(-d)} unter Budget</span>`; };
   if (progMode === 'q'){ el.innerHTML = head(quarterHTML(y, m, bar, diffTxt)); return; }
@@ -2050,7 +2057,7 @@ const undoTo = old => () => { S = old; commit(); };
 // Ausgabe
 let pick = null;
 function chips(){
-  const u = usage(), cs = S.cats.slice().sort((a,b) => (u['c:'+b.id]||0) - (u['c:'+a.id]||0));
+  const u = usage(), cs = S.cats.slice().sort((a,b) => (u['c:'+b.id]||0) - (u['c:'+a.id]||0) || (!!a.fix - !!b.fix));
   const valid = k => k && (k.startsWith('c:') ? catBy(k.slice(2)) : potBy(k.slice(2)));
   if (!valid(pick)) pick = valid(S.lastPick) ? S.lastPick : cs[0] ? 'c:' + cs[0].id : (S.pots[0] ? 'p:' + S.pots[0].id : null);
   $('eChips').innerHTML = cs.map(c => `<button type="button" data-pick="c:${esc(c.id)}" class="${pick==='c:'+c.id?'on':''}" style="--c:${colC(c)}"><i></i>${esc(c.name)}</button>`).join('')
@@ -2092,7 +2099,7 @@ function byChips(el, wrap){
 }
 ['eBy','mBy'].forEach(id => $(id).onclick = e => { const b = e.target.closest('[data-by]'); if (b){ byPick = b.dataset.by; byChips(id, id + 'W'); } });
 let typ = 'out', src = 'Gehalt';
-function typSync(){
+function typSync(){ if ($("scanRow")) $("scanRow").hidden = !(SCAN && !editRef && typ === "out");
   document.querySelectorAll('#eTyp [data-typ]').forEach(b => b.classList.toggle('on', b.dataset.typ === typ));
   $('eChipsL').textContent = typ === 'in' ? 'Art der Einnahme' : 'Kategorie oder Topf';
   if (typ === 'in'){
@@ -2130,8 +2137,43 @@ function openEntry(ref){
   else typ = 'out';
   $('sExpT').textContent = ref ? (typ === 'in' ? 'Einnahme bearbeiten' : 'Ausgabe bearbeiten') : 'Eintragen';
   $('eTyp').hidden = !!ref; $('eDel').hidden = !ref; $('eRepL').hidden = !!ref; $('eRep').checked = false; $('eSave').textContent = ref ? 'Änderungen speichern' : 'Speichern';
-  typSync(); recentTpl(); open('sExp');
+  typSync(); recentTpl(); open('sExp'); scanInit();
 }
+// ---- Rechnung scannen (über Claude, wenn verfügbar) ----
+let SCAN = null;
+async function scanInit(){
+  const row = $('scanRow'); $('scanSt').textContent = '';
+  row.hidden = !(SCAN && !editRef && typ === 'out');
+  if (SCAN !== null || !window.claude?.use) return;
+  SCAN = false;
+  try { const sm = await window.claude.use('sample'); if (sm && (await sm.limits())?.images) SCAN = sm; } catch {}
+  row.hidden = !(SCAN && !editRef && typ === 'out');
+}
+async function shrink(file){
+  const url = URL.createObjectURL(file);
+  try { const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); } finally { URL.revokeObjectURL(url); }
+}
+$('scanIn').onchange = async e => {
+  const f = e.target.files?.[0]; e.target.value = ''; if (!f || !SCAN) return;
+  const st = $('scanSt'), lbl = document.querySelector('.scanbtn'); st.textContent = '🐸 Die Kröte liest die Rechnung …'; lbl.classList.add('busy');
+  try {
+    const blob = await shrink(f), cats = S.cats.map(c => c.name + (c.subs?.length ? ' (' + c.subs.join(', ') + ')' : ''));
+    const r = await SCAN.json(`Lies diesen Kassenbon oder diese Rechnung. Antworte nur mit JSON:
+{"amount": Gesamtbetrag in Euro als Zahl (der zu zahlende Endbetrag, nicht Zwischensumme), "date": "YYYY-MM-DD" oder null, "merchant": kurzer Händlername oder null, "category": genau einer dieser Namen oder null: ${JSON.stringify(S.cats.map(c => c.name))}, "sub": passende Unterkategorie oder null, "readable": true/false}
+Kategorien mit Unterkategorien: ${cats.join('; ')}. Heute ist ${today()}.`, {images:[blob], modelTier:'default'});
+    if (!r || r.readable === false || !(+r.amount > 0)){ st.textContent = 'Konnte keinen Betrag erkennen. Bitte von Hand eintragen.'; return; }
+    $('eAmt').value = fmIn(Math.round(+r.amount * 100) / 100);
+    if (r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)){ $('eDate').value = r.date; dSync(); }
+    if (r.merchant && !$('eNote').value.trim()) $('eNote').value = String(r.merchant).slice(0, 60);
+    const c = S.cats.find(c => c.name === r.category);
+    if (c){ pick = 'c:' + c.id; subPick = r.sub && c.subs?.includes(r.sub) ? r.sub : ''; chips(); }
+    st.textContent = '✓ Erkannt. Bitte kurz prüfen und speichern.';
+  } catch (err){ st.textContent = err?.code === 'rate_limited' ? 'Gerade zu viele Anfragen. Bitte gleich nochmal.' : err?.code === 'not_granted' ? 'Scannen ist hier nicht freigegeben.' : 'Scannen hat nicht geklappt. Bitte von Hand eintragen.'; if (err?.code === 'not_granted'){ SCAN = false; $('scanRow').hidden = true; } }
+  finally { lbl.classList.remove('busy'); }
+};
 $('eDel').onclick = () => {
   if (!editRef) return; const arr = editRef.kind === 'inc' ? 'inc' : 'exp'; const i = S[arr].findIndex(q => q.id === editRef.id); if (i < 0) return;
   const [x] = S[arr].splice(i, 1); close('sExp'); commit(); toast((arr === 'inc' ? 'Einnahme' : 'Buchung') + ' gelöscht', () => { S[arr].push(x); commit(); });
@@ -2739,7 +2781,7 @@ function obApply(){
   obDraftClear(); try { store?.setItem(KEY + '.news', NEWS.v); } catch {} // wer gerade eingerichtet hat, braucht kein „Was ist neu“
   applyAuto(); applyRec(); obHide(); location.hash = 'uebersicht'; commit();
   toast('Dein Budget ist eingerichtet', () => { S = old; commit(); });
-  setTimeout(tourStart, 450);
+  ideaHold = Date.now() + 4000; setTimeout(tourStart, 450);
 }
 $('obCtaBtn').onclick = obOpen; $('obStart').onclick = obOpen; $('hSetup').onclick = obOpen;
 
@@ -2894,7 +2936,7 @@ function rRec(){
   const EV = {1:'monatlich', 3:'alle 3 Monate', 6:'halbjährlich', 12:'jährlich'};
   $('recList').innerHTML = S.rec.map(r => `<li class="exp tap" data-redit="${esc(r.id)}" role="button" tabindex="0"><div class="nm">${icon(recName(r), r.kind === 'in' ? srcCol(r.src) : catBy(r.cat) ? colC(catBy(r.cat)) : '#8a90a8')}<div><div>${esc(recName(r))}</div><div class="small">${r.day}. · ${EV[r.every || 1]} · ${r.mode === 'auto' ? 'automatisch' : 'mit Nachfrage'}${r.kind === 'in' ? ' · Einnahme' : ''}</div></div></div><span class="amt" style="${r.kind === 'in' ? 'color:var(--good)' : ''}">${r.kind === 'in' ? '+' : '−'}${fm(r.amt)}</span><span class="chev" aria-hidden="true">›</span></li>`).join('') || '<li class="empty">Noch keine Daueraufträge. Du kannst auch beim Eintragen „Jeden Monat wiederholen“ ankreuzen.</li>';
   const o = sum(S.rec.filter(r => r.kind !== 'in'), r => r.amt / (r.every || 1)), i = sum(S.rec.filter(r => r.kind === 'in'), r => r.amt / (r.every || 1));
-  $('svRec').textContent = S.rec.length ? S.rec.length + ' · −' + fm0(o) + (i ? ' / +' + fm0(i) : '') + ' im Monat' : '';
+  $('svRec').textContent = S.rec.length ? S.rec.length + ' · ' + [o ? '−' + fm0(o) : '', i ? '+' + fm0(i) : ''].filter(Boolean).join(' / ') + ' im Monat' : '';
 }
 $('recList').onclick = e => { const b = e.target.closest('[data-redit]'); if (b) editRec(b.dataset.redit); };
 
@@ -2992,7 +3034,7 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-30f', date:'30. Dezember 2026', items:[
+const NEWS = {v:'2026-12-30g', date:'30. Dezember 2026', items:[
   ['🐸','Kröten-Kaizen mit Zen-Kröte','Neuer Name und ein Maskottchen. Die Kröte zeigt dir, wie es um dein Budget steht, und gibt Tipps.'],
   ['✨','Neuer Look: Mondteich','Nachtblau mit Gold, rundere Schrift, ruhigere Karten. Die Kröte bleibt grün.'],
   ['💾','Einrichtung geht nicht mehr verloren','Wechselst du mittendrin die App, geht es an derselben Stelle weiter.'],
@@ -3005,7 +3047,6 @@ const NEWS = {v:'2026-12-30f', date:'30. Dezember 2026', items:[
   ['📈','Anlagen mit aktuellem Wert','Depotwert eintragen und Gewinn oder Verlust sehen.'],
   ['🟩','No-Spend-Kalender','Welche Tage ohne Ausgaben waren, mit Serien.'],
   ['🧭','Neue Einrichtung','Abos, Spartöpfe, Anlagen und Schulden getrennt, dazu Quartale.'],
-  ['💡','Ideen für die App','Oben über die Glühbirne: gemeinsam Ideen sammeln, abstimmen und Vorschläge von Claude übernehmen.'],
   ['📱','Für alle Geräte','Aufgeräumte Oberfläche für iPhone, iPad und Mac.'],
 ]};
 function newsCheck(){ let seen = ''; try { seen = store?.getItem(KEY + '.news') || ''; } catch {}
@@ -3101,10 +3142,11 @@ $('suggList').addEventListener('click', async e => { const b = e.target.closest(
   if (await ideaAdd(b.dataset.sugg)){ b.className = 'done'; b.textContent = '✓ In der Ideenliste'; toast('In die Ideenliste übernommen'); } else b.disabled = false; });
 const IDEA_SEEN = KEY + '.ideasSeen';
 function ideaSeen(){ try { store?.setItem(IDEA_SEEN, '1'); } catch {} $('hIdeas').classList.remove('hl'); document.getElementById('ideaTip')?.remove(); }
+let ideaHold = 0;
 function ideaHighlight(){
   let seen = false; try { seen = !!store?.getItem(IDEA_SEEN); } catch {}
   if (seen) return;
-  const blocked = () => !$('ob').hidden || !$('coach').hidden || document.querySelector('.sheet.on');
+  const blocked = () => Date.now() < ideaHold || !$('ob').hidden || !$('coach').hidden || document.querySelector('.sheet.on');
   if (blocked()) return setTimeout(ideaHighlight, 1500); // erst nach Einrichtung, Tour und „Was ist neu“
   const btn = $('hIdeas'); btn.classList.add('hl'); if (document.getElementById('ideaTip')) return;
   const tip = document.createElement('div'); tip.className = 'ideatip'; tip.id = 'ideaTip'; tip.setAttribute('role', 'status');
