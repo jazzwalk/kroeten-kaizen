@@ -1515,7 +1515,7 @@ function balance(y, m){ // Monatsbilanz: Einnahmen, Ausgaben, in Töpfe gespart
   const spent = sum(S.exp.filter(e => inYM(e,y,m) && !e.pot && !e.to && expIn(e)), e => e.amt);
   const potIn = p => sum(p.moves.filter(x => x.amt > 0 && inYM(x,y,m)), x => x.amt) + sum(S.exp.filter(e => e.to === p.id && inYM(e,y,m) && expIn(e)), e => e.amt);
   const ps = S.pots.filter(inScope), toInv = sum(ps.filter(isAnl), potIn), toPots = sum(ps, potIn) + sum(S.exp.filter(e => e.to && !potBy(e.to) && inYM(e,y,m) && expIn(e)), e => e.amt);
-  const fromPotsL = ps.map(p => [p, sum(S.exp.filter(e => e.pot === p.id && inYM(e,y,m)), e => e.amt)]).filter(x => x[1] > 0);
+  const fromPotsL = ps.map(p => [p, sum(S.exp.filter(e => e.pot === p.id && inYM(e,y,m)), e => e.amt) + (isAnl(p) ? 0 : -sum(p.moves.filter(x => x.amt < 0 && inYM(x,y,m)), x => x.amt))]).filter(x => x[1] > 0);
   return {income, spent, toPots, toInv, toSpend: toPots - toInv, rest: income - spent, n: incs.length, fromPots: sum(fromPotsL, x => x[1]), fromPotsL};
 }
 const expIn = e => !multi() || who === 'all' || expOwner(e) === who;
@@ -1606,7 +1606,7 @@ function rOv(){
   $('heroBig').textContent = fm(noBud || preStart ? t.spent : Math.abs(t.left));
   $('heroBig').style.color = t.left < 0 && !noBud && !preStart ? 'var(--bad)' : '';
   $('heroBar').style.width = pct(r); $('heroBar').className = cls(r);
-  $('heroSpent').textContent = noBud || preStart ? '' : fm(t.spent) + ' ausgegeben (' + Math.round(r*100) + ' % vom Budget' + (t.fixSpent ? ', davon ' + fm0(t.fixSpent) + ' Fixkosten' : '') + ')' + (t.moved ? ' · ' + fm0(t.moved) + ' in Töpfe' : '');
+  $('heroSpent').textContent = noBud || preStart ? '' : fm(t.spent) + ' ausgegeben (' + Math.round(r*100) + ' % vom Budget' + (t.fixSpent ? ', davon ' + fm0(t.fixSpent) + ' Fixkosten' : '') + ')' + (t.moved ? ' · ' + fm0(t.moved) + ' in Töpfe' : '') + (() => { const f = balance(Y(), M()).fromPots; return f ? ' · ' + fm0(f) + ' aus Töpfen ausgegeben' : ''; })();
   const carried = sum(S.cats.filter(c => c.per==='m' && inScope(c)), c => carry(c,y,m));
   if (preStart){ const [sy, sm] = S.startYM.split('-').map(Number); $('heroBudget').innerHTML = 'Dein Budget startet im ' + MONTHS[sm - 1] + ' ' + sy + '. Ab dann zählen auch Gehalt und Daueraufträge. <button type="button" class="herogo" id="heroGo">Zum ' + MONTHS[sm - 1] + '</button>'; $('heroGo').onclick = () => { cur = new Date(sy, sm - 1, 1); render(); }; }
   else $('heroBudget').textContent = noBud ? 'Noch kein Budget festgelegt. Das machst du unter „Budgets“ oder über „Einrichten“.' : 'Monatsbudget ' + fm0(t.budget) + (Math.round(carried) ? ' (inkl. ' + (carried > 0 ? '+' : '') + fm0(carried) + ' Übertrag)' : '');
@@ -3172,7 +3172,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-30n', date:'30. Dezember 2026', items:[
+const NEWS = {v:'2026-12-30o', date:'30. Dezember 2026', items:[
+  ['🧳','Entnahmen aus Töpfen zählen','Was du aus einem Topf entnimmst oder als Reiseausgabe buchst, steht jetzt in der Monatsbilanz unter „Ausgegeben aus Töpfen“ und oben auf der Übersicht.'],
   ['🦞','Hummi ist da','Hummi sitzt jetzt neben Timmy. Tipp Hummi an und schau, was passiert.'],
   ['💳','Schulden in Raten','Bei „Schuld eintragen“ wählst du „Auf einmal“ oder „In Raten“. Mit „Rate bezahlt“ zählt die App runter.'],
   ['🗂️','Spartöpfe und Investieren als eigene Tabs','Unten in der Leiste. Ein- und Auszahlungen stehen jetzt auch bei den Buchungen.'],
