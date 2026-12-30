@@ -2783,9 +2783,10 @@ function obDraftClear(){ try { store?.removeItem(OBD); } catch {} if (SYNC.db &&
 function obDraftLoad(j){ try { const d = JSON.parse(j); if (d && d.ob && typeof d.ob.step === 'number' && Date.now() - (d.at || 0) < 14 * 864e5) return d; } catch {} return null; }
 function obRestore(d){ obInit(); ob = Object.assign(ob, d.ob); ob.step = Math.min(Math.max(0, ob.step), OB_STEPS.length - 1); obRender(); $('ob').hidden = false; document.body.style.overflow = 'hidden'; if (ob.step > 0) toast('Einrichtung fortgesetzt, wo du aufgehört hast'); }
 addEventListener('pagehide', () => obDraftSave(true)); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') obDraftSave(true); });
-function obOpen(fresh){ if (fresh !== true){ let d = null; try { d = obDraftLoad(store?.getItem(OBD)); } catch {} if (d) return obRestore(d); }
-  obInit(); obRender(); $('ob').hidden = false; document.body.style.overflow = 'hidden'; setTimeout(() => $('obNext').focus({preventScroll:true}), 50); }
-function obHide(){ obDraftSave(true); $('ob').hidden = true; document.body.style.overflow = ''; try { store?.setItem(KEY + '.ob', '1'); } catch {} }
+let obAuto = false, obTouched = false;
+function obOpen(fresh){ obAuto = fresh === undefined; obTouched = false; if (fresh !== true){ let d = null; try { d = obDraftLoad(store?.getItem(OBD)); } catch {} if (d) return obRestore(d); }
+  obInit(); if (fresh !== true && S && !S.sample && !S.fresh) try { obFromState(S); } catch(e){ obInit(); } obRender(); $('ob').hidden = false; document.body.style.overflow = 'hidden'; setTimeout(() => $('obNext').focus({preventScroll:true}), 50); }
+function obHide(done){ if (!done) obDraftSave(true); else clearTimeout(obDraftT); $('ob').hidden = true; document.body.style.overflow = ''; try { store?.setItem(KEY + '.ob', '1'); } catch {} }
 const _obRender = obRender; obRender = function(){ _obRender(); obDraftSave(); };
 const obReRender = () => { const y = $('obBody').scrollTop; obRender(); $('obBody').scrollTop = y; };
 $('ob').addEventListener('click', e => {
@@ -2821,7 +2822,8 @@ $('ob').addEventListener('click', e => {
 $('ob').addEventListener('keydown', e => { if (e.key !== 'Enter') return; const i = e.target;
   if (i.matches('[data-obaddin]')){ e.preventDefault(); $('obBody').querySelector(`[data-obadd="${i.dataset.obaddin}"]`).click(); }
   else if (i.closest('.obadd') && i.nextElementSibling?.dataset.obsubok){ e.preventDefault(); i.nextElementSibling.click(); } });
-$('ob').addEventListener('input', () => obDraftSave());
+$('ob').addEventListener('input', () => { obTouched = true; obDraftSave(); });
+$('ob').addEventListener('pointerdown', () => { obTouched = true; }, true); $('ob').addEventListener('keydown', () => { obTouched = true; }, true);
 $('ob').addEventListener('input', e => { const i = e.target;
   if (i.dataset.obname) ob.names[+i.dataset.obname] = i.value;
   else if (i.dataset.obin) ob[i.dataset.obin] = i.value;
@@ -2862,6 +2864,40 @@ function ownEntries(st){
   const dE = new Set((d?.exp || []).map(dk)), dI = new Set((d?.inc || []).map(e => e.amt + '|' + (e.note || '') + '|' + (e.src || '')));
   return {exp:st.exp.filter(e => e.own || !dE.has(sk(e))), inc:st.inc.filter(e => e.own || !dI.has(e.amt + '|' + (e.note || '') + '|' + (e.src || '')))};
 }
+// Erneut einrichten: Töpfe mit Einzahlungen, Schulden und eigene Daueraufträge bleiben, schon gebuchtes Gehalt und Fixkosten werden nicht doppelt gebucht
+function reMerge(old, n){
+  const lc = x => (x || '').toLowerCase(), pidMap = {}; old.people.forEach((p, i) => pidMap[p.id] = n.people[i]?.id || n.people[0].id);
+  n.pots.forEach((np, i) => { const op = old.pots.find(p => lc(p.name) === lc(np.name)); if (op) n.pots[i] = {...op, ...np, id:np.id, moves:op.moves || [], auto:np.auto, autoFrom: op.autoFrom || np.autoFrom}; });
+  old.pots.forEach(op => { if (!n.pots.some(p => lc(p.name) === lc(op.name))) n.pots.push({...op}); });
+  const catN = id => { const oc = old.cats.find(c => c.id === id); return oc ? n.cats.find(c => lc(c.name) === lc(oc.name))?.id : undefined; };
+  const potN = id => { const op = old.pots.find(p => p.id === id); return op ? n.pots.find(p => lc(p.name) === lc(op.name))?.id : undefined; };
+  const fromSetup = r => (r.mode === 'auto' && r.day === 1 && r.from === old.startYM) || r.note === '13. Gehalt';
+  old.rec.filter(r => !fromSetup(r)).forEach(r => { const x = {...r, done:[...(r.done || [])]}; if (r.cat) x.cat = catN(r.cat); if (r.pot) x.pot = potN(r.pot); if (r.by) x.by = pidMap[r.by] || r.by; if (r.kind === 'out' && !x.cat && !x.pot) return; n.rec.push(x); });
+  const match = or => n.rec.find(r => r.kind === or.kind && (or.kind === 'in' ? r.src === or.src && r.by === (pidMap[or.by] || or.by) : lc(r.note) === lc(or.note) && (r.cat || '') === (catN(or.cat) || '')));
+  [...n.kept.exp, ...n.kept.inc].forEach(x => { const or = x._r && old.rec.find(r => r.id === x._r); delete x._r; if (!or) return; const nr = match(or); if (!nr) return;
+    x.rec = nr.id; delete x.own; const ym = x.date.slice(0,7); if (!nr.done.includes(ym)) nr.done.push(ym); });
+  n.kept.inc.forEach(x => { if (pidMap[x.by]) x.by = pidMap[x.by]; });
+  old.debts.forEach(d => { if (!n.debts.some(e => lc(e.name) === lc(d.name) && e.amt === d.amt && e.dir === d.dir)) n.debts.push(d); });
+}
+// Bisherige Angaben in die Einrichtung übernehmen
+function obFromState(st){
+  const pl = st.people || [], pi = id => { const i = pl.findIndex(p => p.id === id); return i < 0 ? 'shared' : 'p' + i; };
+  ob.hh = st.kids > 0 || pl.length > 2 ? 'family' : pl.length === 2 ? 'partner' : 'solo'; ob.adults = Math.min(2, Math.max(1, pl.length)); ob.kids = st.kids || (ob.hh === 'family' ? 1 : ob.kids);
+  ob.names = [pl[0]?.name === 'Ich' ? '' : pl[0]?.name || '', pl[1]?.name === 'Partner' ? '' : pl[1]?.name || '']; ob.share = String(pl[0]?.share ?? 50);
+  if (st.startYM) ob.startYM = st.startYM; ob.startMode = st.startBal ? 'carry' : 'zero'; ob.startAmt = st.startBal ? fmIn(st.startBal) : ''; ob.roll = st.rollDefault === false ? 'no' : 'yes';
+  ob.inc = {}; (st.incPlan || []).forEach(x => { const k = ob.inc[x.src] || (ob.inc[x.src] = {on:1, amt:['','']}); const i = pl.findIndex(p => p.id === x.by); k.amt[Math.max(0, i)] = fmIn(x.amt); });
+  if (!Object.keys(ob.inc).length) ob.inc = {Gehalt:{on:1, amt:['','']}};
+  const fixN = new Set(OB_FIX.map(f => f[0]));
+  ob.fix = {}; st.cats.filter(c => c.name !== 'Abos' && (c.fix || (c.per === 'y' && fixN.has(c.name)))).forEach(c => ob.fix[c.name] = {on:1, amt: c.budget ? fmIn(c.budget) : '', per:c.per, owner:pi(c.owner)});
+  ob.abos = {}; const ac = st.cats.find(c => c.name === 'Abos');
+  (ac?.subs || []).forEach(n => { const r = st.rec.find(q => q.kind === 'out' && q.cat === ac.id && q.note === n); ob.abos[n] = {on:1, amt: r ? fmIn(r.amt) : '', per: r ? 'm' : (OB_ABOS.find(f => f[0] === n) || [0,'m'])[1]}; });
+  ob.cats = null; obCats(); Object.values(ob.cats).forEach(k => k.on = false);
+  st.cats.filter(c => c.name !== 'Abos' && !ob.fix[c.name]).forEach(c => { const k = ob.cats[c.name]; const v = {on:true, subs:(c.subs || []).map(x => ({n:x, on:1})), bud: c.budget ? fmIn(c.budget) : '', owner:pi(c.owner), kids:false};
+    if (k) Object.assign(k, v, {subs: k.subs.map(x => ({n:x.n, on: (c.subs || []).includes(x.n) ? 1 : 0})).concat((c.subs || []).filter(x => !k.subs.some(y => y.n === x)).map(x => ({n:x, on:1})))}); else { ob.catExtra.push(c.name); ob.cats[c.name] = v; }
+    ob.budTouched[c.name] = 1; });
+  ob.pots = {}; st.pots.forEach(p => ob.pots[p.name] = {on:1, kind:p.kind, atype:p.atype, goal: p.goal ? fmIn(p.goal) : '', rate: p.rate ? fmIn(p.rate) : ''});
+  ob.prefilled = true;
+}
 function keepOwn(old, cats, pots, srcs){
   const own = ownEntries(old), mapC = {}, mapP = {};
   const catFor = id => { if (!id) return undefined; if (id in mapC) return mapC[id]; const oc = old.cats.find(c => c.id === id); if (!oc) return mapC[id] = undefined;
@@ -2870,8 +2906,8 @@ function keepOwn(old, cats, pots, srcs){
   const potFor = id => { if (!id) return undefined; if (id in mapP) return mapP[id]; const op = old.pots.find(p => p.id === id); if (!op) return mapP[id] = undefined;
     let np = pots.find(p => p.name.toLowerCase() === op.name.toLowerCase());
     if (!np){ np = {...op, id:uid(), owner:'shared'}; pots.push(np); } return mapP[id] = np.id; };
-  const exp = own.exp.map(e => { const x = {...e, own:1}; delete x.rec; if (e.cat) x.cat = catFor(e.cat); if (e.pot) x.pot = potFor(e.pot); if (e.to) x.to = potFor(e.to); if (e.cat && !x.cat) delete x.cat; return x; }).filter(x => x.cat || x.pot || x.to || true);
-  const inc = own.inc.map(e => { const x = {...e, own:1, by:'me'}; delete x.rec; if (x.src && !srcs.includes(x.src)) srcs.splice(Math.max(0, srcs.indexOf('Sonstiges')), 0, x.src); return x; });
+  const exp = own.exp.map(e => { const x = {...e, own:1}; if (x.rec) x._r = x.rec; delete x.rec; if (e.cat) x.cat = catFor(e.cat); if (e.pot) x.pot = potFor(e.pot); if (e.to) x.to = potFor(e.to); if (e.cat && !x.cat) delete x.cat; return x; }).filter(x => x.cat || x.pot || x.to || true);
+  const inc = own.inc.map(e => { const x = {...e, own:1, by: e.by || 'me'}; if (x.rec) x._r = x.rec; delete x.rec; if (x.src && !srcs.includes(x.src)) srcs.splice(Math.max(0, srcs.indexOf('Sonstiges')), 0, x.src); return x; });
   return {exp, inc};
 }
 // Ohne Demo starten: leeres Budget mit Alltagskategorien. „fresh“ = automatisch angelegt, noch nichts Eigenes; wird nie über Kontodaten geschrieben.
@@ -2914,10 +2950,12 @@ function obApply(quick, msg, silent){
   const debts = ob.debts.filter(d => d.note || d.name || num(d.amt)).map(d => ({id:uid(), name:d.name.trim() || (d.dir === 'owe_me' ? 'Jemand' : d.note.trim() || 'Schuld'), amt:pos(d.amt), dir:d.dir, note:d.note.trim(), date:today(), paid:false}));
   const old = S;
   const kept = keepOwn(old, cats, pots, srcs);
+  if (!old.sample && !old.fresh) reMerge(old, {cats, pots, rec, debts, kept, people});
+  else [...kept.exp, ...kept.inc].forEach(x => delete x._r);
   S = migrate({v:1, sample:false, people, settle:[], debts, rec, cats, exp:kept.exp, inc:kept.inc, pots, srcs, incPlan, startYM:ob.startYM, startBal: ob.startMode === 'carry' ? (+num(ob.startAmt) || 0) : 0 /* Übertrag darf negativ sein (Dispo) */, rollDefault: ob.roll === 'yes', kids:obKids()});
   const [sy, sm] = ob.startYM.split('-').map(Number); cur = new Date(sy, sm - 1, 1); who = 'all';
   if (!silent) obDraftClear(); setTimeout(newsCheck, 600); // Neuigkeiten-Karte bleibt, bis sie mit × weggeklickt wird
-  applyAuto(); applyRec(); if (!silent){ obHide(); location.hash = 'uebersicht'; } commit();
+  applyAuto(); applyRec(); if (!silent){ obHide(true); location.hash = 'uebersicht'; } commit();
   if (!silent){ const kn = kept.exp.length + kept.inc.length; toast((msg || (quick ? 'Los geht’s! Die Einrichtung holst du oben über den Stern nach.' : 'Dein Budget ist eingerichtet.')) + (kn ? (kn === 1 ? ' Deine Buchung ist übernommen.' : ' Deine ' + kn + ' Buchungen sind übernommen.') : ''), () => { S = old; commit(); }); }
   ideaHold = Date.now() + 4000; if (!quick) setTimeout(tourStart, 450);
 }
@@ -2993,10 +3031,12 @@ function syncRemote(docs){
   if (docs.meta){
     let remote = null; try { remote = joinState(docs); } catch(e){}
     const rts = remote?._ts || 0, lts = S._ts || 0;
-    if (remote && valid(remote) && !(SYNC.myTs && rts === SYNC.myTs) && (rts >= lts || ((S.sample || S.fresh) && !remote.sample))){
+    const dk = o => Object.keys(o).filter(k => /^(meta|y\d{4})$/.test(k)), echo = !first && dk(docs).every(k => SYNC.pushed[k] === docs[k]) && dk(SYNC.pushed).every(k => k in docs);
+    if (echo){ /* eigene Speicherung kommt zurück: nichts tun */ }
+    else if (remote && valid(remote) && !(SYNC.myTs && rts === SYNC.myTs) && (rts >= lts || ((S.sample || S.fresh) && !remote.sample))){
       const same = JSON.stringify(remote) === JSON.stringify(S);
       SYNC.pushed = {...docs};
-      if (!same){ S = migrate(remote); save(true); if (!$('ob').hidden && ob && ob.step <= 1) obHide(); render(); if (!first) toast('Von einem anderen Gerät aktualisiert'); }
+      if (!same){ S = migrate(remote); save(true); if (!$('ob').hidden && ob && obAuto && !obTouched && !remote.fresh && !remote.sample) obHide(); /* nur die automatisch geöffnete, unberührte Einrichtung */ render(); if (!first) toast('Von einem anderen Gerät aktualisiert'); }
     } else { SYNC.pushed = {...docs}; if (lts > rts) syncPush(true); }
   } else if (!S.sample && !S.fresh){ SYNC.pushed = {}; syncPush(true); }
   SYNC.last = SYNC.last || new Date(); syncSet('cloud');
@@ -3172,7 +3212,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-30o', date:'30. Dezember 2026', items:[
+const NEWS = {v:'2026-12-30p', date:'30. Dezember 2026', items:[
+  ['🛠️','Einrichtung repariert','Die Einrichtung springt nicht mehr zurück. Richtest du neu ein, sind deine Angaben schon ausgefüllt, und nichts wird doppelt gebucht.'],
   ['🧳','Entnahmen aus Töpfen zählen','Was du aus einem Topf entnimmst oder als Reiseausgabe buchst, steht jetzt in der Monatsbilanz unter „Ausgegeben aus Töpfen“ und oben auf der Übersicht.'],
   ['🦞','Hummi ist da','Hummi sitzt jetzt neben Timmy. Tipp Hummi an und schau, was passiert.'],
   ['💳','Schulden in Raten','Bei „Schuld eintragen“ wählst du „Auf einmal“ oder „In Raten“. Mit „Rate bezahlt“ zählt die App runter.'],
