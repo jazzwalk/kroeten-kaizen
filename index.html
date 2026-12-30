@@ -1400,6 +1400,11 @@ function load(){
   return migrate(valid(d) ? d : sample());
 }
 function migrate(d){
+  if (!d._qz && !d.sample && Array.isArray(d.cats) && !(d.incPlan || []).length && !(d.rec || []).length){
+    const QD = {Lebensmittel:250, Auto:150, Fun:90, Sport:30, Haushalt:60}, hit = d.cats.filter(c => QD[c.name] === c.budget && c.per === 'm');
+    if (hit.length === 5) hit.forEach(c => c.budget = 0);
+  }
+  if (Array.isArray(d.cats)) d._qz = 1;
   if (!Array.isArray(d.people) || !d.people.length) d.people = [{id:'me', name:'Ich', income:+d.income || 0, share:100, color:'#2c3c73'}];
   if (!Array.isArray(d.settle)) d.settle = [];
   if (!Array.isArray(d.debts)) d.debts = [];
@@ -1581,20 +1586,21 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-tipo
 const QUAK = ['Quak!', 'Gut notiert.', 'Ommm.', 'Kröte gezählt.', 'Weiter so.'];
 function rOv(){
   const y = Y(), m = M(), t = monthTotals(y, m), r = t.budget ? t.spent/t.budget : (t.spent ? 1 : 0);
-  $('heroLbl').textContent = (t.left >= 0 ? 'Noch frei im ' : 'Überzogen im ') + MONTHS[m] + (multi() && who !== 'all' ? ' · ' + ownerLbl(who) : '');
-  $('heroBig').textContent = fm(Math.abs(t.left));
-  $('heroBig').style.color = t.left < 0 ? 'var(--bad)' : '';
+  const noBud = !t.budget;
+  $('heroLbl').textContent = (noBud ? 'Ausgegeben im ' : t.left >= 0 ? 'Noch frei im ' : 'Überzogen im ') + MONTHS[m] + (multi() && who !== 'all' ? ' · ' + ownerLbl(who) : '');
+  $('heroBig').textContent = fm(noBud ? t.spent : Math.abs(t.left));
+  $('heroBig').style.color = t.left < 0 && !noBud ? 'var(--bad)' : '';
   $('heroBar').style.width = pct(r); $('heroBar').className = cls(r);
-  $('heroSpent').textContent = fm(t.spent) + ' ausgegeben (' + Math.round(r*100) + ' % vom Budget' + (t.fixSpent ? ', davon ' + fm0(t.fixSpent) + ' Fixkosten' : '') + ')' + (t.moved ? ' · ' + fm0(t.moved) + ' in Töpfe' : '');
+  $('heroSpent').textContent = noBud ? '' : fm(t.spent) + ' ausgegeben (' + Math.round(r*100) + ' % vom Budget' + (t.fixSpent ? ', davon ' + fm0(t.fixSpent) + ' Fixkosten' : '') + ')' + (t.moved ? ' · ' + fm0(t.moved) + ' in Töpfe' : '');
   const carried = sum(S.cats.filter(c => c.per==='m' && inScope(c)), c => carry(c,y,m));
-  $('heroBudget').textContent = 'Monatsbudget ' + fm0(t.budget) + (Math.round(carried) ? ' (inkl. ' + (carried > 0 ? '+' : '') + fm0(carried) + ' Übertrag)' : '');
+  $('heroBudget').textContent = noBud ? 'Noch kein Budget festgelegt. Das machst du unter „Budgets“ oder über „Einrichten“.' : 'Monatsbudget ' + fm0(t.budget) + (Math.round(carried) ? ' (inkl. ' + (carried > 0 ? '+' : '') + fm0(carried) + ' Übertrag)' : '');
   const now = new Date(), isCur = now.getFullYear() === y && now.getMonth() === m, isPast = new Date(y, m+1, 1) <= now;
   const dim = new Date(y, m+1, 0).getDate();
   // Soll-Marke: Fixkosten fallen am Monatsanfang an, variable Ausgaben verteilen sich über den Monat
   const pace = t.budget ? (t.fixBud + t.varBud * now.getDate()/dim) / t.budget : 0;
   $('heroIdeal').style.left = pct(isCur ? pace : isPast ? 1 : 0);
   $('heroBar').className = t.left < 0 ? 'x' : (isCur && r > pace + .05) ? 'w' : '';
-  { const mood = t.left < 0 ? ['wide','Uff, überzogen!'] : (isCur && r > pace + .05) ? ['wide','Langsam, langsam …'] : !t.budget ? ['zen','Ommm'] : isPast ? ['happy', t.left >= 0 ? 'Gut gemacht!' : 'Abgehakt'] : ['zen','Alles im Fluss'];
+  { const mood = noBud ? ['zen','Ommm'] : t.left < 0 ? ['wide','Uff, überzogen!'] : (isCur && r > pace + .05) ? ['wide','Langsam, langsam …'] : !t.budget ? ['zen','Ommm'] : isPast ? ['happy', t.left >= 0 ? 'Gut gemacht!' : 'Abgehakt'] : ['zen','Alles im Fluss'];
     $('heroToad').innerHTML = `<span class="tbub">${mood[1]}</span>${toadSVG(mood[0])}`; }
   const fc = $('forecast');
   if (isCur && t.budget){
@@ -2803,11 +2809,11 @@ function keepOwn(old, cats, pots, srcs){
 function freshStart(){
   const own = S.sample ? ownEntries(S) : {exp:[], inc:[]};
   if (own.exp.length || own.inc.length){ quickStart('Die Demo ist weg, dein eigenes Budget ist angelegt.'); return; }
-  obInit(); const n = new Date(); ob.startYM = ymOf(n.getFullYear(), n.getMonth()); ob.inc = {}; obApply(true, null, true);
+  obInit(); const n = new Date(); ob.startYM = ymOf(n.getFullYear(), n.getMonth()); ob.inc = {}; obCats(); ob.budTouched = ob.budTouched || {}; Object.entries(ob.cats).forEach(([n, k]) => { k.bud = ''; ob.budTouched[n] = 1; }); obApply(true, null, true);
   S.fresh = 1; S._ts = 0; save(true); obInit();
 }
 function quickStart(msg){
-  obInit(); const n = new Date(); ob.startYM = ymOf(n.getFullYear(), n.getMonth()); ob.inc = {}; obApply(true, msg);
+  obInit(); const n = new Date(); ob.startYM = ymOf(n.getFullYear(), n.getMonth()); ob.inc = {}; obCats(); ob.budTouched = ob.budTouched || {}; Object.entries(ob.cats).forEach(([n, k]) => { k.bud = ''; ob.budTouched[n] = 1; }); // ohne Einrichtung kein vorgeschlagenes Budget obApply(true, msg);
 }
 function obApply(quick, msg, silent){
   const n = obAd(), sh = Math.max(0, Math.min(100, +num(ob.share) || 50));
