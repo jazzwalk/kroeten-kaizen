@@ -2556,8 +2556,20 @@ function obRender(){
   }
   body.innerHTML = h; body.scrollTop = 0;
 }
-function obOpen(){ obInit(); obRender(); $('ob').hidden = false; document.body.style.overflow = 'hidden'; setTimeout(() => $('obNext').focus({preventScroll:true}), 50); }
-function obHide(){ $('ob').hidden = true; document.body.style.overflow = ''; try { store?.setItem(KEY + '.ob', '1'); } catch {} }
+const OBD = KEY + '.obDraft';
+let obDraftT = null;
+function obDraftSave(now){ if (!ob || $('ob').hidden) return; clearTimeout(obDraftT);
+  const doIt = () => { const j = JSON.stringify({ob, at:Date.now()}); try { store?.setItem(OBD, j); } catch {}
+    if (SYNC.db && SYNC.uid && SYNC.ready) SYNC.db.doc('data/users/' + SYNC.uid + '/obdraft').set({k:'obdraft', j, ts:Date.now()}).catch(() => {}); };
+  now ? doIt() : (obDraftT = setTimeout(doIt, 400)); }
+function obDraftClear(){ try { store?.removeItem(OBD); } catch {} if (SYNC.db && SYNC.uid) SYNC.db.doc('data/users/' + SYNC.uid + '/obdraft').delete().catch(() => {}); }
+function obDraftLoad(j){ try { const d = JSON.parse(j); if (d && d.ob && typeof d.ob.step === 'number' && Date.now() - (d.at || 0) < 14 * 864e5) return d; } catch {} return null; }
+function obRestore(d){ obInit(); ob = Object.assign(ob, d.ob); ob.step = Math.min(Math.max(0, ob.step), OB_STEPS.length - 1); obRender(); $('ob').hidden = false; document.body.style.overflow = 'hidden'; if (ob.step > 0) toast('Einrichtung fortgesetzt, wo du aufgehört hast'); }
+addEventListener('pagehide', () => obDraftSave(true)); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') obDraftSave(true); });
+function obOpen(fresh){ if (fresh !== true){ let d = null; try { d = obDraftLoad(store?.getItem(OBD)); } catch {} if (d) return obRestore(d); }
+  obInit(); obRender(); $('ob').hidden = false; document.body.style.overflow = 'hidden'; setTimeout(() => $('obNext').focus({preventScroll:true}), 50); }
+function obHide(){ obDraftSave(true); $('ob').hidden = true; document.body.style.overflow = ''; try { store?.setItem(KEY + '.ob', '1'); } catch {} }
+const _obRender = obRender; obRender = function(){ _obRender(); obDraftSave(); };
 const obReRender = () => { const y = $('obBody').scrollTop; obRender(); $('obBody').scrollTop = y; };
 $('ob').addEventListener('click', e => {
   const t = e.target;
@@ -2592,6 +2604,7 @@ $('ob').addEventListener('click', e => {
 $('ob').addEventListener('keydown', e => { if (e.key !== 'Enter') return; const i = e.target;
   if (i.matches('[data-obaddin]')){ e.preventDefault(); $('obBody').querySelector(`[data-obadd="${i.dataset.obaddin}"]`).click(); }
   else if (i.closest('.obadd') && i.nextElementSibling?.dataset.obsubok){ e.preventDefault(); i.nextElementSibling.click(); } });
+$('ob').addEventListener('input', () => obDraftSave());
 $('ob').addEventListener('input', e => { const i = e.target;
   if (i.dataset.obname) ob.names[+i.dataset.obname] = i.value;
   else if (i.dataset.obin) ob[i.dataset.obin] = i.value;
@@ -2652,7 +2665,7 @@ function obApply(){
   const old = S;
   S = migrate({v:1, sample:false, people, settle:[], debts, rec, cats, exp:[], inc:[], pots, srcs, incPlan, startYM:ob.startYM, startBal: ob.startMode === 'carry' ? (+num(ob.startAmt) || 0) : 0 /* Übertrag darf negativ sein (Dispo) */, rollDefault: ob.roll === 'yes', kids:obKids()});
   const [sy, sm] = ob.startYM.split('-').map(Number); cur = new Date(sy, sm - 1, 1); who = 'all';
-  try { store?.setItem(KEY + '.news', NEWS.v); } catch {} // wer gerade eingerichtet hat, braucht kein „Was ist neu“
+  obDraftClear(); try { store?.setItem(KEY + '.news', NEWS.v); } catch {} // wer gerade eingerichtet hat, braucht kein „Was ist neu“
   applyAuto(); applyRec(); obHide(); location.hash = 'uebersicht'; commit();
   toast('Dein Budget ist eingerichtet', () => { S = old; commit(); });
   setTimeout(tourStart, 450);
@@ -2729,22 +2742,24 @@ function syncRemote(docs){
   if (docs.meta){
     let remote = null; try { remote = joinState(docs); } catch(e){}
     const rts = remote?._ts || 0, lts = S._ts || 0;
-    if (remote && valid(remote) && rts !== SYNC.myTs && (rts >= lts || (S.sample && !remote.sample))){
+    if (remote && valid(remote) && !(SYNC.myTs && rts === SYNC.myTs) && (rts >= lts || (S.sample && !remote.sample))){
       const same = JSON.stringify(remote) === JSON.stringify(S);
       SYNC.pushed = {...docs};
       if (!same){ S = migrate(remote); save(true); if (!$('ob').hidden && ob && ob.step <= 1) obHide(); render(); if (!first) toast('Von einem anderen Gerät aktualisiert'); }
     } else { SYNC.pushed = {...docs}; if (lts > rts) syncPush(true); }
   } else if (!S.sample){ SYNC.pushed = {}; syncPush(true); }
   SYNC.last = SYNC.last || new Date(); syncSet('cloud');
+  if (first && docs.obdraft && S.sample){ const d = obDraftLoad(docs.obdraft); let ld = null; try { ld = obDraftLoad(store?.getItem(OBD)); } catch {}
+    if (d && (!ld || (d.at || 0) > (ld.at || 0))){ try { store?.setItem(OBD, docs.obdraft); } catch {} if (!$('ob').hidden || firstRun) obRestore(d); } }
   if (first){ if (!docs.meta && !S.sample) toast('Deine Daten werden jetzt in deinem Claude-Konto gespeichert'); hkNow(); }
 }
 function syncPush(now){ if (!SYNC.db || !SYNC.ready || S.sample) return; /* Demo-Daten nie ins Konto */ clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncDo, now ? 0 : 700); }
 async function syncDo(){
   if (!SYNC.db) return; if (SYNC.busy){ SYNC.again = true; return; } SYNC.busy = true;
-  const docs = splitState(S); SYNC.myTs = S._ts || 0;
+  if (!S._ts) S._ts = Date.now(); const docs = splitState(S); SYNC.myTs = S._ts;
   try {
     for (const k of ['meta', ...Object.keys(docs).filter(k => k !== 'meta')]) if (SYNC.pushed[k] !== docs[k]){ await SYNC.db.doc('data/users/' + SYNC.uid + '/' + k).set({k, j:docs[k], ts:SYNC.myTs}); SYNC.pushed[k] = docs[k]; }
-    for (const k of Object.keys(SYNC.pushed)) if (!(k in docs)){ await SYNC.db.doc('data/users/' + SYNC.uid + '/' + k).delete(); delete SYNC.pushed[k]; }
+    for (const k of Object.keys(SYNC.pushed)) if (/^(meta|y\d{4})$/.test(k) && !(k in docs)){ await SYNC.db.doc('data/users/' + SYNC.uid + '/' + k).delete(); delete SYNC.pushed[k]; }
     SYNC.last = new Date(); syncSet('cloud');
   } catch(e){ syncSet('error'); }
   SYNC.busy = false; if (SYNC.again){ SYNC.again = false; syncDo(); }
