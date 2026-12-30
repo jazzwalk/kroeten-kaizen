@@ -96,7 +96,7 @@ section.view{display:none}section.view.on{display:block}
 .legend li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
 .legend i{width:14px;height:14px;border-radius:3px;display:block}
 .left{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav.tabs a{display:grid;place-items:center;min-height:60px;text-decoration:none;color:var(--mute);font-size:13px;gap:2px;padding:6px 0}
 nav.tabs a svg{width:24px;height:24px}
 nav.tabs a.on{color:light-dark(#1e2a4f,#aab8ee);font-weight:700}
@@ -425,9 +425,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .obhero .logo.kk{background:none;box-shadow:0 14px 30px #1f9a5240;padding:0;overflow:hidden}.obhero .logo.kk svg{width:100%;height:100%}
 .hero{box-shadow:0 18px 40px light-dark(#1e2a4f33,#0008),inset 0 -3px 0 #f2b63255}
 
-/* ---- Zen-Kröte: Stimmung und Tipps ---- */
+/* ---- Timmy: Stimmung und Tipps ---- */
 .hero{position:relative}
 .htoad{position:absolute;top:2px;right:6px;display:flex;align-items:center;gap:6px;pointer-events:none}
+.htoad svg{pointer-events:auto;cursor:pointer}
 .htoad svg{width:96px;height:96px;filter:drop-shadow(0 4px 8px #0005);animation:kzb 4s ease-in-out infinite}
 .htoad .tbub{background:#ffffffe6;color:#141d3a;font-size:12px;font-weight:600;padding:4px 9px;border-radius:12px 12px 2px 12px;box-shadow:0 2px 6px #0003;white-space:nowrap}
 @keyframes kzb{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
@@ -480,6 +481,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #newsMini{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:3px;font-size:14px}#newsMini li{display:flex;gap:8px;align-items:center}#newsMini li i{font-style:normal;width:20px;text-align:center}#newsMini li.more{color:var(--mute);font-size:13px;padding-left:28px}
 .nclink{border:0;background:none;padding:4px 0;min-height:0;box-shadow:none;color:light-dark(#a87400,#f2b632);font-weight:700;font-size:13px}
 .herogo{display:inline-block;margin-top:6px;min-height:0;padding:6px 12px;border-radius:999px;border:0;background:#f2b632;color:#1e2a4f;font-weight:800;font-size:13px;box-shadow:none}
+@media (max-width:400px){nav.tabs a{font-size:10.5px;letter-spacing:-.02em}nav.tabs a.on::before{width:40px}}
+.lob{position:absolute;font-size:28px;pointer-events:none;animation:lob 1.6s ease-in forwards;z-index:60}
+@keyframes lob{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(110vh) rotate(540deg);opacity:.8}}
 /* ---- Quartale ---- */
 .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .qc{display:grid;gap:3px;text-align:left;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;min-height:0;box-shadow:none}
@@ -560,7 +564,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="bico"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kzG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc97f"/><stop offset="1" stop-color="#2f9461"/></linearGradient><linearGradient id="kzC1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a800"/></linearGradient></defs><g transform="translate(32 31.5) scale(.34)"><ellipse cx="0" cy="40" rx="62" ry="46" fill="url(#kzG1)"/><ellipse cx="0" cy="56" rx="42" ry="28" fill="#dff4cc"/><circle cx="-32" cy="-4" r="20" fill="url(#kzG1)"/><circle cx="32" cy="-4" r="20" fill="url(#kzG1)"/><circle cx="-48" cy="30" r="4" fill="#2a7a4a"/><circle cx="50" cy="26" r="5" fill="#2a7a4a"/><ellipse cx="-34" cy="84" rx="20" ry="8" fill="#2a7a4a"/><ellipse cx="34" cy="84" rx="20" ry="8" fill="#2a7a4a"/><path d="M-44 -4 Q-32 6 -20 -4 M20 -4 Q32 6 44 -4 M-16 28 Q0 38 16 28" fill="none" stroke="#0f3029" stroke-width="4.5" stroke-linecap="round"/><path d="M-52 60 Q-20 82 0 70 Q20 82 52 60" fill="none" stroke="#2a7a4a" stroke-width="9" stroke-linecap="round"/><g transform="translate(0 -40)"><circle r="18" fill="#c98a00"/><circle r="14" fill="url(#kzC1)"/><text y="6.5" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#7a5200">€</text></g></g></svg>
+  <div class="brand"><span class="bico"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32 33) scale(2.15) translate(-83 -38)"><circle cx="75.5" cy="46.5" r="2.4" fill="#86c27a"/><circle cx="87.5" cy="46.5" r="2.4" fill="#86c27a"/><path d="M71.8 40.5 l-2 .8" stroke="#86c27a" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="81" cy="40" rx="9.5" ry="7.5" fill="#5f9e6c"/><path d="M74 39 l4 -4 h6 l4 4 -4 4 h-6z" fill="none" stroke="#7fbf86" stroke-width="1.1"/><path d="M72.5 42.5 q8.5 4 17 0" stroke="#d6e8c9" stroke-width=".8" stroke-dasharray="1.4 1.2" fill="none"/><circle cx="92" cy="40.5" r="4.6" fill="#a2d48e"/><path d="M89.8 39.6 q1 .8 2 0 M92.8 39.5 q1 .8 2 0" stroke="#1e2a4f" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M90.6 42.4 q1.6 1.1 3.2 0" stroke="#1e2a4f" stroke-width=".9" fill="none" stroke-linecap="round"/><circle cx="81" cy="28.6" r="3.4" fill="#e0a100"/><circle cx="81" cy="28.6" r="2.6" fill="#ffcf3f"/><text x="81" y="30.1" font-size="4" text-anchor="middle" font-weight="800" fill="#a87400" font-family="Arial,sans-serif">€</text></g></svg>
 </span><span>Kröten-Kaizen</span></div>
   <div class="ttlrow"><h1 id="ttl">Übersicht</h1><div class="hbtns"><button type="button" id="hBell" class="hb bell" hidden aria-label="Hinweise"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="bdg" id="hBellN"></span></button><button type="button" id="hIdeas" class="hb bell" aria-label="Ideen für die App"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span class="bdg" id="hIdeasN" hidden></span></button><button type="button" id="hTour" class="hb" aria-label="Tour durch die App"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>Tour</button><button type="button" id="hSetup" class="hb pri" aria-label="Einrichten"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7z"/></svg><span class="hbl">Einrichten</span></button></div></div>
   <div class="obcta" id="obCta" hidden><div><b>Das sind Demo-Daten</b><span>Richte in 2 Minuten dein eigenes Budget ein, mit kurzer Tour.</span></div><button type="button" id="obCtaBtn">Einrichten</button></div>
@@ -658,7 +662,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 <section class="view" id="v-toepfe">
   <div class="ktip" id="tip-toepfe" hidden></div>
-  <div class="typ" id="potTab" role="tablist" style="margin:4px 0 14px"><button type="button" data-ptab="spar" style="--c:#a87400">Spartöpfe</button><button type="button" data-ptab="anl" style="--c:#8b5cf6">Anlegen und investieren</button></div>
+  <div class="typ" id="potTab" hidden role="tablist" style="margin:4px 0 14px"><button type="button" data-ptab="spar" style="--c:#a87400">Spartöpfe</button><button type="button" data-ptab="anl" style="--c:#8b5cf6">Anlegen und investieren</button></div>
   <div class="potsum" id="potSum"></div>
   <p class="small" id="potIntro"></p>
   <button class="pri" id="addPot" style="margin-bottom:14px">Spartopf anlegen</button>
@@ -682,7 +686,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <a href="#uebersicht" data-v="uebersicht"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><rect x="3" y="3" width="8" height="10" rx="1"/><rect x="13" y="3" width="8" height="6" rx="1"/><rect x="13" y="11" width="8" height="10" rx="1"/><rect x="3" y="15" width="8" height="6" rx="1"/></svg>Übersicht</a>
   <a href="#ausgaben" data-v="ausgaben"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Buchungen</a>
   <a href="#budgets" data-v="budgets"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6"/></svg>Budgets</a>
-  <a href="#toepfe" data-v="toepfe"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M5 9h14l-1.5 11h-11z"/><path d="M8 9a4 4 0 0 1 8 0"/></svg>Sparen</a>
+  <a href="#toepfe" data-v="toepfe"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M5 9h14l-1.5 11h-11z"/><path d="M8 9a4 4 0 0 1 8 0"/></svg>Spartöpfe</a>
+  <a href="#anlegen" data-v="anlegen"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/></svg>Investieren</a>
   <a href="#schulden" data-v="schulden"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Schulden</a>
 </nav>
 
@@ -1409,6 +1414,9 @@ function migrate(d){
   if (!d._ia && Array.isArray(d.rec) && Array.isArray(d.incPlan)){ // ältere Einrichtungen: Gehalt aus der Einrichtung automatisch buchen
     d.rec.forEach(r => { if (r.kind === 'in' && r.mode === 'ask' && !r.note && d.incPlan.some(pl => pl.src === r.src && pl.by === r.by && pl.amt === r.amt)) r.mode = 'auto'; });
     d._ia = 1; }
+  if (!d._fa && Array.isArray(d.rec) && Array.isArray(d.cats) && d.startYM){ // ältere Einrichtungen: Fixkosten und Abos aus der Einrichtung automatisch buchen
+    d.rec.forEach(r => { const c = d.cats.find(q => q.id === r.cat); if (r.kind === 'out' && r.mode === 'ask' && r.day === 1 && r.every === 1 && r.from === d.startYM && c && c.fix) r.mode = 'auto'; });
+    d._fa = 1; }
   if (!Array.isArray(d.people) || !d.people.length) d.people = [{id:'me', name:'Ich', income:+d.income || 0, share:100, color:'#2c3c73'}];
   if (!Array.isArray(d.settle)) d.settle = [];
   if (!Array.isArray(d.debts)) d.debts = [];
@@ -1535,19 +1543,15 @@ function render(){
   $('seg').innerHTML = multi() ? [['all','Alle','#1e2a4f'],['shared','Gemeinsam','#5c6485'], ...S.people.map(p => [p.id, p.name, colPer(p)])]
     .map(([id,l,c]) => `<button type="button" role="tab" data-who="${esc(id)}" aria-selected="${who===id}" class="${who===id?'on':''}" style="--c:${c}">${esc(l)}</button>`).join('') : '';
   document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-'+view));
-  document.querySelectorAll('nav.tabs a').forEach(a => { const on = a.dataset.v === view; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('nav.tabs a').forEach(a => { const on = a.dataset.v === (view === 'toepfe' && potTab === 'anl' ? 'anlegen' : view); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   $('sampleNote').hidden = !S.sample; $('obCta').hidden = !S.sample || view !== 'uebersicht';
   ({uebersicht:rOv, ausgaben:rExp, budgets:rBud, toepfe:rPots, schulden:rDebts})[view]();
   rNotes(); rTip(view); if (view === 'budgets'){ rRec(); syncUI(); }
 }
 
-function toadSVG(mood){
-  const eyes = mood === 'wide'
-    ? '<circle cx="-32" cy="-6" r="12" fill="#fff"/><circle cx="32" cy="-6" r="12" fill="#fff"/><circle cx="-30" cy="-4" r="6" fill="#0f3029"/><circle cx="34" cy="-4" r="6" fill="#0f3029"/><path d="M-10 32 Q0 26 10 32" fill="none" stroke="#0f3029" stroke-width="4.5" stroke-linecap="round"/>'
-    : mood === 'happy'
-    ? '<path d="M-44 0 Q-32 -12 -20 0 M20 0 Q32 -12 44 0 M-18 26 Q0 42 18 26" fill="none" stroke="#0f3029" stroke-width="4.5" stroke-linecap="round"/><circle cx="-44" cy="20" r="6" fill="#ff8fa3" opacity=".7"/><circle cx="44" cy="20" r="6" fill="#ff8fa3" opacity=".7"/>'
-    : '<path d="M-44 -4 Q-32 6 -20 -4 M20 -4 Q32 6 44 -4 M-16 28 Q0 38 16 28" fill="none" stroke="#0f3029" stroke-width="4.5" stroke-linecap="round"/>';
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32 31.5) scale(.34)"><ellipse cx="0" cy="40" rx="62" ry="46" fill="#4cb874"/><ellipse cx="0" cy="56" rx="42" ry="28" fill="#dff4cc"/><circle cx="-32" cy="-4" r="20" fill="#4cb874"/><circle cx="32" cy="-4" r="20" fill="#4cb874"/><circle cx="-48" cy="30" r="4" fill="#2a7a4a"/><circle cx="50" cy="26" r="5" fill="#2a7a4a"/><ellipse cx="-34" cy="84" rx="20" ry="8" fill="#2a7a4a"/><ellipse cx="34" cy="84" rx="20" ry="8" fill="#2a7a4a"/>${eyes}<path d="M-52 60 Q-20 82 0 70 Q20 82 52 60" fill="none" stroke="#2a7a4a" stroke-width="9" stroke-linecap="round"/>${mood === 'wide' ? '' : '<g transform="translate(0 -40)"><circle r="18" fill="#c98a00"/><circle r="14" fill="#f6c445"/><text y="6.5" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#7a5200">€</text></g>'}</g></svg>`;
+function toadSVG(mood){ // Timmy, die Schildkröte (aus „Hummi ist weg!“)
+  const E = {'zen':'<g transform="translate(32 33) scale(2.15) translate(-83 -38)"><circle cx="75.5" cy="46.5" r="2.4" fill="#86c27a"/><circle cx="87.5" cy="46.5" r="2.4" fill="#86c27a"/><path d="M71.8 40.5 l-2 .8" stroke="#86c27a" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="81" cy="40" rx="9.5" ry="7.5" fill="#5f9e6c"/><path d="M74 39 l4 -4 h6 l4 4 -4 4 h-6z" fill="none" stroke="#7fbf86" stroke-width="1.1"/><path d="M72.5 42.5 q8.5 4 17 0" stroke="#d6e8c9" stroke-width=".8" stroke-dasharray="1.4 1.2" fill="none"/><circle cx="92" cy="40.5" r="4.6" fill="#a2d48e"/><path d="M89.8 39.6 q1 .8 2 0 M92.8 39.5 q1 .8 2 0" stroke="#1e2a4f" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M90.6 42.4 q1.6 1.1 3.2 0" stroke="#1e2a4f" stroke-width=".9" fill="none" stroke-linecap="round"/><circle cx="81" cy="28.6" r="3.4" fill="#e0a100"/><circle cx="81" cy="28.6" r="2.6" fill="#ffcf3f"/><text x="81" y="30.1" font-size="4" text-anchor="middle" font-weight="800" fill="#a87400" font-family="Arial,sans-serif">€</text></g>', 'happy':'<g transform="translate(32 33) scale(2.15) translate(-83 -38)"><circle cx="75.5" cy="46.5" r="2.4" fill="#86c27a"/><circle cx="87.5" cy="46.5" r="2.4" fill="#86c27a"/><path d="M71.8 40.5 l-2 .8" stroke="#86c27a" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="81" cy="40" rx="9.5" ry="7.5" fill="#5f9e6c"/><path d="M74 39 l4 -4 h6 l4 4 -4 4 h-6z" fill="none" stroke="#7fbf86" stroke-width="1.1"/><path d="M72.5 42.5 q8.5 4 17 0" stroke="#d6e8c9" stroke-width=".8" stroke-dasharray="1.4 1.2" fill="none"/><circle cx="92" cy="40.5" r="4.6" fill="#a2d48e"/><path d="M89.8 40 q1 -1.1 2 0 M92.8 39.9 q1 -1.1 2 0" stroke="#1e2a4f" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M90.4 42.2 q1.9 1.8 3.8 0" stroke="#1e2a4f" stroke-width=".9" fill="none" stroke-linecap="round"/><circle cx="89.6" cy="41.6" r=".8" fill="#ff8fa3" opacity=".7"/><circle cx="95.2" cy="41.4" r=".8" fill="#ff8fa3" opacity=".7"/><circle cx="81" cy="28.6" r="3.4" fill="#e0a100"/><circle cx="81" cy="28.6" r="2.6" fill="#ffcf3f"/><text x="81" y="30.1" font-size="4" text-anchor="middle" font-weight="800" fill="#a87400" font-family="Arial,sans-serif">€</text></g>', 'wide':'<g transform="translate(32 33) scale(2.15) translate(-83 -38)"><circle cx="75.5" cy="46.5" r="2.4" fill="#86c27a"/><circle cx="87.5" cy="46.5" r="2.4" fill="#86c27a"/><path d="M71.8 40.5 l-2 .8" stroke="#86c27a" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="81" cy="40" rx="9.5" ry="7.5" fill="#5f9e6c"/><path d="M74 39 l4 -4 h6 l4 4 -4 4 h-6z" fill="none" stroke="#7fbf86" stroke-width="1.1"/><path d="M72.5 42.5 q8.5 4 17 0" stroke="#d6e8c9" stroke-width=".8" stroke-dasharray="1.4 1.2" fill="none"/><circle cx="92" cy="40.5" r="4.6" fill="#a2d48e"/><circle cx="90.6" cy="39.4" r="1.4" fill="#fff"/><circle cx="93.9" cy="39.3" r="1.4" fill="#fff"/><circle cx="90.9" cy="39.6" r=".75" fill="#1e2a4f"/><circle cx="94.2" cy="39.5" r=".75" fill="#1e2a4f"/><ellipse cx="92.3" cy="42.7" rx=".8" ry=".7" fill="#1e2a4f"/><circle cx="81" cy="28.6" r="3.4" fill="#e0a100"/><circle cx="81" cy="28.6" r="2.6" fill="#ffcf3f"/><text x="81" y="30.1" font-size="4" text-anchor="middle" font-weight="800" fill="#a87400" font-family="Arial,sans-serif">€</text></g>', 'grumpy':'<g transform="translate(32 33) scale(2.15) translate(-83 -38)"><circle cx="75.5" cy="46.5" r="2.4" fill="#86c27a"/><circle cx="87.5" cy="46.5" r="2.4" fill="#86c27a"/><path d="M71.8 40.5 l-2 .8" stroke="#86c27a" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="81" cy="40" rx="9.5" ry="7.5" fill="#5f9e6c"/><path d="M74 39 l4 -4 h6 l4 4 -4 4 h-6z" fill="none" stroke="#7fbf86" stroke-width="1.1"/><path d="M72.5 42.5 q8.5 4 17 0" stroke="#d6e8c9" stroke-width=".8" stroke-dasharray="1.4 1.2" fill="none"/><circle cx="92" cy="40.5" r="4.6" fill="#a2d48e"/><path d="M89.6 37.4 l2.1 1.1 M95.2 37.2 l-2.1 1.2" stroke="#1e2a4f" stroke-width="1" stroke-linecap="round"/><circle cx="90.8" cy="39.7" r=".8" fill="#1e2a4f"/><circle cx="93.8" cy="39.6" r=".8" fill="#1e2a4f"/><path d="M90.6 43.1 q1.6 -1.3 3.2 0" stroke="#1e2a4f" stroke-width=".9" fill="none" stroke-linecap="round"/><circle cx="81" cy="28.6" r="3.4" fill="#e0a100"/><circle cx="81" cy="28.6" r="2.6" fill="#ffcf3f"/><text x="81" y="30.1" font-size="4" text-anchor="middle" font-weight="800" fill="#a87400" font-family="Arial,sans-serif">€</text></g>'};
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">' + (E[mood] || E.zen) + '</svg>';
 }
 const TIPS = {
   uebersicht:[
@@ -1587,7 +1591,7 @@ function rTip(v){
 document.addEventListener('click', e => { const b = e.target.closest('[data-tipok]'); if (!b) return;
   const seen = tipSeen(); seen.push(b.dataset.tipok); try { store?.setItem(KEY + '.tips', JSON.stringify(seen)); } catch {}
   rTip(view); });
-const QUAK = ['Quak!', 'Gut notiert.', 'Ommm.', 'Kröte gezählt.', 'Weiter so.'];
+const QUAK = ['Quak!', 'Gut notiert.', 'Ommm.', 'Timmy hat gezählt.', 'Weiter so.'];
 function rOv(){
   const y = Y(), m = M(), t = monthTotals(y, m), r = t.budget ? t.spent/t.budget : (t.spent ? 1 : 0);
   const noBud = !t.budget, preStart = S.startYM && ymOf(y, m) < S.startYM;
@@ -1605,7 +1609,7 @@ function rOv(){
   const pace = t.budget ? (t.fixBud + t.varBud * now.getDate()/dim) / t.budget : 0;
   $('heroIdeal').style.left = pct(isCur ? pace : isPast ? 1 : 0);
   $('heroBar').className = t.left < 0 ? 'x' : (isCur && r > pace + .05) ? 'w' : '';
-  { const mood = noBud ? ['zen','Ommm'] : t.left < 0 ? ['wide','Uff, überzogen!'] : (isCur && r > pace + .05) ? ['wide','Langsam, langsam …'] : !t.budget ? ['zen','Ommm'] : isPast ? ['happy', t.left >= 0 ? 'Gut gemacht!' : 'Abgehakt'] : ['zen','Alles im Fluss'];
+  { const mood = noBud ? ['zen','Ommm'] : t.left < 0 ? ['grumpy','Grrr … überzogen!'] : (isCur && r > pace + .05) ? ['wide','Langsam, langsam …'] : !t.budget ? ['zen','Ommm'] : isPast ? ['happy', t.left >= 0 ? 'Gut gemacht!' : 'Abgehakt'] : ['zen','Alles im Fluss'];
     $('heroToad').innerHTML = `<span class="tbub">${mood[1]}</span>${toadSVG(mood[0])}`; }
   const fc = $('forecast');
   if (isCur && t.budget){
@@ -1932,7 +1936,11 @@ function rExp(){
   const incs = (!v || v === 't:in') ? S.inc.filter(x => inMonth(x) && incIn(x)).filter(x => !q || ((x.note||'') + ' ' + (x.src||'')).toLowerCase().includes(q)) : [];
   const out = sum(list.filter(e => !e.to && !e.pot), e => e.amt), inn = sum(incs, x => x.amt);
   $('expSum').textContent = `Einnahmen ${fm(inn)} · Ausgaben ${fm(out)} · Saldo ${fm(inn - out)}`;
-  const all = [...list.map(e => ({d:e.date, h:expRow(e)})), ...incs.map(x => ({d:x.date, h:incRow(x)}))].sort((a,b) => b.d.localeCompare(a.d));
+  const mvs = (!v || (v.startsWith('p:'))) ? S.pots.filter(p => inScope(p) && (!v || v === 'p:' + p.id)).flatMap(p => p.moves.filter(m => inMonth(m) && m.amt).map(m => ({p, m}))).filter(({p, m}) => !q || ((m.note || '') + ' ' + p.name).toLowerCase().includes(q)) : [];
+  const saved = sum(mvs, x => x.m.amt);
+  if (saved) $('expSum').textContent += ` · ${saved > 0 ? 'Gespart' : 'Aus Töpfen'} ${fm(Math.abs(saved))}`;
+  const mvRow = ({p, m}) => `<li class="exp tap" data-gopot="${isAnl(p) ? 'anl' : 'spar'}" role="button" tabindex="0"><div class="nm">${icon(p.name, colP(p))}<div><div>${esc(m.note || (m.amt > 0 ? 'Eingezahlt' : 'Entnommen'))}</div><div class="small">${esc(dShort(m.date))} · ${m.amt > 0 ? 'In ' : 'Aus '}${isAnl(p) ? 'Anlage' : 'Topf'}: ${esc(p.name)}</div></div></div><span class="amt" style="color:${m.amt > 0 ? 'var(--good,#0f9d74)' : ''}">${m.amt > 0 ? '+' : '−'}${fm(Math.abs(m.amt))}</span></li>`;
+  const all = [...list.map(e => ({d:e.date, h:expRow(e)})), ...incs.map(x => ({d:x.date, h:incRow(x)})), ...mvs.map(x => ({d:x.m.date, h:mvRow(x)}))].sort((a,b) => b.d.localeCompare(a.d));
   const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
   let last = '', html = '';
   all.forEach(x => { if (x.d !== last){ last = x.d; const dd = pDate(x.d), daySum = sum(list.filter(e => e.date === x.d && !e.to && !e.pot), e => e.amt);
@@ -2030,7 +2038,7 @@ function rPots(){
   else html = ps.map(potCard).join('');
   $('potGrid').innerHTML = html || `<p class="empty">${inv ? 'Noch keine Geldanlage. Füge z. B. deinen ETF-Sparplan hinzu.' : 'Noch keine Spartöpfe. Lege z. B. einen für deinen Urlaub an.'}</p>`;
 }
-$('potTab').onclick = e => { const b = e.target.closest('[data-ptab]'); if (b){ potTab = b.dataset.ptab; rPots(); } };
+$('potTab').onclick = e => { const b = e.target.closest('[data-ptab]'); if (b){ location.hash = b.dataset.ptab === 'anl' ? 'anlegen' : 'toepfe'; } };
 function potCard(p){
   {
     const b = potBal(p), rr = p.goal ? b/p.goal : 0, rest = Math.max(0, (p.goal || 0) - b), rate = potRate(p);
@@ -2112,7 +2120,42 @@ $('eNewOk').onclick = () => {
     S.cats.push(c); save(); toast('Kategorie „' + n + '“ angelegt'); }
   pick = 'c:' + c.id; $('eNew').hidden = true; chips();
 };
-$('eChips').onclick = e => { const b = e.target.closest('[data-pick]'); if (b){ pick = b.dataset.pick; chips(); } };
+$('eChips').onclick = e => { const b = e.target.closest('[data-pick]'); if (b){ pick = b.dataset.pick; pickManual = true; chips(); } };
+document.addEventListener('click', e => { const g = e.target.closest('[data-gopot]'); if (g){ location.hash = g.dataset.gopot === 'anl' ? 'anlegen' : 'toepfe'; } });
+// Kategorie erraten: aus der Notiz, eigene Auswahl hat Vorrang
+let pickManual = false;
+const GUESS = [
+  [/rewe|edeka|aldi|lidl|netto|penny|kaufland|norma|tegut|globus|real\b|supermarkt|lebensmittel|wochenmarkt/, 'Lebensmittel', 'Supermarkt'],
+  [/b(ä|ae)cker|baecker|backstube|brötchen|kamps|ditsch/, 'Lebensmittel', 'Bäcker'],
+  [/\bdm\b|rossmann|müller drogerie|drogerie/, 'Lebensmittel', 'Drogerie'],
+  [/shell|aral|esso|\bjet\b|total|avia|tank|sprit|benzin|diesel|tankstelle/, 'Auto', 'Tanken'],
+  [/werkstatt|reifen|atu|tüv|tuev|inspektion/, 'Auto', 'Werkstatt'],
+  [/park/, 'Auto', 'Parken'],
+  [/waschstra|autowäsche|car ?wash/, 'Auto', 'Waschen'],
+  [/restaurant|pizza|döner|doener|sushi|burger|mcdonald|\bmc\b|burger king|kfc|lieferando|wolt|imbiss|essen gehen|mittag|café|cafe|kaffee|starbucks/, 'Fun', 'Essen gehen'],
+  [/bar\b|kneipe|club|bier|cocktail|ausgehen/, 'Fun', 'Ausgehen'],
+  [/kino|konzert|theater|ticket|event|festival|eventim/, 'Fun', 'Kino und Events'],
+  [/fitness|gym|mcfit|verein|yoga|schwimm|kletter|sport/, 'Sport', ''],
+  [/ikea|bauhaus|obi|hornbach|toom|hagebau|baumarkt|möbel/, 'Haushalt', ''],
+  [/apotheke|arzt|zahnarzt|brille|fielmann/, 'Gesundheit', ''],
+  [/h&m|zara|primark|c&a|zalando|kleidung|schuhe|deichmann/, 'Kleidung', ''],
+  [/db\b|bahn|deutschlandticket|bvg|mvv|hvv|taxi|uber|bolt|flixbus|fahrrad/, 'Mobilität', ''],
+  [/geschenk|geburtstag/, 'Geschenke', ''],
+  [/futter|fressnapf|tierarzt/, 'Haustier', ''],
+  [/buch|thalia|hugendubel|kurs/, 'Bildung', ''],
+];
+function guessCat(note){
+  const n = note.trim().toLowerCase(); if (n.length < 2) return null;
+  const prev = S.exp.filter(e => e.cat && (e.note || '').trim().toLowerCase() === n && catBy(e.cat)).sort((a,b) => b.date.localeCompare(a.date))[0];
+  if (prev) return {cat:prev.cat, sub:prev.sub || ''};
+  for (const [re, cn, sub] of GUESS){ if (!re.test(n)) continue;
+    let c = S.cats.find(q => q.name.toLowerCase() === cn.toLowerCase());
+    if (!c && sub) c = S.cats.find(q => (q.subs || []).some(x => x.toLowerCase() === sub.toLowerCase()));
+    if (c) return {cat:c.id, sub: (c.subs || []).find(x => x.toLowerCase() === sub.toLowerCase()) || ''}; }
+  return null;
+}
+$('eNote').addEventListener('input', () => { if (editRef || typ !== 'out' || pickManual) return;
+  const g = guessCat($('eNote').value); if (!g) return; if (pick !== 'c:' + g.cat || subPick !== g.sub){ pick = 'c:' + g.cat; subPick = g.sub; chips(); } });
 let byPick = null;
 function byChips(el, wrap){
   $(wrap).hidden = !multi();
@@ -2149,7 +2192,7 @@ function recentTpl(){
 $('eRec').onclick = e => { const b = e.target.closest('[data-tpl]'); if (!b) return; const x = S.exp.find(q => q.id === b.dataset.tpl); if (!x) return;
   $('eAmt').value = fmIn(x.amt); $('eNote').value = x.note || ''; pick = x.cat ? 'c:' + x.cat : 'p:' + x.pot; chips(); $('eSave').focus({preventScroll:true}); };
 function openEntry(ref){
-  editRef = ref || null; if (!ref) pick = null;
+  editRef = ref || null; if (!ref) pick = null; pickManual = false;
   $('fExp').reset(); $('eNew').hidden = true; subPick = '';
   const now = new Date();
   setTimeout(dSync, 0);
@@ -2180,7 +2223,7 @@ async function shrink(file){
 }
 $('scanIn').onchange = async e => {
   const f = e.target.files?.[0]; e.target.value = ''; if (!f || !SCAN) return;
-  const st = $('scanSt'), lbl = document.querySelector('.scanbtn'); st.textContent = '🐸 Die Kröte liest die Rechnung …'; lbl.classList.add('busy');
+  const st = $('scanSt'), lbl = document.querySelector('.scanbtn'); st.textContent = '🐢 Timmy liest die Rechnung …'; lbl.classList.add('busy');
   try {
     const blob = await shrink(f), cats = S.cats.map(c => c.name + (c.subs?.length ? ' (' + c.subs.join(', ') + ')' : ''));
     const r = await SCAN.json(`Lies diesen Kassenbon oder diese Rechnung. Antworte nur mit JSON:
@@ -2238,7 +2281,7 @@ $('fExp').onsubmit = e => {
     const x = {id:uid(), date:$('eDate').value || today(), amt, note:$('eNote').value.trim(), src, by: personBy(byPick) ? byPick : S.people[0].id};
     x.own = 1; S.inc.push(x); if ($('eRep').checked) recFromEntry(x, 'in'); commit(); close('sExp');
     if (S.sample){ quickStart('Dein eigenes Budget ist angelegt, die Demo ist weg.'); return; }
-    toast(fm(amt) + ' Einnahme gespeichert. Die Kröte freut sich!', () => { S.inc = S.inc.filter(q => q.id !== x.id); commit(); });
+    toast(fm(amt) + ' Einnahme gespeichert. Timmy freut sich!', () => { S.inc = S.inc.filter(q => q.id !== x.id); commit(); });
     return;
   }
   const x = {id:uid(), date:$('eDate').value || today(), amt, note:$('eNote').value.trim()};
@@ -2529,7 +2572,7 @@ $('todayBtn').onclick = () => { cur = new Date(); cur.setDate(1); render(); };
 $('prev').onclick = () => { cur.setMonth(cur.getMonth()-1); render(); };
 $('next').onclick = () => { cur.setMonth(cur.getMonth()+1); render(); };
 $('q').oninput = rExp; $('fCat').onchange = rExp;
-const route = () => { const h = location.hash.slice(1); view = ['uebersicht','ausgaben','budgets','toepfe','schulden'].includes(h) ? h : 'uebersicht'; render(); };
+const route = () => { const h = location.hash.slice(1); if (h === 'anlegen' || h === 'toepfe') potTab = h === 'anlegen' ? 'anl' : 'spar'; view = h === 'anlegen' ? 'toepfe' : ['uebersicht','ausgaben','budgets','toepfe','schulden'].includes(h) ? h : 'uebersicht'; render(); };
 addEventListener('hashchange', route);
 addEventListener('claude:export', e => e.detail?.setRows?.('#expList', S.exp.map(x => ({Datum:x.date, Betrag:fm(x.amt), Kategorie:catBy(x.cat)?.name||'', Topf:potBy(x.pot||x.to)?.name||'', Notiz:x.note||''}))));
 
@@ -2584,7 +2627,7 @@ function obRender(){
   $('obAlt').hidden = true; $('obNext').textContent = 'Weiter';
   let h = '';
   if (st === 'welcome'){
-    h = `<div class="obhero"><div class="logo kk" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kzG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc97f"/><stop offset="1" stop-color="#2f9461"/></linearGradient><linearGradient id="kzC2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a800"/></linearGradient></defs><g transform="translate(32 31.5) scale(.34)"><ellipse cx="0" cy="40" rx="62" ry="46" fill="url(#kzG2)"/><ellipse cx="0" cy="56" rx="42" ry="28" fill="#dff4cc"/><circle cx="-32" cy="-4" r="20" fill="url(#kzG2)"/><circle cx="32" cy="-4" r="20" fill="url(#kzG2)"/><circle cx="-48" cy="30" r="4" fill="#2a7a4a"/><circle cx="50" cy="26" r="5" fill="#2a7a4a"/><ellipse cx="-34" cy="84" rx="20" ry="8" fill="#2a7a4a"/><ellipse cx="34" cy="84" rx="20" ry="8" fill="#2a7a4a"/><path d="M-44 -4 Q-32 6 -20 -4 M20 -4 Q32 6 44 -4 M-16 28 Q0 38 16 28" fill="none" stroke="#0f3029" stroke-width="4.5" stroke-linecap="round"/><path d="M-52 60 Q-20 82 0 70 Q20 82 52 60" fill="none" stroke="#2a7a4a" stroke-width="9" stroke-linecap="round"/><g transform="translate(0 -40)"><circle r="18" fill="#c98a00"/><circle r="14" fill="url(#kzC2)"/><text y="6.5" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#7a5200">€</text></g></g></svg>
+    h = `<div class="obhero"><div class="logo kk" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32 33) scale(2.15) translate(-83 -38)"><circle cx="75.5" cy="46.5" r="2.4" fill="#86c27a"/><circle cx="87.5" cy="46.5" r="2.4" fill="#86c27a"/><path d="M71.8 40.5 l-2 .8" stroke="#86c27a" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="81" cy="40" rx="9.5" ry="7.5" fill="#5f9e6c"/><path d="M74 39 l4 -4 h6 l4 4 -4 4 h-6z" fill="none" stroke="#7fbf86" stroke-width="1.1"/><path d="M72.5 42.5 q8.5 4 17 0" stroke="#d6e8c9" stroke-width=".8" stroke-dasharray="1.4 1.2" fill="none"/><circle cx="92" cy="40.5" r="4.6" fill="#a2d48e"/><path d="M89.8 39.6 q1 .8 2 0 M92.8 39.5 q1 .8 2 0" stroke="#1e2a4f" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M90.6 42.4 q1.6 1.1 3.2 0" stroke="#1e2a4f" stroke-width=".9" fill="none" stroke-linecap="round"/><circle cx="81" cy="28.6" r="3.4" fill="#e0a100"/><circle cx="81" cy="28.6" r="2.6" fill="#ffcf3f"/><text x="81" y="30.1" font-size="4" text-anchor="middle" font-weight="800" fill="#a87400" font-family="Arial,sans-serif">€</text></g></svg>
 </div><h2 id="obT">Willkommen bei <span style="white-space:nowrap">Kröten‑Kaizen</span></h2><p class="small" style="margin:-4px 0 0">Kröten zählen, jeden Tag ein bisschen besser.</p>
       <p class="lead">In ein paar kurzen Schritten richtest du alles ein. Du kannst jeden Schritt überspringen und alles später ändern.</p>
       <button type="button" class="obquick" id="obQuick"><b>⚡ Gleich loslegen</b><span>Leeres Budget mit Alltagskategorien für diesen Monat. Einrichten kannst du später.</span></button>
@@ -2840,8 +2883,8 @@ function obApply(quick, msg, silent){
   const pots = Object.entries(ob.pots).filter(([,q]) => q.on).map(([name, q], i) => { const d = OB_POTS.find(x => x[0] === name);
     return {id:uid(), name, kind:q.kind || (d ? d[1] : 'spar'), atype:q.atype || (q.kind === 'anlage' ? atypeGuess(name) : undefined), goal:pos(q.goal), due:'', rate:pos(q.rate), auto:true, autoFrom: ob.startYM > today().slice(0,7) ? ob.startYM : today().slice(0,7), owner:'shared', color:['#ffb020','#12b5a9','#e5579a','#2c3c73','#8b5cf6'][i % 5], moves:[]}; });
   const rec = []; const r0 = ob.startYM;
-  cats.filter(c => c.fix && c.budget > 0 && c.name !== 'Abos').forEach(c => rec.push({id:uid(), kind:'out', amt:c.budget, day:1, every:1, from:r0, mode:'ask', note:c.name, cat:c.id, done:[]}));
-  { const ac = cats.find(c => c.name === 'Abos'); if (ac) Object.entries(ob.abos).filter(([,a]) => a.on && a.per !== 'y' && pos(a.amt) > 0).forEach(([n, a]) => rec.push({id:uid(), kind:'out', amt:pos(a.amt), day:1, every:1, from:r0, mode:'ask', note:n, cat:ac.id, done:[]})); }
+  cats.filter(c => c.fix && c.budget > 0 && c.name !== 'Abos').forEach(c => rec.push({id:uid(), kind:'out', amt:c.budget, day:1, every:1, from:r0, mode:'auto', note:c.name, cat:c.id, done:[]}));
+  { const ac = cats.find(c => c.name === 'Abos'); if (ac) Object.entries(ob.abos).filter(([,a]) => a.on && a.per !== 'y' && pos(a.amt) > 0).forEach(([n, a]) => rec.push({id:uid(), kind:'out', amt:pos(a.amt), day:1, every:1, from:r0, mode:'auto', note:n, cat:ac.id, done:[]})); }
   incPlan.forEach(pl => rec.push({id:uid(), kind:'in', amt:pl.amt, day:1, every:1, from:r0, mode:'auto' /* Gehalt aus der Einrichtung zählt sofort, ohne Bestätigung */, note:'', src:pl.src, by:pl.by, done:[]}));
   if (ob.inc.Gehalt?.on) (ob.inc13 || []).slice(0, n).forEach((t, i) => { if (!t?.on) return; const a = pos(t.amt) || pos(ob.inc.Gehalt.amt[i]); if (!(a > 0)) return;
     const [sy0, sm0] = r0.split('-').map(Number), m13 = +t.m || 0, y13 = (m13 + 1) >= sm0 ? sy0 : sy0 + 1;
@@ -3108,9 +3151,12 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-30k', date:'30. Dezember 2026', items:[
-  ['🐸','Kröten-Kaizen mit Zen-Kröte','Neuer Name und ein Maskottchen. Die Kröte zeigt dir, wie es um dein Budget steht.'],
-  ['✨','Neuer Look: Mondteich','Nachtblau mit Gold, rundere Schrift, ruhigere Karten. Die Kröte bleibt grün.'],
+const NEWS = {v:'2026-12-30l', date:'30. Dezember 2026', items:[
+  ['🗂️','Spartöpfe und Investieren als eigene Tabs','Unten in der Leiste. Ein- und Auszahlungen stehen jetzt auch bei den Buchungen.'],
+  ['🔮','Kategorie erraten','Tippst du „Rewe“ oder „Shell“ als Notiz, schlägt Timmy die Kategorie vor. Deine eigene Auswahl hat Vorrang.'],
+  ['💶','Gehalt und Fixkosten zählen sofort','Was du bei der Einrichtung angibst, wird am Monatsersten automatisch gebucht.'],
+  ['🐢','Timmy ist da','Timmy, die Schildkröte, zeigt dir auf der großen Karte, wie es um dein Budget steht. Gibst du zu viel aus, wird er grummelig.'],
+  ['✨','Neuer Look: Mondteich','Nachtblau mit Gold, rundere Schrift, ruhigere Karten. Timmy bleibt grün.'],
   ['➕','Mehrere Buchungen am Stück','Beim Eintragen „+ Nächste“ tippen: speichert und öffnet sofort die nächste, mit gleichem Datum und gleicher Kategorie.'],
   ['⚡','Gleich loslegen','Ohne Einrichtung sofort eintragen. Deine Buchungen bleiben erhalten, auch wenn du später einrichtest.'],
   ['💾','Einrichtung geht nicht mehr verloren','Wechselst du mittendrin die App, geht es an derselben Stelle weiter.'],
@@ -3268,6 +3314,12 @@ function start(){ S = load(); const wasDemo = firstRun || (S.sample && !S.chosen
   if (!window.claude?.use) housekeeping(); else { SYNC.hkTimer = setTimeout(() => { if (!SYNC.hk){ SYNC.hk = true; housekeeping(); } }, 16000); syncInit(); }
   let seen = false; try { seen = !!store?.getItem(KEY + '.ob'); } catch {}
   if ((wasDemo || S.fresh) && !seen) obOpen(); setTimeout(newsCheck, 400); }
+// Versteckt: dreimal auf Timmy tippen, dann regnet es Hummis (aus „Hummi ist weg!“)
+const HUMMI = '<svg viewBox="42 14 42 40" width="34" height="34" aria-hidden="true"><path d="M60 26 l-3 -7 M66 26 l3 -7" stroke="#e8453c" stroke-width="1.2" fill="none"/><circle cx="57" cy="19" r="1.6" fill="#1d1a2b"/><circle cx="69" cy="19" r="1.6" fill="#1d1a2b"/><ellipse cx="63" cy="36" rx="8" ry="10" fill="#e8453c"/><path d="M56 40 h14 M57 44 h12" stroke="#c7322b" stroke-width="1"/><path d="M56 32 q-6 -2 -7 -8" stroke="#e8453c" stroke-width="2.5" fill="none"/><circle cx="48" cy="22" r="4.5" fill="#e8453c"/><path d="M46 19 l3 3" stroke="#d98270" stroke-width="1.6"/><path d="M70 32 q6 -2 7 -8" stroke="#e8453c" stroke-width="2.5" fill="none"/><circle cx="78" cy="22" r="4.5" fill="#e8453c"/><path d="M80 19 l-3 3" stroke="#d98270" stroke-width="1.6"/><circle cx="60" cy="31" r="1.3" fill="#1d1a2b"/><circle cx="66" cy="31" r="1.3" fill="#1d1a2b"/><path d="M60.5 35 q2.5 2 5 0" stroke="#1d1a2b" stroke-width="1" fill="none"/><path d="M58 46 l-3 4 M63 46 v5 M68 46 l3 4" stroke="#e8453c" stroke-width="2.4" stroke-linecap="round"/></svg>';
+{ let taps = 0, tt = null;
+  $('heroToad').addEventListener('click', () => { taps++; clearTimeout(tt); tt = setTimeout(() => taps = 0, 900); if (taps < 3) return; taps = 0;
+    for (let i = 0; i < 14; i++){ const l = document.createElement('span'); l.className = 'lob'; l.innerHTML = HUMMI; l.style.left = (Math.random() * 92) + 'vw'; l.style.top = (window.scrollY - 30) + 'px'; l.style.animationDelay = (Math.random() * .6) + 's'; document.body.appendChild(l); setTimeout(() => l.remove(), 2400); }
+    toast('Hummi-Alarm! 🦞🦞🦞🦞'); }); }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start();
 if (window.claude?.use) ideasInit(); else ideasMsg('Die Ideenliste gibt es nur in der App auf claude.ai.');
 setTimeout(ideaHighlight, 1200);
