@@ -936,6 +936,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <label>Wofür<input id="dNote" autocomplete="off" placeholder="z. B. Konzertkarte"></label>
       <label>Datum<input id="dDate" type="date"></label>
     </div>
+    <div class="dir" id="dPlan"><button type="button" data-plan="once" style="--c:#1e2a4f">Auf einmal</button><button type="button" data-plan="rate" style="--c:#a87400">In Raten</button></div>
+    <label id="dRateL" hidden>Rate pro Monat<input id="dRate" inputmode="decimal" placeholder="z. B. 50,00" autocomplete="off"></label>
+    <p class="small" id="dRateInfo" hidden></p>
     <button class="pri" type="submit">Speichern</button>
     <button type="button" id="dDel">Eintrag löschen</button>
   </form>
@@ -1695,10 +1698,14 @@ function autoDebt(){ // Anteil anderer Haushaltsmitglieder an gemeinsamen Kosten
   const rows = S.people.slice(1).map(p => ({p, amt: Math.max(0, -net[p.id])})).filter(r => r.amt > 0.009);
   return rows;
 }
+// Schulden auf einmal oder in Raten: Zahlungen in d.pays, offen ist der Rest
+const dLeft = d => Math.max(0, Math.round((d.amt - sum(d.pays || [], p => p.amt)) * 100) / 100);
+function rateInfo(d){ const l = dLeft(d), n = Math.ceil(l / d.rate), e = new Date(); e.setMonth(e.getMonth() + Math.max(0, n - 1));
+  return fm(d.rate) + ' pro Monat · noch ' + fm(l) + ' · ' + n + (n === 1 ? ' Rate' : ' Raten') + ', fertig ca. ' + MONTHS[e.getMonth()] + ' ' + e.getFullYear(); }
 function debtTotals(){
   const open = S.debts.filter(d => !d.paid);
   const auto = sum(autoDebt() || [], r => r.amt);
-  return {me: sum(open.filter(d => d.dir === 'owe_me'), d => d.amt) + auto, i: sum(open.filter(d => d.dir === 'i_owe'), d => d.amt), n: open.length + (autoDebt() || []).length};
+  return {me: sum(open.filter(d => d.dir === 'owe_me'), dLeft) + auto, i: sum(open.filter(d => d.dir === 'i_owe'), dLeft), n: open.length + (autoDebt() || []).length};
 }
 function rDebts(){
   const t = debtTotals();
@@ -1706,19 +1713,24 @@ function rDebts(){
   const auto = autoDebt(), el = $('dAuto');
   el.hidden = !auto || !auto.length;
   if (auto && auto.length) el.innerHTML = auto.map(r => `<div class="small">Anteil gemeinsame Kosten (${Math.round(share(r.p.id)*100)} %)</div><div style="margin:6px 0 10px"><b style="color:${colPer(r.p)}">${esc(r.p.name)}</b> schuldet dir <b class="amt">${fm(r.amt)}</b></div><button class="pri" data-settle="${esc(r.p.id)}" data-amt="${r.amt.toFixed(2)}">Als bezahlt markieren</button>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">');
-  const row = d => `<li class="drow"><div class="nm">${icon(d.name, d.dir === 'owe_me' ? '#0f9d74' : '#d62839')}<div><div>${esc(d.name)} <span class="small">${d.dir === 'owe_me' ? 'schuldet mir' : 'bekommt von mir'}</span></div><div class="small">${esc(d.note || '')}${d.note ? ' · ' : ''}${d.date ? esc(dShort(d.date)) : ''}${d.paid && d.paidOn ? ' · bezahlt am ' + esc(dShort(d.paidOn)) : ''}</div></div></div>
-    <span class="amt" style="color:${d.paid ? 'var(--mute)' : d.dir === 'owe_me' ? 'var(--good)' : 'var(--bad)'}">${d.dir === 'owe_me' ? '+' : '−'}${fm(d.amt)}</span>
-    <span class="acts">${d.paid ? `<button class="paidb" data-unpaid="${esc(d.id)}">Wieder offen</button>` : `<button class="paidb" data-paid="${esc(d.id)}">Bezahlt</button>`}<button class="del" data-dedit="${esc(d.id)}" aria-label="Bearbeiten">✎</button></span></li>`;
+  const row = d => `<li class="drow"><div class="nm">${icon(d.name, d.dir === 'owe_me' ? '#0f9d74' : '#d62839')}<div><div>${esc(d.name)} <span class="small">${d.dir === 'owe_me' ? 'schuldet mir' : 'bekommt von mir'}</span></div><div class="small">${esc(d.note || '')}${d.note ? ' · ' : ''}${d.date ? esc(dShort(d.date)) : ''}${d.paid && d.paidOn ? ' · bezahlt am ' + esc(dShort(d.paidOn)) : ''}${!d.paid && d.plan === 'rate' && d.rate > 0 ? '<br>' + esc(rateInfo(d)) : ''}</div></div></div>
+    <span class="amt" style="color:${d.paid ? 'var(--mute)' : d.dir === 'owe_me' ? 'var(--good)' : 'var(--bad)'}">${d.dir === 'owe_me' ? '+' : '−'}${fm(d.paid ? d.amt : dLeft(d))}</span>
+    <span class="acts">${d.paid ? `<button class="paidb" data-unpaid="${esc(d.id)}">Wieder offen</button>` : d.plan === 'rate' && d.rate > 0 ? `<button class="paidb" data-rate="${esc(d.id)}">Rate bezahlt</button>` : `<button class="paidb" data-paid="${esc(d.id)}">Bezahlt</button>`}<button class="del" data-dedit="${esc(d.id)}" aria-label="Bearbeiten">✎</button></span></li>`;
   const open = S.debts.filter(d => !d.paid).sort((a,b) => (b.date||'').localeCompare(a.date||''));
   const done = S.debts.filter(d => d.paid).sort((a,b) => (b.paidOn||'').localeCompare(a.paidOn||''));
   // pro Person zusammengefasst
-  const per = {}; open.forEach(d => { per[d.name] = (per[d.name] || 0) + (d.dir === 'owe_me' ? d.amt : -d.amt); });
+  const per = {}; open.forEach(d => { per[d.name] = (per[d.name] || 0) + (d.dir === 'owe_me' ? dLeft(d) : -dLeft(d)); });
   const perTxt = Object.entries(per).filter(([,v]) => Math.abs(v) > 0.009).map(([n,v]) => `${esc(n)}: ${v > 0 ? 'schuldet dir ' + fm(v) : 'du schuldest ' + fm(-v)}`).join(' · ');
   $('dOpen').innerHTML = (perTxt ? `<li class="small">${perTxt}</li>` : '') + (open.map(row).join('') || '<li class="empty">Keine offenen Einträge.</li>');
   $('dDone').innerHTML = done.map(row).join('');
   $('dDoneW').hidden = !done.length; $('dDoneS').textContent = 'Erledigt (' + done.length + ')';
 }
-let debtId = null, debtDir = 'owe_me';
+let debtId = null, debtDir = 'owe_me', debtPlan = 'once';
+function drawPlan(){ document.querySelectorAll('#dPlan [data-plan]').forEach(b => b.classList.toggle('on', b.dataset.plan === debtPlan)); $('dRateL').hidden = debtPlan !== 'rate';
+  const a = num($('dAmt').value), r = num($('dRate').value), d = S.debts.find(x => x.id === debtId), paid = d ? sum(d.pays || [], p => p.amt) : 0;
+  $('dRateInfo').hidden = !(debtPlan === 'rate' && a > 0 && r > 0); if (!$('dRateInfo').hidden) $('dRateInfo').textContent = rateInfo({amt:a, rate:r, pays:d?.pays || []}) + (paid ? ' (schon ' + fm(paid) + ' bezahlt)' : ''); }
+$('dPlan').onclick = e => { const b = e.target.closest('[data-plan]'); if (b){ debtPlan = b.dataset.plan; drawPlan(); if (debtPlan === 'rate') setTimeout(() => $('dRate').focus(), 30); } };
+['dAmt','dRate'].forEach(id => $(id).addEventListener('input', drawPlan));
 const drawDir = () => document.querySelectorAll('#dDir [data-dir]').forEach(b => b.classList.toggle('on', b.dataset.dir === debtDir));
 $('dDir').onclick = e => { const b = e.target.closest('[data-dir]'); if (b){ debtDir = b.dataset.dir; drawDir(); } };
 function editDebt(id){
@@ -1726,6 +1738,7 @@ function editDebt(id){
   $('fDebt').reset(); debtDir = d?.dir || 'owe_me'; drawDir();
   $('sDebtT').textContent = d ? 'Eintrag bearbeiten' : 'Schuld eintragen';
   $('dName').value = d?.name || ''; $('dAmt').value = d ? fmIn(d.amt) : ''; $('dNote').value = d?.note || ''; $('dDate').value = d?.date || today();
+  debtPlan = d?.plan || 'once'; $('dRate').value = d?.rate ? fmIn(d.rate) : ''; drawPlan();
   $('dNames').innerHTML = [...new Set(S.debts.map(x => x.name))].map(n => `<option value="${esc(n)}">`).join('');
   $('dDel').hidden = !d; open('sDebt');
 }
@@ -1733,7 +1746,8 @@ $('addDebt').onclick = () => editDebt(null);
 $('fDebt').onsubmit = e => {
   e.preventDefault();
   const amt = num($('dAmt').value), name = $('dName').value.trim(); if (!(amt > 0) || !name) return;
-  const old = snap(), d = S.debts.find(x => x.id === debtId), v = {name, amt, dir:debtDir, note:$('dNote').value.trim(), date:$('dDate').value || today()};
+  const old = snap(), d = S.debts.find(x => x.id === debtId), v = {name, amt, dir:debtDir, note:$('dNote').value.trim(), date:$('dDate').value || today(), plan:debtPlan, rate: debtPlan === 'rate' ? (num($('dRate').value) || 0) : 0};
+  if (debtPlan === 'rate' && !(v.rate > 0)){ $('dRate').setCustomValidity('Bitte eine Rate eingeben'); $('dRate').reportValidity(); $('dRate').setCustomValidity(''); return; }
   if (d) Object.assign(d, v); else S.debts.push({id:uid(), paid:false, ...v});
   close('sDebt'); commit(); toast('Eintrag gespeichert', undoTo(old));
 };
@@ -1741,6 +1755,9 @@ $('dDel').onclick = () => { const old = snap(); S.debts = S.debts.filter(x => x.
 document.addEventListener('click', e => {
   const t = e.target;
   const pd = t.closest('[data-paid]'); if (pd){ const d = S.debts.find(x => x.id === pd.dataset.paid); if (d){ d.paid = true; d.paidOn = today(); commit(); toast(d.name + ': ' + fm(d.amt) + ' erledigt', () => { d.paid = false; delete d.paidOn; commit(); }); } }
+  const rt = t.closest('[data-rate]'); if (rt){ const d = S.debts.find(x => x.id === rt.dataset.rate); if (d){ const a = Math.min(d.rate, dLeft(d)), pay = {id:uid(), date:today(), amt:a};
+    d.pays = d.pays || []; d.pays.push(pay); const fin = dLeft(d) <= 0; if (fin){ d.paid = true; d.paidOn = today(); } commit();
+    toast(fin ? d.name + ': letzte Rate, erledigt 🎉' : 'Rate ' + fm(a) + ' gebucht, noch ' + fm(dLeft(d)), () => { d.pays = d.pays.filter(p => p.id !== pay.id); d.paid = false; delete d.paidOn; commit(); }); } }
   const up = t.closest('[data-unpaid]'); if (up){ const d = S.debts.find(x => x.id === up.dataset.unpaid); if (d){ d.paid = false; delete d.paidOn; commit(); } }
   const de = t.closest('[data-dedit]'); if (de) editDebt(de.dataset.dedit);
   const st = t.closest('[data-settle]'); if (st){ const x = {id:uid(), date:today(), from:st.dataset.settle, to:S.people[0].id, amt:+st.dataset.amt}; S.settle.push(x); commit();
@@ -3151,7 +3168,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-30l', date:'30. Dezember 2026', items:[
+const NEWS = {v:'2026-12-30m', date:'30. Dezember 2026', items:[
+  ['💳','Schulden in Raten','Bei „Schuld eintragen“ wählst du „Auf einmal“ oder „In Raten“. Mit „Rate bezahlt“ zählt die App runter.'],
   ['🗂️','Spartöpfe und Investieren als eigene Tabs','Unten in der Leiste. Ein- und Auszahlungen stehen jetzt auch bei den Buchungen.'],
   ['🔮','Kategorie erraten','Tippst du „Rewe“ oder „Shell“ als Notiz, schlägt Timmy die Kategorie vor. Deine eigene Auswahl hat Vorrang.'],
   ['💶','Gehalt und Fixkosten zählen sofort','Was du bei der Einrichtung angibst, wird am Monatsersten automatisch gebucht.'],
