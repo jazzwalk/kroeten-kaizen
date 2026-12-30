@@ -123,6 +123,10 @@ nav.tabs a.on svg{fill:var(--acc);stroke:light-dark(#1e2a4f,#aab8ee)}
 .ppl .p{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.7fr) 44px;gap:8px;align-items:end;background:var(--card);border-radius:16px;padding:12px;border-left:6px solid var(--c)}
 .ppl .p button{padding:0;color:var(--mute)}
 @media(max-width:480px){.ppl .p{grid-template-columns:minmax(0,1fr) minmax(0,.7fr) 44px}.ppl .p label:first-child{grid-column:1/-1}}
+.pigrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.pigrow .pri{flex:none;white-space:nowrap}.pigside{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--mute);line-height:1.2;text-align:right}.pigside svg{width:36px;height:36px;flex:none}.pigside:empty{display:none}@media(max-width:360px){.pigside span{display:none}}
+.mascot{display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:8px;line-height:0}.mascot svg{width:30px;height:30px}.mascot[data-hummi]{cursor:pointer}.mascot.in{margin:0 0 0 4px;width:26px;height:26px}.mascot.in svg{width:26px;height:26px}
+.pigside .pcoin,.mascot .pcoin{animation:pcoin 3.6s ease-in-out infinite}@keyframes pcoin{0%,70%,100%{transform:none;opacity:1}82%{transform:translateY(4px);opacity:0}86%{transform:translateY(-3px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pcoin{animation:none!important}}
 .dsum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:8px 0 24px}
 .dsum div{border-radius:18px;padding:16px;color:#fff}
 .dsum b{display:block;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -676,7 +680,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div class="typ" id="potTab" hidden role="tablist" style="margin:4px 0 14px"><button type="button" data-ptab="spar" style="--c:#a87400">Spartöpfe</button><button type="button" data-ptab="anl" style="--c:#8b5cf6">Anlegen und investieren</button></div>
   <div class="potsum" id="potSum"></div>
   <p class="small" id="potIntro"></p>
-  <button class="pri" id="addPot" style="margin-bottom:14px">Spartopf anlegen</button>
+  <div class="pigrow"><button class="pri" id="addPot">Spartopf anlegen</button><span class="pigside" id="pigSide" title="Sparschweinderl"></span></div>
   <div class="grid2" id="potGrid"></div>
 </section>
 
@@ -685,7 +689,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <p class="small">Hier trägst du ein, was du anderen geliehen oder vorgestreckt hast und was du selbst noch zurückzahlen musst. Den Anteil deines Partners an gemeinsamen Kosten rechnet die App automatisch dazu.</p>
   <div class="dsum" id="dSum"></div>
   <div class="settle" id="dAuto" hidden></div>
-  <div class="row"><h2>Offen</h2><button class="pri" id="addDebt">Eintrag hinzufügen</button></div>
+  <div class="row"><h2>Offen <span class="mascot in" id="dHum" data-hummi role="button" aria-label="Hummi"></span></h2><button class="pri" id="addDebt">Eintrag hinzufügen</button></div>
   <ul class="list" id="dOpen" style="margin-top:12px"></ul>
   <details id="dDoneW"><summary id="dDoneS">Erledigt</summary><ul class="list" id="dDone"></ul></details>
 </section>
@@ -1607,6 +1611,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-tipo
   const seen = tipSeen(); seen.push(b.dataset.tipok); try { store?.setItem(KEY + '.tips', JSON.stringify(seen)); } catch {}
   rTip(view); });
 const QUAK = ['Quak!', 'Gut notiert.', 'Ommm.', 'Timmy hat gezählt.', 'Weiter so.'];
+const PIG = '<svg viewBox="84 44 32 31" width="34" height="34" aria-hidden="true"><ellipse cx="100" cy="72" rx="12" ry="2.6" fill="#2a2540" opacity=".25"/><path d="M89 61 q-3 -2 -2 -5 q1 2 3 2" stroke="#ff9fb4" stroke-width="1.2" fill="none"/><ellipse cx="100" cy="63" rx="11" ry="9" fill="#ffb3c4"/><circle cx="108" cy="58" r="7" fill="#ffc2cf"/><path d="M103 52 l1 -4 3 3z M110 51 l2 -4 2 4z" fill="#ff9fb4"/><ellipse cx="112.5" cy="60" rx="3.2" ry="2.4" fill="#ff8fa8"/><circle cx="111.5" cy="60" r=".6" fill="#b85d6d"/><circle cx="113.6" cy="60" r=".6" fill="#b85d6d"/><circle cx="106" cy="56.5" r=".9" fill="#1d1a2b"/><circle cx="110" cy="56" r=".9" fill="#1d1a2b"/><path d="M93 71 v-3 M99 71 v-3 M104 71 v-3" stroke="#ffb3c4" stroke-width="3" stroke-linecap="round"/><path d="M95 62 q4 3 8 0" stroke="#ff9fb4" stroke-width=".8" fill="none" stroke-dasharray="1 1"/><rect x="94" y="54.6" width="6" height="1.5" rx=".75" fill="#b85d6d"/><g class="pcoin"><circle cx="97" cy="49.6" r="3.4" fill="#e0a100"/><circle cx="97" cy="49.6" r="2.5" fill="#ffcf3f"/></g></svg>';
 const HUMMI = '<svg viewBox="42 14 42 40" width="34" height="34" aria-hidden="true"><path d="M60 26 l-3 -7 M66 26 l3 -7" stroke="#e8453c" stroke-width="1.2" fill="none"/><circle cx="57" cy="19" r="1.6" fill="#1d1a2b"/><circle cx="69" cy="19" r="1.6" fill="#1d1a2b"/><ellipse cx="63" cy="36" rx="8" ry="10" fill="#e8453c"/><path d="M56 40 h14 M57 44 h12" stroke="#c7322b" stroke-width="1"/><path d="M56 32 q-6 -2 -7 -8" stroke="#e8453c" stroke-width="2.5" fill="none"/><circle cx="48" cy="22" r="4.5" fill="#e8453c"/><path d="M46 19 l3 3" stroke="#d98270" stroke-width="1.6"/><path d="M70 32 q6 -2 7 -8" stroke="#e8453c" stroke-width="2.5" fill="none"/><circle cx="78" cy="22" r="4.5" fill="#e8453c"/><path d="M80 19 l-3 3" stroke="#d98270" stroke-width="1.6"/><circle cx="60" cy="31" r="1.3" fill="#1d1a2b"/><circle cx="66" cy="31" r="1.3" fill="#1d1a2b"/><path d="M60.5 35 q2.5 2 5 0" stroke="#1d1a2b" stroke-width="1" fill="none"/><path d="M58 46 l-3 4 M63 46 v5 M68 46 l3 4" stroke="#e8453c" stroke-width="2.4" stroke-linecap="round"/></svg>';
 function rOv(){
   const y = Y(), m = M(), t = monthTotals(y, m), r = t.budget ? t.spent/t.budget : (t.spent ? 1 : 0);
@@ -1625,17 +1630,17 @@ function rOv(){
   const pace = t.budget ? (t.fixBud + t.varBud * now.getDate()/dim) / t.budget : 0;
   $('heroIdeal').style.left = pct(isCur ? pace : isPast ? 1 : 0);
   $('heroBar').className = t.left < 0 ? 'x' : (isCur && r > pace + .05) ? 'w' : '';
-  { const mood = noBud ? ['zen','Ommm'] : t.left < 0 ? ['grumpy','Grrr … überzogen!'] : (isCur && r > pace + .05) ? ['wide','Langsam, langsam …'] : !t.budget ? ['zen','Ommm'] : isPast ? ['happy', t.left >= 0 ? 'Gut gemacht!' : 'Abgehakt'] : ['zen','Alles im Fluss'];
+  { const mood = noBud ? ['zen','Ommm'] : t.left < 0 ? ['grumpy','Nur Hummi darf rot sein!'] : (isCur && r > pace + .05) ? ['wide','Langsam, langsam …'] : !t.budget ? ['zen','Ommm'] : isPast ? ['happy', t.left >= 0 ? 'Gut gemacht!' : 'Abgehakt'] : ['zen','Alles im Fluss'];
     $('heroToad').innerHTML = `<span class="tbub">${mood[1]}</span><span class="hummi" data-hummi role="button" aria-label="Hummi">${HUMMI}</span>${toadSVG(mood[0])}`; }
   const fc = $('forecast');
   if (isCur && t.budget){
     const varLeft = t.varBud - t.varSpent, perDay = t.left > 0 ? Math.max(0, Math.min(t.left, varLeft)) / (dim - now.getDate() + 1) : 0;
     const proj = Math.max(t.fixSpent, t.fixBud) + t.varSpent / now.getDate() * dim;
-    if (t.left < 0) fc.textContent = 'Du liegst ' + fm(-t.left) + ' über deinem Monatsbudget.';
+    if (t.left < 0) fc.textContent = 'Du liegst ' + fm(-t.left) + ' über deinem Monatsbudget. Nur Hummi darf hier rot sein 🦞';
     else if (proj > t.budget) fc.textContent = 'Bei diesem Tempo ist dein Budget am ' + Math.min(dim, Math.ceil((t.budget - Math.max(t.fixSpent, t.fixBud)) / (t.varSpent / now.getDate()))) + '. ' + MONTHS[m] + ' aufgebraucht. Für variable Ausgaben hast du noch ' + fm(perDay) + ' pro Tag.';
     else fc.textContent = 'Im Plan. Hochgerechnet landest du bei ' + fm0(proj) + ' von ' + fm0(t.budget) + '. Für variable Ausgaben hast du noch ' + fm(perDay) + ' pro Tag.';
     fc.hidden = false;
-  } else if (isPast && t.budget){ fc.textContent = t.left >= 0 ? 'Monat abgeschlossen mit ' + fm(t.left) + ' Rest.' : 'Monat mit ' + fm(-t.left) + ' überzogen abgeschlossen.'; fc.hidden = false; }
+  } else if (isPast && t.budget){ fc.textContent = t.left >= 0 ? 'Monat abgeschlossen mit ' + fm(t.left) + ' Rest.' : 'Monat mit ' + fm(-t.left) + ' überzogen abgeschlossen. Nur Hummi darf hier rot sein 🦞'; fc.hidden = false; }
   else fc.hidden = true;
   const swept = sum(S.exp.filter(e => e.to && inYM(e,y,m) && expIn(e)), e => e.amt);
   $('sweepBox').innerHTML = (t.left > 0.5 && (isCur || isPast) && S.pots.some(inScope))
@@ -1724,6 +1729,7 @@ function debtTotals(){
 function rDebts(){
   const t = debtTotals();
   $('dSum').innerHTML = `<div style="background:#0f9d74"><span>Mir wird geschuldet</span><b>${fm(t.me)}</b></div><div style="background:#d62839"><span>Ich schulde</span><b>${fm(t.i)}</b></div>`;
+  $('dHum').innerHTML = HUMMI;
   const auto = autoDebt(), el = $('dAuto');
   el.hidden = !auto || !auto.length;
   if (auto && auto.length) el.innerHTML = auto.map(r => `<div class="small">Anteil gemeinsame Kosten (${Math.round(share(r.p.id)*100)} %)</div><div style="margin:6px 0 10px"><b style="color:${colPer(r.p)}">${esc(r.p.name)}</b> schuldet dir <b class="amt">${fm(r.amt)}</b></div><button class="pri" data-settle="${esc(r.p.id)}" data-amt="${r.amt.toFixed(2)}">Als bezahlt markieren</button>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">');
@@ -1735,7 +1741,7 @@ function rDebts(){
   // pro Person zusammengefasst
   const per = {}; open.forEach(d => { per[d.name] = (per[d.name] || 0) + (d.dir === 'owe_me' ? dLeft(d) : -dLeft(d)); });
   const perTxt = Object.entries(per).filter(([,v]) => Math.abs(v) > 0.009).map(([n,v]) => `${esc(n)}: ${v > 0 ? 'schuldet dir ' + fm(v) : 'du schuldest ' + fm(-v)}`).join(' · ');
-  $('dOpen').innerHTML = (perTxt ? `<li class="small">${perTxt}</li>` : '') + (open.map(row).join('') || '<li class="empty">Keine offenen Einträge.</li>');
+  $('dOpen').innerHTML = (perTxt ? `<li class="small">${perTxt}</li>` : '') + (open.map(row).join('') || `<li class="empty"><span class="mascot" data-hummi role="button" aria-label="Hummi">${HUMMI}</span>Keine offenen Einträge. Hummi freut sich.</li>`);
   $('dDone').innerHTML = done.map(row).join('');
   $('dDoneW').hidden = !done.length; $('dDoneS').textContent = 'Erledigt (' + done.length + ')';
 }
@@ -2029,7 +2035,7 @@ function rExp(){
   let last = '', html = '';
   all.forEach(x => { if (x.d !== last){ last = x.d; const dd = pDate(x.d), daySum = sum(list.filter(e => e.date === x.d && !e.to && !e.pot), e => e.amt);
     html += `<li class="day"><span>${x.d === today() ? 'Heute' : WD[dd.getDay()] + ', ' + esc(dShort(x.d))}</span><span>${daySum ? '−' + fm(daySum) : ''}</span></li>`; } html += x.h; });
-  $('expList').innerHTML = html || '<li class="empty">Keine Buchungen in diesem Monat.</li>';
+  $('expList').innerHTML = html || `<li class="empty"><span class="mascot" data-hummi role="button" aria-label="Hummi">${HUMMI}</span>Keine Buchungen in diesem Monat. Hummi hält die Scheren still.</li>`;
   const fv = $('fCat').value, fl = $('fCat').selectedOptions[0]?.textContent;
   $('filterChip').hidden = !fv; $('filterChipT').textContent = fl || '';
 }
@@ -2116,11 +2122,12 @@ function rPots(){
   const gv = inv ? ps.filter(p => p.value) : [];
   $('potSum').innerHTML = ps.length ? `<div><span class="small">${inv ? 'Eingezahlt' : 'Zurückgelegt'}</span><b>${fm0(sum(ps, potBal))}</b>${gv.length ? `<span class="small">Wert ${fm0(sum(ps, p => p.value ? p.value.amt : potBal(p)))}</span>` : ''}</div><div><span class="small">pro Monat</span><b>${fm0(r)}</b></div><div><span class="small">pro Jahr</span><b>${fm0(r*12)}</b></div>` : '';
   $('potSum').style.setProperty('--c', inv ? '#8b5cf6' : '#e0a800');
+  $('pigSide').innerHTML = ps.length && !inv ? `<span>Sparschweinderl</span>${PIG}` : '';
   let html = '';
   if (inv){ const g = {}; ps.forEach(p => (g[aLabel(p)] = g[aLabel(p)] || []).push(p));
     html = Object.entries(g).map(([t, l]) => (Object.keys(g).length > 1 ? `<div class="potgh"><h2>${esc(t)}</h2><span class="small">${fm0(sum(l, potBal))} · ${fm0(sum(l, potRate))} pro Monat</span></div>` : '') + l.map(potCard).join('')).join(''); }
   else html = ps.map(potCard).join('');
-  $('potGrid').innerHTML = html || `<p class="empty">${inv ? 'Noch keine Geldanlage. Füge z. B. deinen ETF-Sparplan hinzu.' : 'Noch keine Spartöpfe. Lege z. B. einen für deinen Urlaub an.'}</p>`;
+  $('potGrid').innerHTML = html || `<p class="empty">${inv ? 'Noch keine Geldanlage. Füge z. B. deinen ETF-Sparplan hinzu.' : `<span class="mascot">${PIG}</span>Das Sparschweinderl wartet auf seinen ersten Topf. Lege z. B. einen für deinen Urlaub an.`}</p>`;
 }
 $('potTab').onclick = e => { const b = e.target.closest('[data-ptab]'); if (b){ location.hash = b.dataset.ptab === 'anl' ? 'anlegen' : 'toepfe'; } };
 function potCard(p){
@@ -2820,7 +2827,7 @@ function obRender(){
         </ol>
       </details>
       ${block(true, 'Anlegen und investieren', 'Wähle aus, was du regelmäßig anlegst.', '#8b5cf6')}`;
-    else h = `<h2 id="obT">Sparst du für etwas Besonderes?</h2><p class="lead">Spartöpfe sind für Dinge, für die du Geld ausgeben willst, z. B. Urlaub oder ein neues Auto. Geldanlagen wie ETFs kommen im nächsten Schritt.</p>
+    else h = `<h2 id="obT">Sparst du für etwas Besonderes? <span class="mascot in" title="Sparschweinderl">${PIG}</span></h2><p class="lead">Spartöpfe sind für Dinge, für die du Geld ausgeben willst, z. B. Urlaub oder ein neues Auto. Geldanlagen wie ETFs kommen im nächsten Schritt.</p>
       <details class="obinfo" open><summary>So funktionieren Spartöpfe</summary>
         <ol>
           <li><b>Topf anlegen:</b> Ein Topf ist ein Sparziel mit Namen, Ziel und Monatsbetrag, z. B. „Urlaub, 2.000 €, 150 € pro Monat“.</li>
@@ -3308,7 +3315,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-30r', date:'30. Dezember 2026', items:[
+const NEWS = {v:'2026-12-30s', date:'30. Dezember 2026', items:[
+  ['🐷','Sparschweinderl und mehr Hummi','Das Sparschweinderl passt jetzt auf deine Spartöpfe auf, und Hummi schaut bei Buchungen und Schulden vorbei. Antippen lohnt sich. Und bei roten Zahlen erinnert Hummi daran, wer hier rot sein darf.'],
   ['🏷️','Abo-Tarife','Bei bekannten Abos wie Netflix, Spotify oder Prime schlägt die App die aktuellen Tarife mit Preis vor, in der Einrichtung und beim Eintragen. Ein Tipp genügt.'],
   ['📈','Verlauf','Neu auf der Übersicht: Einnahmen und Ausgaben der letzten Monate und dein Kontostand mit Prognose bis Jahresende.'],
   ['🛠️','Einrichtung repariert','Die Einrichtung springt nicht mehr zurück. Richtest du neu ein, sind deine Angaben schon ausgefüllt, und nichts wird doppelt gebucht.'],
@@ -3481,6 +3489,7 @@ function start(){ S = load(); const wasDemo = firstRun || (S.sample && !S.chosen
 function hummiRain(){
   for (let i = 0; i < 14; i++){ const l = document.createElement('span'); l.className = 'lob'; l.innerHTML = HUMMI; l.style.left = (Math.random() * 92) + 'vw'; l.style.top = (window.scrollY - 30) + 'px'; l.style.animationDelay = (Math.random() * .6) + 's'; document.body.appendChild(l); setTimeout(() => l.remove(), 2400); }
   toast('Hummi-Alarm! 🦞🦞🦞🦞'); }
+document.addEventListener('click', e => { const h = e.target.closest('[data-hummi]'); if (h && !h.closest('#heroToad')) hummiRain(); });
 { let taps = 0, tt = null; // Hummi antippen oder dreimal Timmy: es regnet Hummis
   $('heroToad').addEventListener('pointerup', e => { e.stopPropagation(); if (e.target.closest('[data-hummi]')) return hummiRain();
     if (!e.target.closest('svg')) return; taps++; clearTimeout(tt); tt = setTimeout(() => taps = 0, 1200); if (taps >= 3){ taps = 0; hummiRain(); } }); }
