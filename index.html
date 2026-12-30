@@ -470,6 +470,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .scanrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 2px}
 .scanbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;background:light-dark(#eef0fa,#232b4a);color:light-dark(#1e2a4f,#e3e8ff);border:1px solid light-dark(#d9ddeb,#323b60)}
 .scanbtn svg{width:20px;height:20px}.scanbtn.busy{opacity:.6;pointer-events:none}
+.obquick{display:grid;gap:2px;text-align:left;width:100%;padding:14px 16px;margin:4px 0 14px;border-radius:16px;border:2px solid #f2b632;background:light-dark(#fff8e6,#2a2a2a33);color:inherit;box-shadow:none;min-height:0}
+.obquick b{font-size:16px}.obquick span{font-size:13px;color:var(--mute);font-weight:500}
+.sug button.built{background:light-dark(#e2f5ea,#1d3b31);color:light-dark(#1f7a4d,#86dba9);border-color:transparent}
+.savebar .ghost2{flex:none;min-height:50px;padding:0 16px;border-radius:14px;font-weight:700;background:light-dark(#eef0fa,#232b4a);color:light-dark(#1e2a4f,#e3e8ff);border:1px solid light-dark(#d9ddeb,#323b60);box-shadow:none}
+.ncard{background:light-dark(#fff,#1b2240);border:1px solid light-dark(#e3e6f0,#2c3558);border-left:4px solid #f2b632;border-radius:16px;padding:10px 12px 8px;margin:0 0 12px;box-shadow:0 2px 10px #1e2a4f12}
+.ncrow{display:flex;align-items:center;justify-content:space-between;gap:8px}.ncrow b{font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:16px}
+.ncx{border:0;background:none;font-size:22px;line-height:1;color:var(--mute);padding:2px 6px;min-height:0;box-shadow:none}
+#newsMini{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:3px;font-size:14px}#newsMini li{display:flex;gap:8px;align-items:center}#newsMini li i{font-style:normal;width:20px;text-align:center}#newsMini li.more{color:var(--mute);font-size:13px;padding-left:28px}
+.nclink{border:0;background:none;padding:4px 0;min-height:0;box-shadow:none;color:light-dark(#a87400,#f2b632);font-weight:700;font-size:13px}
 /* ---- Quartale ---- */
 .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .qc{display:grid;gap:3px;text-align:left;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;min-height:0;box-shadow:none}
@@ -564,6 +573,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 <main>
 <section class="view" id="v-uebersicht">
+  <div class="ncard" id="newsCard" hidden><div class="ncrow"><b>Neu in der App<br>(Einer musste ja 🐷😅)</b><button type="button" class="ncx" id="newsX" aria-label="Neuigkeiten ausblenden">×</button></div><ul id="newsMini"></ul><button type="button" class="nclink" id="newsAll">Alles ansehen und Wünsche schicken</button></div>
   <div class="ktip" id="tip-uebersicht" hidden></div>
   <div class="notes" id="notes" hidden></div>
   <div class="hero">
@@ -732,7 +742,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <div class="sheet" id="sNews" role="dialog" aria-modal="true" aria-labelledby="sNewsT">
   <form id="fNews">
     <div class="grab" aria-hidden="true"></div>
-    <div class="row"><h2 id="sNewsT" style="margin:0">Was ist neu</h2><span class="small" id="newsDate"></span></div>
+    <div class="row"><h2 id="sNewsT" style="margin:0">Neu in der App<br>(Einer musste ja 🐷😅)</h2><span class="small" id="newsDate"></span></div>
     <ul class="news" id="newsList"></ul>
     <div class="wish">
       <h3 style="margin:0">Was wünschst du dir als Nächstes?</h3>
@@ -805,7 +815,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div id="eByW"><div class="small" style="margin-bottom:6px">Bezahlt von</div><div class="chips" id="eBy"></div></div>
     <label>Notiz<input id="eNote" placeholder="z. B. Rewe" autocomplete="off" enterkeyhint="done"></label>
     <label class="chk" id="eRepL"><input type="checkbox" id="eRep"> Jeden Monat wiederholen (als Dauerauftrag)</label>
-    <div class="savebar"><button type="button" class="danger" id="eDel" hidden>Löschen</button><button class="pri" type="submit" id="eSave">Speichern</button></div>
+    <div class="savebar"><button type="button" class="danger" id="eDel" hidden>Löschen</button><button type="submit" class="ghost2" id="eNext" title="Speichern und gleich die nächste Buchung eintragen">+ Nächste</button><button class="pri" type="submit" id="eSave">Speichern</button></div>
   </form>
 </div>
 
@@ -1403,7 +1413,7 @@ function migrate(d){
   return d;
 }
 const valid = d => d && d.v === 1 && Array.isArray(d.cats) && Array.isArray(d.exp) && Array.isArray(d.pots);
-function save(localOnly){ if (!localOnly){ S._ts = Date.now(); } try { store?.setItem(KEY, JSON.stringify(S)); } catch(e){} if (!localOnly) syncPush(); }
+function save(localOnly){ if (!localOnly){ S._ts = Date.now(); if (SYNC.ready) delete S.fresh; } try { store?.setItem(KEY, JSON.stringify(S)); } catch(e){} if (!localOnly) syncPush(); }
 window.claude?.hot?.snapshot?.(() => ({S}));
 
 let view = 'uebersicht', cur = new Date(); cur.setDate(1);
@@ -1556,8 +1566,9 @@ const TIPS = {
   ],
 };
 const tipSeen = () => { try { return JSON.parse(store?.getItem(KEY + '.tips') || '[]'); } catch { return []; } };
+const TIPS_ON = false; // Kröten-Tipps vorerst aus
 function rTip(v){
-  const box = $('tip-' + v); if (!box) return;
+  const box = $('tip-' + v); if (!box) return; if (!TIPS_ON){ box.hidden = true; return; }
   const seen = tipSeen(), list = (TIPS[v] || []).filter(([id, ok]) => !seen.includes(id) && ok());
   if (!list.length || S.sample && v !== 'uebersicht'){ box.hidden = true; return; }
   const [id, , text] = list[0];
@@ -2136,7 +2147,7 @@ function openEntry(ref){
   else if (ref?.kind === 'inc'){ const x = S.inc.find(q => q.id === ref.id); typ = 'in'; $('eAmt').value = fmIn(x.amt); $('eNote').value = x.note || ''; $('eDate').value = x.date; src = x.src || 'Sonstiges'; byPick = x.by; }
   else typ = 'out';
   $('sExpT').textContent = ref ? (typ === 'in' ? 'Einnahme bearbeiten' : 'Ausgabe bearbeiten') : 'Eintragen';
-  $('eTyp').hidden = !!ref; $('eDel').hidden = !ref; $('eRepL').hidden = !!ref; $('eRep').checked = false; $('eSave').textContent = ref ? 'Änderungen speichern' : 'Speichern';
+  $('eTyp').hidden = !!ref; $('eDel').hidden = !ref; $('eNext').hidden = !!ref; $('eRepL').hidden = !!ref; $('eRep').checked = false; $('eSave').textContent = ref ? 'Änderungen speichern' : 'Speichern';
   typSync(); recentTpl(); open('sExp'); scanInit();
 }
 // ---- Rechnung scannen (über Claude, wenn verfügbar) ----
@@ -2185,8 +2196,23 @@ function dSync(){ const v = $('eDate').value, t = today(); const back = k => { c
   $('eDLbl').textContent = v ? pDate(v).toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + (v > t ? (S.startYM && v.startsWith(S.startYM) && t.slice(0,7) < S.startYM ? ' · Start deines Budgets' : ' · in der Zukunft') : '') : ''; }
 $('eDq').onclick = e => { const b = e.target.closest('[data-dq]'); if (!b) return; const d = new Date(); d.setDate(d.getDate() - +b.dataset.dq); $('eDate').value = ymd(d); dSync(); };
 $('eDate').addEventListener('input', dSync); $('eDate').addEventListener('change', dSync);
+// Serienerfassung: „+ Nächste“ speichert und öffnet sofort die nächste Buchung mit gleichem Datum und gleicher Kategorie
+let serie = 0, serieNext = false;
+$('eNext').addEventListener('click', () => { serieNext = true; });
+$('eSave').addEventListener('click', () => { serieNext = false; });
+function serieGo(){
+  const keep = {date:$('eDate').value, pick, subPick, typ, src, byPick, sample:S.sample};
+  serie++; setTimeout(() => {
+    openEntry(); typ = keep.typ; if (!keep.sample){ pick = keep.pick; subPick = keep.subPick; } src = keep.src; byPick = keep.byPick;
+    $('eDate').value = keep.date; typSync(); dSync(); scanInit();
+    $('sExpT').textContent = 'Nächste Buchung · ' + serie + ' gespeichert';
+    setTimeout(() => $('eAmt').focus({preventScroll:true}), 60);
+  }, 120);
+}
 $('fExp').onsubmit = e => {
   e.preventDefault();
+  const goNext = serieNext && !editRef; serieNext = false;
+  if (goNext) setTimeout(() => { if (!$('sExp').classList.contains('on')) serieGo(); }, 0); else if (!editRef) serie = 0;
   const amt = num($('eAmt').value);
   if (!(amt > 0)){ $('eAmt').setCustomValidity('Bitte einen Betrag eingeben'); $('eAmt').reportValidity(); return; }
   if (editRef){
@@ -2199,7 +2225,8 @@ $('fExp').onsubmit = e => {
   }
   if (typ === 'in'){
     const x = {id:uid(), date:$('eDate').value || today(), amt, note:$('eNote').value.trim(), src, by: personBy(byPick) ? byPick : S.people[0].id};
-    S.inc.push(x); if ($('eRep').checked) recFromEntry(x, 'in'); commit(); close('sExp');
+    x.own = 1; S.inc.push(x); if ($('eRep').checked) recFromEntry(x, 'in'); commit(); close('sExp');
+    if (S.sample){ quickStart('Dein eigenes Budget ist angelegt, die Demo ist weg.'); return; }
     toast(fm(amt) + ' Einnahme gespeichert. Die Kröte freut sich!', () => { S.inc = S.inc.filter(q => q.id !== x.id); commit(); });
     return;
   }
@@ -2208,7 +2235,8 @@ $('fExp').onsubmit = e => {
   S.lastPick = pick;
   if ($('eRep').checked) recFromEntry(x, 'out');
   { const fc = catBy(x.cat); if (fc && fc.fix && !(fc.budget > 0) && !fc.months){ fc.budget = amt; fc._auto = 1; } }
-  S.exp.push(x); commit(); close('sExp');
+  x.own = 1; S.exp.push(x); commit(); close('sExp');
+  if (S.sample){ quickStart('Dein eigenes Budget ist angelegt, die Demo ist weg.'); return; }
   const undo = () => { S.exp = S.exp.filter(y => y.id !== x.id); commit(); };
   const c = catBy(x.cat), d = pDate(x.date);
   if (c?._auto){ delete c._auto; save(); toast('Budget für „' + c.name + '“ auf ' + fm(amt) + ' pro Monat gesetzt', undo); return; }
@@ -2464,7 +2492,7 @@ function importText(t){
 }
 $('bkImport').onclick = () => importText($('bkText').value);
 $('bkFile').onchange = async e => { const f = e.target.files[0]; if (f) importText(await f.text()); e.target.value = ''; };
-$('demo').onclick = () => ask('Demo-Daten laden?', 'Deine aktuellen Daten werden durch Beispiel-Budgets, Ausgaben und Töpfe für einen Zwei-Personen-Haushalt ersetzt. Du kannst das rückgängig machen.', 'Demo laden', () => { const old = S; S = migrate(sample()); who = 'all'; commit(); toast('Demo-Daten geladen', undoTo(old)); });
+$('demo').onclick = () => ask('Demo-Daten laden?', 'Deine aktuellen Daten werden durch Beispiel-Budgets, Ausgaben und Töpfe für einen Zwei-Personen-Haushalt ersetzt. Du kannst das rückgängig machen.', 'Demo laden', () => { const old = S; S = migrate(sample()); S.chosen = 1; who = 'all'; commit(); toast('Demo-Daten geladen', undoTo(old)); });
 $('reset').onclick = () => ask('Alles löschen?', 'Alle Ausgaben, Kategorien, Töpfe und das Einkommen werden entfernt.', 'Alles löschen', () => {
   const old = S; S = migrate({v:1, sample:false, income:0, exp:[], pots:[], cats:[]}); commit(); toast('Alles gelöscht', undoTo(old));
 });
@@ -2548,6 +2576,7 @@ function obRender(){
     h = `<div class="obhero"><div class="logo kk" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kzG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc97f"/><stop offset="1" stop-color="#2f9461"/></linearGradient><linearGradient id="kzC2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a800"/></linearGradient></defs><g transform="translate(32 31.5) scale(.34)"><ellipse cx="0" cy="40" rx="62" ry="46" fill="url(#kzG2)"/><ellipse cx="0" cy="56" rx="42" ry="28" fill="#dff4cc"/><circle cx="-32" cy="-4" r="20" fill="url(#kzG2)"/><circle cx="32" cy="-4" r="20" fill="url(#kzG2)"/><circle cx="-48" cy="30" r="4" fill="#2a7a4a"/><circle cx="50" cy="26" r="5" fill="#2a7a4a"/><ellipse cx="-34" cy="84" rx="20" ry="8" fill="#2a7a4a"/><ellipse cx="34" cy="84" rx="20" ry="8" fill="#2a7a4a"/><path d="M-44 -4 Q-32 6 -20 -4 M20 -4 Q32 6 44 -4 M-16 28 Q0 38 16 28" fill="none" stroke="#0f3029" stroke-width="4.5" stroke-linecap="round"/><path d="M-52 60 Q-20 82 0 70 Q20 82 52 60" fill="none" stroke="#2a7a4a" stroke-width="9" stroke-linecap="round"/><g transform="translate(0 -40)"><circle r="18" fill="#c98a00"/><circle r="14" fill="url(#kzC2)"/><text y="6.5" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#7a5200">€</text></g></g></svg>
 </div><h2 id="obT">Willkommen bei <span style="white-space:nowrap">Kröten‑Kaizen</span></h2><p class="small" style="margin:-4px 0 0">Kröten zählen, jeden Tag ein bisschen besser.</p>
       <p class="lead">In ein paar kurzen Schritten richtest du alles ein. Du kannst jeden Schritt überspringen und alles später ändern.</p>
+      <button type="button" class="obquick" id="obQuick"><b>⚡ Gleich loslegen</b><span>Leeres Budget mit Alltagskategorien für diesen Monat. Einrichten kannst du später.</span></button>
       <ul><li><i style="--c:#2c3c73">1</i>Wer lebt im Haushalt und wann startest du</li><li><i style="--c:#0f9d74">2</i>Deine Einkommen</li><li><i style="--c:#ff6b5b">3</i>Fixkosten wie Miete, Strom und Kredite</li><li><i style="--c:#8b5cf6">4</i>Deine Abos</li><li><i style="--c:#ff9f43">5</i>Typische Ausgaben wie Lebensmittel, Essen gehen, Sport</li><li><i style="--c:#e0a800">6</i>Spartöpfe, z. B. für Urlaub</li><li><i style="--c:#8b5cf6">7</i>Anlegen und investieren, z. B. ETF</li><li><i style="--c:#e5579a">8</i>Schulden ohne feste Raten</li></ul></div>`;
     $('obNext').textContent = 'Einrichtung starten'; $('obAlt').hidden = false; $('obAlt').textContent = 'Erst die Demo ansehen';
   } else if (st === 'hh'){
@@ -2734,7 +2763,7 @@ $('ob').addEventListener('change', e => { if (e.target.tagName === 'SELECT') e.t
 $('obBack').onclick = () => { if (ob.step > 0){ ob.step--; obRender(); } };
 $('obClose').onclick = () => obHide();
 $('obAlt').onclick = () => { const st = OB_STEPS[ob.step];
-  if (st === 'welcome'){ obHide(); return; }
+  if (st === 'welcome'){ obHide(); return; } // Demo ansehen
   if (st === 'pots') Object.values(ob.pots).forEach(q => { if (q.kind !== 'anlage') q.on = false; });
   if (st === 'invest') Object.values(ob.pots).forEach(q => { if (q.kind === 'anlage') q.on = false; });
   if (st === 'fix') Object.values(ob.fix).forEach(f => f.on = false);
@@ -2743,11 +2772,44 @@ $('obAlt').onclick = () => { const st = OB_STEPS[ob.step];
   ob.step++; obRender(); };
 $('obNext').onclick = () => {
   if (OB_STEPS[ob.step] !== 'done'){ ob.step++; obRender(); return; }
-  const hasOwn = !S.sample && (S.exp.length || S.inc.length || S.cats.length);
-  if (hasOwn) ask('Deine bisherigen Daten ersetzen?', 'Deine Kategorien, Buchungen und Töpfe werden durch die neue Einrichtung ersetzt. Du kannst das direkt danach rückgängig machen.', 'Ersetzen', obApply);
+  const hasOwn = !S.sample && !S.fresh && (S.exp.length || S.inc.length || S.cats.length);
+  if (hasOwn) ask('Neu einrichten?', 'Kategorien, Töpfe und Daueraufträge werden neu angelegt. Deine Buchungen bleiben erhalten und werden den passenden Kategorien zugeordnet.', 'Einrichten', () => obApply());
   else obApply();
 };
-function obApply(){
+document.addEventListener('click', e => { if (e.target.closest('#obQuick')) quickStart(); });
+// Eigene Buchungen bleiben bei jeder Einrichtung erhalten. In Demo-Daten zählen nur Einträge, die nicht aus der Demo stammen.
+function ownEntries(st){
+  if (!st.sample) return {exp:st.exp.slice(), inc:st.inc.slice()};
+  let d = null; try { d = sample(); } catch {}
+  const ck = e => (st.cats.find(c => c.id === e.cat)?.name || '') + '|' + (st.pots.find(p => p.id === (e.pot || e.to))?.name || '');
+  const dk = e => [e.amt, e.note || '', d ? (d.cats.find(c => c.id === e.cat)?.name || '') + '|' + (d.pots.find(p => p.id === (e.pot || e.to))?.name || '') : ''].join('|');
+  const sk = e => [e.amt, e.note || '', ck(e)].join('|');
+  const dE = new Set((d?.exp || []).map(dk)), dI = new Set((d?.inc || []).map(e => e.amt + '|' + (e.note || '') + '|' + (e.src || '')));
+  return {exp:st.exp.filter(e => e.own || !dE.has(sk(e))), inc:st.inc.filter(e => e.own || !dI.has(e.amt + '|' + (e.note || '') + '|' + (e.src || '')))};
+}
+function keepOwn(old, cats, pots, srcs){
+  const own = ownEntries(old), mapC = {}, mapP = {};
+  const catFor = id => { if (!id) return undefined; if (id in mapC) return mapC[id]; const oc = old.cats.find(c => c.id === id); if (!oc) return mapC[id] = undefined;
+    let nc = cats.find(c => c.name.toLowerCase() === oc.name.toLowerCase());
+    if (!nc){ nc = {...oc, id:uid(), owner:'shared'}; delete nc._auto; cats.push(nc); } return mapC[id] = nc.id; };
+  const potFor = id => { if (!id) return undefined; if (id in mapP) return mapP[id]; const op = old.pots.find(p => p.id === id); if (!op) return mapP[id] = undefined;
+    let np = pots.find(p => p.name.toLowerCase() === op.name.toLowerCase());
+    if (!np){ np = {...op, id:uid(), owner:'shared'}; pots.push(np); } return mapP[id] = np.id; };
+  const exp = own.exp.map(e => { const x = {...e, own:1}; delete x.rec; if (e.cat) x.cat = catFor(e.cat); if (e.pot) x.pot = potFor(e.pot); if (e.to) x.to = potFor(e.to); if (e.cat && !x.cat) delete x.cat; return x; }).filter(x => x.cat || x.pot || x.to || true);
+  const inc = own.inc.map(e => { const x = {...e, own:1, by:'me'}; delete x.rec; if (x.src && !srcs.includes(x.src)) srcs.splice(Math.max(0, srcs.indexOf('Sonstiges')), 0, x.src); return x; });
+  return {exp, inc};
+}
+// Ohne Demo starten: leeres Budget mit Alltagskategorien. „fresh“ = automatisch angelegt, noch nichts Eigenes; wird nie über Kontodaten geschrieben.
+function freshStart(){
+  const own = S.sample ? ownEntries(S) : {exp:[], inc:[]};
+  if (own.exp.length || own.inc.length){ quickStart('Die Demo ist weg, dein eigenes Budget ist angelegt.'); return; }
+  obInit(); const n = new Date(); ob.startYM = ymOf(n.getFullYear(), n.getMonth()); ob.inc = {}; obApply(true, null, true);
+  S.fresh = 1; S._ts = 0; save(true); obInit();
+}
+function quickStart(msg){
+  obInit(); const n = new Date(); ob.startYM = ymOf(n.getFullYear(), n.getMonth()); ob.inc = {}; obApply(true, msg);
+}
+function obApply(quick, msg, silent){
   const n = obAd(), sh = Math.max(0, Math.min(100, +num(ob.share) || 50));
   const people = [...Array(n).keys()].map(i => ({id: i === 0 ? 'me' : i === 1 ? 'pa' : uid(), name:obName(i), income:0, share: n === 2 ? (i === 0 ? sh : 100 - sh) : Math.round(100/n), color:PCOL[i % PCOL.length]}));
   const pid = v => v && v.startsWith('p') ? people[+v.slice(1)]?.id || 'shared' : 'shared';
@@ -2776,12 +2838,13 @@ function obApply(){
     rec.push({id:uid(), kind:'in', amt:a, day:25, every:12, from:ymOf(y13, m13), mode:'ask', note:'13. Gehalt', src:'13. Gehalt', by:people[i].id, done:[]}); });
   const debts = ob.debts.filter(d => d.note || d.name || num(d.amt)).map(d => ({id:uid(), name:d.name.trim() || (d.dir === 'owe_me' ? 'Jemand' : d.note.trim() || 'Schuld'), amt:pos(d.amt), dir:d.dir, note:d.note.trim(), date:today(), paid:false}));
   const old = S;
-  S = migrate({v:1, sample:false, people, settle:[], debts, rec, cats, exp:[], inc:[], pots, srcs, incPlan, startYM:ob.startYM, startBal: ob.startMode === 'carry' ? (+num(ob.startAmt) || 0) : 0 /* Übertrag darf negativ sein (Dispo) */, rollDefault: ob.roll === 'yes', kids:obKids()});
+  const kept = keepOwn(old, cats, pots, srcs);
+  S = migrate({v:1, sample:false, people, settle:[], debts, rec, cats, exp:kept.exp, inc:kept.inc, pots, srcs, incPlan, startYM:ob.startYM, startBal: ob.startMode === 'carry' ? (+num(ob.startAmt) || 0) : 0 /* Übertrag darf negativ sein (Dispo) */, rollDefault: ob.roll === 'yes', kids:obKids()});
   const [sy, sm] = ob.startYM.split('-').map(Number); cur = new Date(sy, sm - 1, 1); who = 'all';
-  obDraftClear(); try { store?.setItem(KEY + '.news', NEWS.v); } catch {} // wer gerade eingerichtet hat, braucht kein „Was ist neu“
-  applyAuto(); applyRec(); obHide(); location.hash = 'uebersicht'; commit();
-  toast('Dein Budget ist eingerichtet', () => { S = old; commit(); });
-  ideaHold = Date.now() + 4000; setTimeout(tourStart, 450);
+  if (!silent) obDraftClear(); setTimeout(newsCheck, 600); // Neuigkeiten-Karte bleibt, bis sie mit × weggeklickt wird
+  applyAuto(); applyRec(); if (!silent){ obHide(); location.hash = 'uebersicht'; } commit();
+  if (!silent){ const kn = kept.exp.length + kept.inc.length; toast((msg || (quick ? 'Los geht’s! Die Einrichtung holst du oben über den Stern nach.' : 'Dein Budget ist eingerichtet.')) + (kn ? (kn === 1 ? ' Deine Buchung ist übernommen.' : ' Deine ' + kn + ' Buchungen sind übernommen.') : ''), () => { S = old; commit(); }); }
+  ideaHold = Date.now() + 4000; if (!quick) setTimeout(tourStart, 450);
 }
 $('obCtaBtn').onclick = obOpen; $('obStart').onclick = obOpen; $('hSetup').onclick = obOpen;
 
@@ -2855,18 +2918,18 @@ function syncRemote(docs){
   if (docs.meta){
     let remote = null; try { remote = joinState(docs); } catch(e){}
     const rts = remote?._ts || 0, lts = S._ts || 0;
-    if (remote && valid(remote) && !(SYNC.myTs && rts === SYNC.myTs) && (rts >= lts || (S.sample && !remote.sample))){
+    if (remote && valid(remote) && !(SYNC.myTs && rts === SYNC.myTs) && (rts >= lts || ((S.sample || S.fresh) && !remote.sample))){
       const same = JSON.stringify(remote) === JSON.stringify(S);
       SYNC.pushed = {...docs};
       if (!same){ S = migrate(remote); save(true); if (!$('ob').hidden && ob && ob.step <= 1) obHide(); render(); if (!first) toast('Von einem anderen Gerät aktualisiert'); }
     } else { SYNC.pushed = {...docs}; if (lts > rts) syncPush(true); }
-  } else if (!S.sample){ SYNC.pushed = {}; syncPush(true); }
+  } else if (!S.sample && !S.fresh){ SYNC.pushed = {}; syncPush(true); }
   SYNC.last = SYNC.last || new Date(); syncSet('cloud');
-  if (first && docs.obdraft && S.sample){ const d = obDraftLoad(docs.obdraft); let ld = null; try { ld = obDraftLoad(store?.getItem(OBD)); } catch {}
+  if (first && docs.obdraft && (S.sample || S.fresh)){ const d = obDraftLoad(docs.obdraft); let ld = null; try { ld = obDraftLoad(store?.getItem(OBD)); } catch {}
     if (d && (!ld || (d.at || 0) > (ld.at || 0))){ try { store?.setItem(OBD, docs.obdraft); } catch {} if (!$('ob').hidden || firstRun) obRestore(d); } }
-  if (first){ if (!docs.meta && !S.sample) toast('Deine Daten werden jetzt in deinem Claude-Konto gespeichert'); hkNow(); }
+  if (first){ if (!docs.meta && !S.sample && !S.fresh) toast('Deine Daten werden jetzt in deinem Claude-Konto gespeichert'); hkNow(); }
 }
-function syncPush(now){ if (!SYNC.db || !SYNC.ready || S.sample) return; /* Demo-Daten nie ins Konto */ clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncDo, now ? 0 : 700); }
+function syncPush(now){ if (!SYNC.db || !SYNC.ready || S.sample || S.fresh) return; /* Demo-Daten nie ins Konto */ clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncDo, now ? 0 : 700); }
 async function syncDo(){
   if (!SYNC.db) return; if (SYNC.busy){ SYNC.again = true; return; } SYNC.busy = true;
   if (!S._ts) S._ts = Date.now(); const docs = splitState(S); SYNC.myTs = S._ts;
@@ -3034,9 +3097,11 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-30g', date:'30. Dezember 2026', items:[
-  ['🐸','Kröten-Kaizen mit Zen-Kröte','Neuer Name und ein Maskottchen. Die Kröte zeigt dir, wie es um dein Budget steht, und gibt Tipps.'],
+const NEWS = {v:'2026-12-30k', date:'30. Dezember 2026', items:[
+  ['🐸','Kröten-Kaizen mit Zen-Kröte','Neuer Name und ein Maskottchen. Die Kröte zeigt dir, wie es um dein Budget steht.'],
   ['✨','Neuer Look: Mondteich','Nachtblau mit Gold, rundere Schrift, ruhigere Karten. Die Kröte bleibt grün.'],
+  ['➕','Mehrere Buchungen am Stück','Beim Eintragen „+ Nächste“ tippen: speichert und öffnet sofort die nächste, mit gleichem Datum und gleicher Kategorie.'],
+  ['⚡','Gleich loslegen','Ohne Einrichtung sofort eintragen. Deine Buchungen bleiben erhalten, auch wenn du später einrichtest.'],
   ['💾','Einrichtung geht nicht mehr verloren','Wechselst du mittendrin die App, geht es an derselben Stelle weiter.'],
   ['💶','13. Gehalt','In der Einrichtung mit Monat und Betrag, fließt in die Jahres-Hochrechnung.'],
   ['📆','Datum bei jeder Buchung','Heute, Gestern, Vorgestern oder ein Kalender, direkt unter dem Betrag.'],
@@ -3052,13 +3117,14 @@ const NEWS = {v:'2026-12-30g', date:'30. Dezember 2026', items:[
 function newsCheck(){ let seen = ''; try { seen = store?.getItem(KEY + '.news') || ''; } catch {}
   const obSeen = (() => { try { return !!store?.getItem(KEY + '.ob'); } catch { return false; } })();
   if (seen === NEWS.v) return;
-  if (!obSeen && (firstRun || S.sample)){ try { store?.setItem(KEY + '.news', NEWS.v); } catch {} return; } // ganz neu: Einrichtung statt Neuigkeiten
-  const onlyWish = seen === '2026-12-30'; // Neuigkeiten schon gesehen: nur noch die Wunschliste zeigen
-  $('sNewsT').textContent = onlyWish ? 'Deine Meinung zählt' : 'Was ist neu'; $('newsList').hidden = onlyWish;
-  $('newsDate').textContent = onlyWish ? '' : NEWS.date;
-  $('newsList').innerHTML = NEWS.items.map(([i, t, d]) => `<li><i aria-hidden="true">${i}</i><div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join('');
-  wishRender(); open('sNews'); try { store?.setItem(KEY + '.news', NEWS.v); } catch {} }
-$('newsOpen').onclick = () => { $('sNewsT').textContent = 'Was ist neu'; $('newsList').hidden = false; $('newsDate').textContent = NEWS.date; $('newsList').innerHTML = NEWS.items.map(([i, t, d]) => `<li><i aria-hidden="true">${i}</i><div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join(''); wishRender(); open('sNews'); };
+  // Neuigkeiten als kleine Karte oben auf der Übersicht statt Fenster, wegklickbar
+  const top = NEWS.items.slice(0, 4), more = NEWS.items.length - top.length;
+  $('newsMini').innerHTML = top.map(([i, t]) => `<li><i aria-hidden="true">${i}</i>${esc(t)}</li>`).join('') + (more > 0 ? `<li class="more">und ${more} weitere</li>` : '');
+  $('newsCard').hidden = false; }
+const newsDone = () => { try { store?.setItem(KEY + '.news', NEWS.v); } catch {} $('newsCard').hidden = true; };
+$('newsX').onclick = newsDone;
+$('newsAll').onclick = () => { newsDone(); $('newsOpen').click(); };
+$('newsOpen').onclick = () => { $('sNewsT').innerHTML = 'Neu in der App<br>(Einer musste ja 🐷😅)'; $('newsList').hidden = false; $('newsDate').textContent = NEWS.date; $('newsList').innerHTML = NEWS.items.map(([i, t, d]) => `<li><i aria-hidden="true">${i}</i><div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join(''); wishRender(); open('sNews'); };
 $('fNews').onsubmit = e => { e.preventDefault(); try { store?.setItem(KEY + '.news', NEWS.v); } catch {} close('sNews'); };
 document.getElementById('sNews').addEventListener('click', e => { if (e.target.id === 'sNews'){ try { store?.setItem(KEY + '.news', NEWS.v); } catch {} } });
 // ---------- Gemeinsame Ideenliste (geteilt, Budgetdaten bleiben privat) ----------
@@ -3110,32 +3176,44 @@ async function ideaAdd(text){ text = (text || '').trim().slice(0, 500); if (!tex
   const id = uid(); try { await IDEAS.db.doc('ideas/' + id).set({text, by:IDEAS.me || '', at:Date.now(), status:'open'}); return true; } catch(e){ toast('Speichern nicht möglich. Hast du Bearbeitungsrechte?'); return false; } }
 $('ideaForm').onsubmit = async e => { e.preventDefault(); const t = $('ideaText').value; if (!t.trim()) return; $('ideaAdd').disabled = true; if (await ideaAdd(t)){ $('ideaText').value = ''; toast('Idee eingetragen'); } $('ideaAdd').disabled = false; };
 const SUGG = [
-  ['Schneller gemeinsam vorankommen', [
-    ['Ideen-Runde jede Woche','Sonntags schaut ihr in die Ideenliste. Die 3 Ideen mit den meisten Stimmen setze ich in der Woche um.','Klare Reihenfolge, nichts geht unter.'],
-    ['„Fehler melden“-Knopf','Ein Knopf, der Seite, Gerät und deine Beschreibung in die Ideenliste schreibt, markiert als Fehler.','Fehler kommen mit allen Infos an.'],
-    ['Testmodus mit Demo-Daten','Neue Funktionen erst im Demo-Haushalt ausprobieren, ohne die eigenen Daten anzufassen.','Gefahrlos testen und Feedback geben.'],
-    ['Kommentar direkt an Claude','Bereich in der App markieren, kommentieren und an Claude senden. Ich ändere genau diese Stelle.','Der schnellste Weg von der Idee zur Änderung.'],
+  ['Für den Start', [
+    ['Kontostand abgleichen','Ab und zu den echten Kontostand eintragen. Die App zeigt die Differenz, so fallen vergessene Buchungen auf.','Dein Budget bleibt ehrlich.'],
+    ['Fälligkeit bei Fixkosten abfragen','Bei jährlichen Kosten wie der Kfz-Versicherung den Monat abfragen, dazu vierteljährlich. Dann bucht die App sie im richtigen Monat.','Keine Überraschung im Fälligkeitsmonat.'],
+    ['„Hast du das vergessen?“','Am Ende der Fixkosten eine kurze Liste typischer Lücken wie Haftpflicht, Kfz-Steuer oder Nebenkosten-Nachzahlung.','Vollständige Fixkosten von Anfang an.'],
   ]],
   ['Weniger tippen', [
-    ['Kontoauszug importieren','CSV der Bank einlesen, Doppelte erkennen, Regeln lernen (REWE = Lebensmittel).','Ein Monat Buchungen in einer Minute.'],
+    ['Belege fotografieren','Kassenbon fotografieren, Betrag und Datum werden übernommen.','Kein Abtippen mehr.', [], true],
+    ['Serienerfassung','Nach dem Speichern bleibt das Formular offen, Datum und Kategorie bleiben stehen.','Viele Belege hintereinander.'],
     ['Schnellerfassung als Liste','Viele Zeilen auf einmal, z. B. „12.12. 34,90 Rewe“.','Ideal zum Nachtragen.'],
-    ['Belege fotografieren','Kassenbon fotografieren, Betrag und Datum werden übernommen.','Kein Abtippen mehr.'],
-    ['Kategorie aus der Notiz erraten','„Shell“ wird Tanken, „Rewe“ Lebensmittel.','Ein Tipp weniger pro Buchung.'],
+    ['Kategorie erraten','Aus der Notiz errät die App die Kategorie: „Shell“ wird Tanken, „Rewe“ Lebensmittel.','Ein Tipp weniger pro Buchung.', ['Kategorie aus der Notiz erraten']],
+    ['Kontoauszug importieren','CSV der Bank einlesen, Doppelte erkennen, Regeln lernen (REWE = Lebensmittel).','Ein Monat Buchungen in einer Minute.'],
   ]],
   ['Mehr Überblick', [
+    ['Budget-Warnung','Ein Hinweis, wenn eine Kategorie schon bei 80 % ist und der Monat noch lang.','Gegensteuern, bevor es knapp wird.'],
+    ['Quartalscheck','Alle drei Monate ein kurzer geführter Durchgang: Was lief über Budget, was darunter, welche Budgets anpassen?','Budgets bleiben realistisch.'],
+    ['Abo-Check','Zweimal im Jahr bei jedem Abo fragen „Nutzt du das noch?“ und zeigen, was eine Kündigung spart.','Spart Geld ohne Verzicht.'],
+    ['Vergleich mit dem Vorjahr','Jede Kategorie gegen denselben Monat im Vorjahr.','Zeigt, wo sich wirklich etwas ändert.'],
     ['Haushaltsbuch als PDF','Monat oder Jahr als übersichtliches PDF zum Ablegen oder Drucken.','Praktisch für Steuer und Archiv.'],
     ['Erinnerung ans Eintragen','Abends ein kurzer Hinweis, falls heute noch nichts eingetragen ist.','Bleibt vollständig ohne Nachdenken.'],
-    ['Vergleich mit dem Vorjahr','Jede Kategorie gegen denselben Monat im Vorjahr.','Zeigt, wo sich wirklich etwas ändert.'],
     ['Widget fürs iPhone','Restbudget des Monats direkt auf dem Home-Bildschirm.','Ein Blick statt App öffnen.'],
   ]],
+  ['Gemeinsam vorankommen', [
+    ['Ideen-Runde jede Woche','Sonntags schaut ihr in die Ideenliste. Die 3 Ideen mit den meisten Stimmen setze ich in der Woche um.','Klare Reihenfolge, nichts geht unter.'],
+    ['„Fehler melden“-Knopf','Ein Knopf, der Seite, Gerät und deine Beschreibung in die Ideenliste schreibt, markiert als Fehler.','Fehler kommen mit allen Infos an.'],
+    ['Kommentar direkt an Claude','Bereich in der App markieren, kommentieren und an Claude senden. Ich ändere genau diese Stelle.','Der schnellste Weg von der Idee zur Änderung.'],
+    ['Testmodus mit Demo-Daten','Neue Funktionen erst im Demo-Haushalt ausprobieren, ohne die eigenen Daten anzufassen.','Gefahrlos testen und Feedback geben.'],
+  ]],
 ];
-function suggRender(){ const has = t => IDEAS.list.some(x => x.text.toLowerCase().startsWith(t.toLowerCase()));
+function suggRender(){
+  const find = (t, al) => { const keys = [t, ...(al || [])].map(k => k.toLowerCase()); return IDEAS.list.find(x => keys.some(k => x.text.toLowerCase().startsWith(k))); };
   const can = IDEAS.ready && IDEAS.canWrite !== false; const el = $('suggList'); el.innerHTML = '';
   SUGG.forEach(([g, items]) => { const h = document.createElement('h3'); h.className = 'sgrp'; h.textContent = g; el.appendChild(h);
-    items.forEach(([t, d, w]) => { const c = document.createElement('div'); c.className = 'sug';
+    items.forEach(([t, d, w, al, built]) => { const c = document.createElement('div'); c.className = 'sug';
+      const idea = find(t, al), st = built || idea?.status === 'done' ? 'done' : idea?.status === 'planned' ? 'planned' : idea ? 'listed' : '';
       c.innerHTML = `<b>${esc(t)}</b><p>${esc(d)}</p><span class="why">${esc(w)}</span>`;
-      const b = document.createElement('button'); b.type = 'button'; const inL = has(t); b.className = inL ? 'done' : ''; b.disabled = inL || !can;
-      b.textContent = inL ? '✓ In der Ideenliste' : can ? 'In die Ideenliste' : 'Nur mit Bearbeitungsrecht'; b.dataset.sugg = t + ': ' + d; c.appendChild(b); el.appendChild(c); }); });
+      const b = document.createElement('button'); b.type = 'button'; b.className = st ? 'done' + (st === 'done' ? ' built' : '') : ''; b.disabled = !!st || !can;
+      b.textContent = st === 'done' ? '✓ Umgesetzt' : st === 'planned' ? '✓ Geplant' : st ? '✓ In der Ideenliste' : can ? 'In die Ideenliste' : 'Nur mit Bearbeitungsrecht';
+      b.dataset.sugg = t + ' (Vorschlag von Claude): ' + d; c.appendChild(b); el.appendChild(c); }); });
 }
 $('openSugg').onclick = () => { close('sIdeas'); suggRender(); open('sSugg'); };
 $('suggList').addEventListener('click', async e => { const b = e.target.closest('[data-sugg]'); if (!b || b.disabled) return; b.disabled = true;
@@ -3146,7 +3224,7 @@ let ideaHold = 0;
 function ideaHighlight(){
   let seen = false; try { seen = !!store?.getItem(IDEA_SEEN); } catch {}
   if (seen) return;
-  const blocked = () => Date.now() < ideaHold || !$('ob').hidden || !$('coach').hidden || document.querySelector('.sheet.on');
+  const blocked = () => Date.now() < ideaHold || !$('ob').hidden || !$('coach').hidden || document.querySelector('.sheet.on') || !$('newsCard').hidden;
   if (blocked()) return setTimeout(ideaHighlight, 1500); // erst nach Einrichtung, Tour und „Was ist neu“
   const btn = $('hIdeas'); btn.classList.add('hl'); if (document.getElementById('ideaTip')) return;
   const tip = document.createElement('div'); tip.className = 'ideatip'; tip.id = 'ideaTip'; tip.setAttribute('role', 'status');
@@ -3175,10 +3253,10 @@ $('wList').onclick = async () => { const items = WISH.filter(([k]) => wishOn.has
   for (const t of items){ const dup = IDEAS.list.find(x => x.text.toLowerCase() === t.toLowerCase()); if (dup){ const key = dup.id + '_' + IDEAS.me; if (!IDEAS.votes.some(v => v.id === key)) await IDEAS.db.doc('votes/' + key).set({idea:dup.id, by:IDEAS.me, at:Date.now()}).catch(() => {}); ok++; } else if (await ideaAdd(t)) ok++; }
   $('wList').disabled = false; if (ok){ toast(ok + (ok === 1 ? ' Idee' : ' Ideen') + ' in der Ideenliste'); wishOn.clear(); $('wText').value = ''; wishRender(); } };
 
-function start(){ S = load(); save(true); route();
+function start(){ S = load(); const wasDemo = firstRun || (S.sample && !S.chosen); if (wasDemo) freshStart(); else save(true); route();
   if (!window.claude?.use) housekeeping(); else { SYNC.hkTimer = setTimeout(() => { if (!SYNC.hk){ SYNC.hk = true; housekeeping(); } }, 16000); syncInit(); }
   let seen = false; try { seen = !!store?.getItem(KEY + '.ob'); } catch {}
-  if ((firstRun || S.sample) && !seen) obOpen(); else setTimeout(newsCheck, 400); }
+  if ((wasDemo || S.fresh) && !seen) obOpen(); setTimeout(newsCheck, 400); }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start();
 if (window.claude?.use) ideasInit(); else ideasMsg('Die Ideenliste gibt es nur in der App auf claude.ai.');
 setTimeout(ideaHighlight, 1200);
