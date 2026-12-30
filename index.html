@@ -314,7 +314,13 @@ details.inner[open]>summary{margin-bottom:10px}
 @media(max-width:370px){.bal .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nsbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--sh1)}
 .nsstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.trtabs{margin-bottom:10px}.trtabs button.on{color:var(--ink)}
+#trend svg{display:block;width:100%;height:auto;overflow:visible}#trend svg text{font-family:inherit}
+.trleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 2px;font-size:13px;color:var(--mut)}.trleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.trstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.trstats b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.trstats .small{display:block;hyphens:auto;-webkit-hyphens:auto;line-height:1.3}
 .nsstats b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.nsstats .small{display:block;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;line-height:1.3}
+#prog .typ button.on{color:var(--ink)}
 .nscal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .nscal .wd{font-size:11px;color:var(--mute);text-align:center;padding-bottom:2px}
 .nd{aspect-ratio:1;min-height:0;padding:0;border-radius:10px;font-size:13px;font-weight:600;border:0;box-shadow:none;font-variant-numeric:tabular-nums}
@@ -599,6 +605,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <details class="sec" data-sec="ns"><summary><h2>No-Spend-Tage</h2><span class="sv" id="svNs"></span></summary><div class="nsbox" id="ns"></div></details>
   <details class="sec" data-sec="cats"><summary><h2>Monatsbudgets</h2><span class="sv" id="svCats"></span></summary><ul class="list" id="ovCats"></ul></details>
   <details class="sec" data-sec="donut"><summary><h2>Wohin geht das Geld</h2><span class="sv" id="svDonut"></span></summary><div class="donut" id="donut"></div></details>
+  <details class="sec" data-sec="trend"><summary><h2>Verlauf</h2><span class="sv" id="svTrend"></span></summary><div class="nsbox" id="trend"></div></details>
   <details class="sec" data-sec="year"><summary><h2>Jahresposten</h2><span class="sv" id="svYear"></span></summary><ul class="list" id="ovYear"></ul></details>
   <details class="sec" data-sec="pots"><summary><h2>Spartöpfe</h2><span class="sv" id="svPots"></span></summary><ul class="list" id="ovPots"></ul></details>
   <details class="sec" data-sec="inv"><summary><h2>Anlegen und investieren</h2><span class="sv" id="svInv"></span></summary><ul class="list" id="ovInv"></ul></details>
@@ -1633,12 +1640,13 @@ function rOv(){
     ? `<button class="pri" id="sweepBtn">Rest in einen Topf schieben</button>${swept ? `<span class="small">Bereits ${fm(swept)} verschoben.</span>` : ''}` : (swept ? `<span class="small">${fm(swept)} des Monats in Töpfe verschoben.</span>` : '');
   donut(y, m);
   noSpend(y, m);
+  trend(y, m);
   settleCard();
   rProg();
   const b = balance(y, m), base = Math.max(b.income, b.spent) || 1;
   let kto = '';
   if (S.startYM && who === 'all' && ymOf(y,m) >= S.startYM){ const end = ymOf(y,m), inR = x => x.date.slice(0,7) >= S.startYM && x.date.slice(0,7) <= end;
-    const k = (+S.startBal || 0) + sum(S.inc.filter(inR), x => x.amt) - sum(S.exp.filter(e => inR(e) && !e.to), e => e.amt), inPots = sum(S.pots, potBal);
+    const k = (+S.startBal || 0) + sum(S.inc.filter(inR), x => x.amt) - sum(S.exp.filter(e => inR(e) && !e.to), e => e.amt) + sum(S.pots.filter(p => !isAnl(p)).flatMap(p => p.moves.filter(x => x.amt < 0 && inR(x))), x => x.amt) /* Entnahmen aus Töpfen sind ausgegeben */, inPots = sum(S.pots, potBal);
     kto = `<div class="small" style="margin-top:6px">Kontostand Ende ${MONTHS[m]} (geschätzt): <b style="display:inline;font-size:15px;color:var(--ink)">${fm0(k)}</b>${inPots ? ' · davon ' + fm0(inPots) + ' in Töpfen' : ''}</div>`; }
   $('bal').innerHTML = `<div class="row"><h2 style="margin:0">Monatsbilanz</h2><span class="small">${b.income ? 'Sparquote ' + Math.round(b.rest/b.income*100) + ' % inkl. investiert' : ''}</span></div>
     <div class="g4"><div><span class="small">Einnahmen</span><b style="color:var(--good)">${fm0(b.income)}</b></div><div><span class="small">Ausgaben</span><b style="color:var(--bad)">${fm0(b.spent)}</b></div><div><span class="small">Investiert</span><b style="color:light-dark(#6a3fd6,#b9a2ff)">${fm0(b.toInv)}</b></div><div><span class="small">${b.rest - b.toInv >= 0 ? 'Übrig' : 'Minus'}</span><b>${fm0(b.rest - b.toInv)}</b></div></div>
@@ -1898,6 +1906,59 @@ function quarterHTML(y, m, bar, diffTxt){
 document.addEventListener('click', e => { const b = e.target.closest('[data-qm]'); if (b){ cur = new Date(Y(), +b.dataset.qm, 1); render(); } });
 
 // No-Spend-Kalender: Tage ohne Alltagsausgaben (Fixkosten und Umbuchungen in Töpfe zählen nicht)
+// Verlauf: Einnahmen und Ausgaben je Monat, Kontostand mit Prognose bis Jahresende
+let trTab = 'mon';
+function ktoEnd(ym){ const inR = x => x.date.slice(0,7) >= S.startYM && x.date.slice(0,7) <= ym;
+  return (+S.startBal || 0) + sum(S.inc.filter(inR), x => x.amt) - sum(S.exp.filter(e => inR(e) && !e.to), e => e.amt) + sum(S.pots.filter(p => !isAnl(p)).flatMap(p => p.moves.filter(x => x.amt < 0 && inR(x))), x => x.amt); }
+function trend(y, m){
+  const end = ymOf(y, m), first = S.startYM && S.startYM <= end ? S.startYM : null;
+  const yms = []; for (let k = 5; k >= 0; k--){ const v = ymAdd(end, -k); if (!first || v >= first || k === 0) yms.push(v); }
+  const rows = yms.map(v => { const [yy, mm] = v.split('-').map(Number), b = balance(yy, mm - 1); return {v, mm:mm - 1, inc:b.income, out:b.spent, sav:b.toPots}; });
+  const any = rows.some(r => r.inc || r.out);
+  const lbl = mm => MONTHS[mm].slice(0, 3);
+  const tabs = `<div class="typ trtabs" role="tablist"><button type="button" data-tr="mon" class="${trTab==='mon'?'on':''}">Monate</button><button type="button" data-tr="kto" class="${trTab==='kto'?'on':''}" ${S.startYM && who === 'all' ? '' : 'hidden'}>Kontostand</button></div>`;
+  if (!any){ $('trend').innerHTML = '<p class="empty" style="margin:0">Sobald du Einnahmen und Ausgaben einträgst, siehst du hier den Verlauf.</p>'; $('svTrend').textContent = ''; return; }
+  const W = 320, H = 150, P = 22, cw = (W - 8) / rows.length;
+  let body = '';
+  if (trTab === 'kto' && S.startYM && who === 'all'){
+    const startY = +S.startYM.slice(0,4), pts = [];
+    for (let v = S.startYM; v <= end; v = ymAdd(v, 1)) pts.push({v, k:ktoEnd(v), f:false});
+    const done = pts.filter(p => p.v < today().slice(0,7)), deltas = done.map((p, i) => p.k - (i ? done[i-1].k : (+S.startBal || 0)));
+    const avg = deltas.length ? sum(deltas, d => d) / deltas.length : sum(S.incPlan || [], x => x.amt) - sum(S.cats.filter(c => c.per === 'm'), c => c.budget);
+    let last = pts[pts.length - 1]; const yEnd = ymOf(y, 11);
+    for (let v = ymAdd(end, 1); v <= yEnd; v = ymAdd(v, 1)){ last = {v, k:last.k + avg, f:true}; pts.push(last); }
+    const ks = pts.map(p => p.k), lo = Math.min(0, ...ks), hi = Math.max(1, ...ks), sc = k => P + (H - P*2) * (1 - (k - lo) / (hi - lo || 1));
+    const xs = i => 14 + (W - 28) * (pts.length > 1 ? i / (pts.length - 1) : .5);
+    const real = pts.map((p, i) => [xs(i), sc(p.k), p]).filter(x => !x[2].f), fc = pts.map((p, i) => [xs(i), sc(p.k), p]).filter((x, i) => x[2].f || i === real.length - 1);
+    const path = a => a.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+    const area = real.length > 1 ? `<path d="${path(real)} L${real[real.length-1][0].toFixed(1)} ${sc(lo).toFixed(1)} L${real[0][0].toFixed(1)} ${sc(lo).toFixed(1)}Z" fill="#f2b632" opacity=".16"/>` : '';
+    const ticks = pts.map((p, i) => (pts.length <= 8 || i % 2 === 0 || i === pts.length - 1) ? `<text x="${xs(i).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">${lbl(+p.v.slice(5) - 1)}</text>` : '').join('');
+    const zero = lo < 0 ? `<line x1="8" x2="${W-8}" y1="${sc(0)}" y2="${sc(0)}" stroke="currentColor" opacity=".25" stroke-dasharray="2 3"/>` : '';
+    const endP = pts[pts.length - 1], nowP = real[real.length - 1];
+    body = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kontostand je Monat mit Prognose">${area}${zero}<path d="${path(real)}" fill="none" stroke="#f2b632" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      ${fc.length > 1 ? `<path d="${path(fc)}" fill="none" stroke="#f2b632" stroke-width="2.5" stroke-dasharray="5 5" opacity=".8"/>` : ''}
+      ${real.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.5" fill="#f2b632"/>`).join('')}
+      <text x="${nowP[0].toFixed(1)}" y="${(nowP[1] - 9).toFixed(1)}" text-anchor="${nowP[0] > W - 60 ? 'end' : 'middle'}" font-size="11" font-weight="700" fill="currentColor">${fm0(nowP[2].k)}</text>${ticks}</svg>
+      <div class="trleg"><span><i style="background:#f2b632"></i>Kontostand am Monatsende</span>${fc.length > 1 ? '<span><i style="background:transparent;border:2px dashed #f2b632;width:8px;height:8px"></i>Prognose</span>' : ''}</div>
+      <div class="trstats"><div><b>${fm0(nowP[2].k)}</b><span class="small">Ende ${MONTHS[m]}</span></div><div><b style="color:${avg >= 0 ? 'var(--good)' : 'var(--bad)'}">${avg >= 0 ? '+' : ''}${fm0(avg)}</b><span class="small">Ø pro Monat</span></div>${endP.f ? `<div><b>${fm0(endP.k)}</b><span class="small">Prognose Ende ${endP.v.slice(0,4)}</span></div>` : (() => { const d = nowP[2].k - (+S.startBal || 0); return `<div><b style="color:${d >= 0 ? 'var(--good)' : 'var(--bad)'}">${d >= 0 ? '+' : ''}${fm0(d)}</b><span class="small">seit ${MONTHS[+S.startYM.slice(5) - 1]}</span></div>`; })()}</div>`;
+    $('svTrend').textContent = fm0(nowP[2].k);
+  } else {
+    const hi = Math.max(1, ...rows.map(r => Math.max(r.inc, r.out))), bh = v => (H - P - 16) * v / hi, bw = Math.min(16, cw / 3.2);
+    const bars = rows.map((r, i) => { const cx = 4 + cw * i + cw / 2, base = H - P;
+      return `<g><rect x="${(cx - bw - 1.5).toFixed(1)}" y="${(base - bh(r.inc)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(r.inc ? 2 : 0, bh(r.inc)).toFixed(1)}" rx="4" fill="#0f9d74"/>
+        <rect x="${(cx + 1.5).toFixed(1)}" y="${(base - bh(r.out)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(r.out ? 2 : 0, bh(r.out)).toFixed(1)}" rx="4" fill="#ff7f66"/>
+        <text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="${r.v === end ? 1 : .6}" font-weight="${r.v === end ? 700 : 400}">${lbl(r.mm)}</text></g>`; }).join('');
+    const full = rows.filter(r => r.v < today().slice(0,7) && (r.inc || r.out)), base = full.length ? full : rows;
+    const aO = sum(base, r => r.out) / base.length, aI = sum(base, r => r.inc) / base.length, aS = aI ? (aI - aO) / aI : 0;
+    body = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Einnahmen und Ausgaben der letzten Monate"><line x1="4" x2="${W-4}" y1="${H - P}" y2="${H - P}" stroke="currentColor" opacity=".15"/>${bars}</svg>
+      <div class="trleg"><span><i style="background:#0f9d74"></i>Einnahmen</span><span><i style="background:#ff7f66"></i>Ausgaben</span></div>
+      <div class="trstats"><div><b>${fm0(aI)}</b><span class="small">Ø Einnahmen</span></div><div><b>${fm0(aO)}</b><span class="small">Ø Ausgaben</span></div><div><b style="color:${aS >= 0 ? 'var(--good)' : 'var(--bad)'}">${Math.round(aS * 100)} %</b><span class="small">Ø Sparquote</span></div></div>
+      <p class="small" style="margin:8px 0 0">${full.length ? 'Durchschnitt aus ' + (full.length === 1 ? 'einem abgeschlossenen Monat' : full.length + ' abgeschlossenen Monaten') : 'Noch kein Monat abgeschlossen, Durchschnitt aus dem laufenden Monat'}. Geld in Töpfen zählt nicht als Ausgabe.</p>`;
+    $('svTrend').textContent = 'Ø ' + fm0(aO);
+  }
+  $('trend').innerHTML = tabs + body;
+}
+$('trend').addEventListener('click', e => { const b = e.target.closest('[data-tr]'); if (b){ trTab = b.dataset.tr; trend(Y(), M()); } });
 function noSpend(y, m){
   const dim = new Date(y, m+1, 0).getDate(), now = new Date(), todayD = (now.getFullYear() === y && now.getMonth() === m) ? now.getDate() : (new Date(y, m, 1) < now ? dim : 0);
   const per = [...Array(dim)].map((_, i) => { const d = ymOf(y,m) + '-' + pad(i+1), es = S.exp.filter(e => e.date === d && !e.to && expIn(e) && !catBy(e.cat)?.fix);
@@ -3212,7 +3273,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-30p', date:'30. Dezember 2026', items:[
+const NEWS = {v:'2026-12-30q', date:'30. Dezember 2026', items:[
+  ['📈','Verlauf','Neu auf der Übersicht: Einnahmen und Ausgaben der letzten Monate und dein Kontostand mit Prognose bis Jahresende.'],
   ['🛠️','Einrichtung repariert','Die Einrichtung springt nicht mehr zurück. Richtest du neu ein, sind deine Angaben schon ausgefüllt, und nichts wird doppelt gebucht.'],
   ['🧳','Entnahmen aus Töpfen zählen','Was du aus einem Topf entnimmst oder als Reiseausgabe buchst, steht jetzt in der Monatsbilanz unter „Ausgegeben aus Töpfen“ und oben auf der Übersicht.'],
   ['🦞','Hummi ist da','Hummi sitzt jetzt neben Timmy. Tipp Hummi an und schau, was passiert.'],
