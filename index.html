@@ -314,6 +314,7 @@ details.inner[open]>summary{margin-bottom:10px}
 @media(max-width:370px){.bal .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nsbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--sh1)}
 .nsstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tarifs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;width:100%}.tarifs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}.tarifs button b{font-weight:700}.tarifs button.on{border-color:#f2b632;background:color-mix(in srgb,#f2b632 22%,var(--card))}.tarifs .small{flex-basis:100%;opacity:.7}
 .trtabs{margin-bottom:10px}.trtabs button.on{color:var(--ink)}
 #trend svg{display:block;width:100%;height:auto;overflow:visible}#trend svg text{font-family:inherit}
 .trleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 2px;font-size:13px;color:var(--mut)}.trleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -817,6 +818,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <input id="eAmt" class="bigin" inputmode="decimal" placeholder="0,00 €" aria-label="Betrag" autocomplete="off" required enterkeyhint="done">
     <div class="dpick"><div class="dq" id="eDq" role="group" aria-label="Datum"><button type="button" data-dq="0">Heute</button><button type="button" data-dq="1">Gestern</button><button type="button" data-dq="2">Vorgestern</button></div><label class="dcal"><span class="sr">Datum wählen</span><input id="eDate" type="date" required aria-label="Datum"></label></div>
     <div class="small dlbl" id="eDLbl"></div>
+    <label><span id="eNoteL">Wofür? <span class="small">(optional, die App erkennt die Kategorie)</span></span><input id="eNote" placeholder="z. B. Rewe, Shell, Netflix" autocomplete="off" enterkeyhint="done"></label>
+    <div id="eTarif"></div>
     <div id="eRecW"><div class="small" style="margin-bottom:6px">Zuletzt, mit einem Tipp übernehmen</div><div class="recent" id="eRec"></div></div>
     <div>
       <div class="small" style="margin-bottom:6px" id="eChipsL">Kategorie oder Topf</div>
@@ -829,7 +832,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div class="tools"><button type="button" id="eNewCancel">Abbrechen</button><button type="button" class="pri" id="eNewOk">Anlegen</button></div>
     </div>
     <div id="eByW"><div class="small" style="margin-bottom:6px">Bezahlt von</div><div class="chips" id="eBy"></div></div>
-    <label>Notiz<input id="eNote" placeholder="z. B. Rewe" autocomplete="off" enterkeyhint="done"></label>
     <label class="chk" id="eRepL"><input type="checkbox" id="eRep"> Jeden Monat wiederholen (als Dauerauftrag)</label>
     <div class="savebar"><button type="button" class="danger" id="eDel" hidden>Löschen</button><button type="submit" class="ghost2" id="eNext" title="Speichern und gleich die nächste Buchung eintragen">+ Nächste</button><button class="pri" type="submit" id="eSave">Speichern</button></div>
   </form>
@@ -2230,12 +2232,21 @@ function guessCat(note){
   const n = note.trim().toLowerCase(); if (n.length < 2) return null;
   const prev = S.exp.filter(e => e.cat && (e.note || '').trim().toLowerCase() === n && catBy(e.cat)).sort((a,b) => b.date.localeCompare(a.date))[0];
   if (prev) return {cat:prev.cat, sub:prev.sub || ''};
+  { const c = S.cats.find(q => (q.subs || []).some(x => x.toLowerCase() === n || (n.length >= 4 && x.toLowerCase().startsWith(n)))); if (c) return {cat:c.id, sub:c.subs.find(x => x.toLowerCase() === n || x.toLowerCase().startsWith(n))}; }
   for (const [re, cn, sub] of GUESS){ if (!re.test(n)) continue;
     let c = S.cats.find(q => q.name.toLowerCase() === cn.toLowerCase());
     if (!c && sub) c = S.cats.find(q => (q.subs || []).some(x => x.toLowerCase() === sub.toLowerCase()));
     if (c) return {cat:c.id, sub: (c.subs || []).find(x => x.toLowerCase() === sub.toLowerCase()) || ''}; }
   return null;
 }
+let eTar = null;
+function eTarifDraw(){ const c = pick?.startsWith('c:') ? catBy(pick.slice(2)) : null;
+  eTar = typ === 'out' ? (tarifFor($('eNote').value) || tarifFor(subPick) || null) : null;
+  $('eTarif').innerHTML = eTar ? tarifChips(eTar, '', 'data-etar') : ''; }
+$('eTarif').onclick = e => { const b = e.target.closest('[data-etar]'); if (!b || !eTar) return; const x = eTar.list[+b.dataset.etar];
+  $('eAmt').value = fmIn(x[1]); if (!$('eNote').value.trim()) $('eNote').value = eTar.name; b.parentNode.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === b)); };
+$('eNote').addEventListener('input', eTarifDraw);
+$('eSub').addEventListener('click', () => setTimeout(eTarifDraw, 0));
 $('eNote').addEventListener('input', () => { if (editRef || typ !== 'out' || pickManual) return;
   const g = guessCat($('eNote').value); if (!g) return; if (pick !== 'c:' + g.cat || subPick !== g.sub){ pick = 'c:' + g.cat; subPick = g.sub; chips(); } });
 let byPick = null;
@@ -2249,6 +2260,7 @@ let typ = 'out', src = 'Gehalt';
 function typSync(){ if ($("scanRow")) $("scanRow").hidden = !(SCAN && !editRef && typ === "out");
   document.querySelectorAll('#eTyp [data-typ]').forEach(b => b.classList.toggle('on', b.dataset.typ === typ));
   $('eChipsL').textContent = typ === 'in' ? 'Art der Einnahme' : 'Kategorie oder Topf';
+  $('eNoteL').innerHTML = typ === 'in' ? 'Notiz <span class="small">(optional)</span>' : 'Wofür? <span class="small">(optional, die App erkennt die Kategorie)</span>'; $('eNote').placeholder = typ === 'in' ? 'z. B. Gehalt Dezember' : 'z. B. Rewe, Shell, Netflix'; if (typeof eTarifDraw === 'function') eTarifDraw();
   if (typ === 'in'){
     if (!srcList().includes(src)) src = srcList()[0];
     $('eChips').innerHTML = srcList().map(n => `<button type="button" data-src="${esc(n)}" class="${src===n?'on':''}" style="--c:${srcCol(n)}"><i></i>${esc(n)}</button>`).join('') + '<button type="button" class="add" data-new="src">+ Neu</button>';
@@ -2273,7 +2285,7 @@ function recentTpl(){
 }
 $('eRec').onclick = e => { const b = e.target.closest('[data-tpl]'); if (!b) return; const x = S.exp.find(q => q.id === b.dataset.tpl); if (!x) return;
   $('eAmt').value = fmIn(x.amt); $('eNote').value = x.note || ''; pick = x.cat ? 'c:' + x.cat : 'p:' + x.pot; chips(); $('eSave').focus({preventScroll:true}); };
-function openEntry(ref){
+function openEntry(ref){ setTimeout(eTarifDraw, 0);
   editRef = ref || null; if (!ref) pick = null; pickManual = false;
   $('fExp').reset(); $('eNew').hidden = true; subPick = '';
   const now = new Date();
@@ -2325,7 +2337,8 @@ $('eDel').onclick = () => {
   if (!editRef) return; const arr = editRef.kind === 'inc' ? 'inc' : 'exp'; const i = S[arr].findIndex(q => q.id === editRef.id); if (i < 0) return;
   const [x] = S[arr].splice(i, 1); close('sExp'); commit(); toast((arr === 'inc' ? 'Einnahme' : 'Buchung') + ' gelöscht', () => { S[arr].push(x); commit(); });
 };
-$('fab').onclick = () => openEntry(null);
+$('fab').onclick = () => { openEntry(null); try { $('eAmt').focus({preventScroll:true}); } catch {} }; // direkt im Tipp, damit das iPhone die Tastatur öffnet
+$('fExp').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#eAmt,#eNote')){ e.preventDefault(); if (e.target.id === 'eAmt' && !$('eNote').value) { $('eNote').focus(); return; } $('fExp').requestSubmit($('eSave')); } });
 $('eAmt').oninput = () => $('eAmt').setCustomValidity('');
 function dSync(){ const v = $('eDate').value, t = today(); const back = k => { const d = new Date(); d.setDate(d.getDate() - k); return ymd(d); };
   document.querySelectorAll('#eDq [data-dq]').forEach(b => b.classList.toggle('on', back(+b.dataset.dq) === v));
@@ -2677,7 +2690,24 @@ const OB_CATS = [
 ];
 const OB_POTS = [['Urlaub','reise',2000,150],['Weihnachten','spar',600,50],['Neues Auto','spar',10000,200],['Größere Anschaffungen','spar',1500,50],
   ['ETF-Sparplan','anlage',0,100,'etf'],['Aktien','anlage',0,50,'etf'],['Notgroschen','anlage',5000,100,'tg'],['Tagesgeld','anlage',0,50,'tg'],['Festgeld','anlage',0,0,'tg'],['Altersvorsorge','anlage',0,100,'av'],['Bausparvertrag','anlage',0,50,'sonst']];
-const OB_ABOS = [['Netflix','m'],['Spotify','m'],['Disney+','m'],['Amazon Prime','y'],['YouTube Premium','m'],['Apple One / iCloud','m'],['Google One','m'],['Zeitung / Magazin','m'],['Hörbücher','m'],['Gaming','m'],['Fitness-App','m'],['Software / Office','y'],['Cloud-Speicher','m'],['Lieferdienst-Abo','m']];
+// Bekannte Abo-Tarife in Deutschland, Preise ohne Gewähr (Stand Dezember 2026)
+const TARIF_STAND = 'Dezember 2026';
+const TARIFE = [
+  [/netflix/, 'Netflix', [['Standard mit Werbung',6.99,'m'],['Standard',15.99,'m'],['Premium',21.99,'m']]],
+  [/spotify/, 'Spotify', [['Individual',12.99,'m'],['Duo',17.99,'m'],['Family',21.99,'m'],['Student',6.99,'m']]],
+  [/disney/, 'Disney+', [['Standard mit Werbung',6.99,'m'],['Standard',10.99,'m'],['Premium',15.99,'m'],['Standard jährlich',109.90,'y'],['Premium jährlich',159.90,'y']]],
+  [/amazon|prime(?! ?video)/, 'Amazon Prime', [['Jahresabo',89.90,'y'],['Monatsabo',8.99,'m'],['18 bis 24 Jahre',44.90,'y']]],
+  [/youtube/, 'YouTube Premium', [['Individual',14.99,'m'],['Familie',27.99,'m'],['Student',8.99,'m'],['Lite',7.99,'m']]],
+  [/apple ?one/, 'Apple One', [['Einzelperson',19.95,'m'],['Familie',25.95,'m'],['Premium',34.95,'m']]],
+  [/icloud/, 'iCloud+', [['50 GB',0.99,'m'],['200 GB',2.99,'m'],['2 TB',9.99,'m'],['6 TB',29.99,'m']]],
+  [/google ?one|google ai/, 'Google One', [['100 GB',1.99,'m'],['AI Plus 2 TB',9.99,'m'],['AI Pro',19.99,'m']]],
+  [/microsoft|office|m365/, 'Microsoft 365', [['Single jährlich',99,'y'],['Single monatlich',10,'m']]],
+  [/audible|hörbuch|hoerbuch/, 'Audible', [['Standard',6.99,'m'],['Premium',9.95,'m'],['Premium, 2 Guthaben',16.95,'m']]],
+  [/deutschland ?ticket|d-ticket/, 'Deutschlandticket', [['ab Januar 2027',66.80,'m']]],
+];
+const tarifFor = name => { const n = (name || '').toLowerCase(); if (n.length < 3) return null; const t = TARIFE.find(([re]) => re.test(n)); return t ? {name:t[1], list:t[2]} : null; };
+const tarifChips = (t, cur, attr) => t ? `<div class="tarifs">${t.list.map(([l, a, per], i) => `<button type="button" ${attr}="${i}" class="${cur === l ? 'on' : ''}">${esc(l)} <b>${fm(a)}</b>${per === 'y' ? ' im Jahr' : ''}</button>`).join('')}<span class="small">Preise ${esc(t.name)}, Stand ${TARIF_STAND}, ohne Gewähr</span></div>` : '';
+const OB_ABOS = [['Netflix','m'],['Spotify','m'],['Disney+','m'],['Amazon Prime','y'],['YouTube Premium','m'],['Apple One / iCloud','m'],['Google One','m'],['Zeitung / Magazin','m'],['Hörbücher','m'],['Gaming','m'],['Fitness-App','m'],['Software / Office','y'],['Deutschlandticket','m'],['Cloud-Speicher','m'],['Lieferdienst-Abo','m']];
 const OB_DEBTS = [['Familie oder Freunde','i_owe'],['Dispo','i_owe'],['Kreditkarte','i_owe'],['Steuernachzahlung','i_owe'],['Offene Rechnung','i_owe'],['Jemand schuldet mir Geld','owe_me']];
 const OB_STEPS = ['welcome','hh','start','inc','fix','abos','cats','pots','invest','debts','done'];
 let ob = null;
@@ -2759,6 +2789,7 @@ function obRender(){
       <div class="chips">${names.map(n => `<button type="button" data-obtog="abos" data-n="${esc(n)}" class="${ob.abos[n]?.on?'on':''}" style="--c:#8b5cf6" aria-pressed="${!!ob.abos[n]?.on}"><i></i>${esc(n)}</button>`).join('')}<button type="button" class="add" data-obaddshow="abo">+ Eigenes</button></div>
       <div class="obadd" id="obAdd_abo" hidden><input placeholder="z. B. Sprachkurs-App" aria-label="Eigenes Abo" data-obaddin="abo"><button type="button" class="pri" data-obadd="abo">Hinzufügen</button></div>
       ${sel.length ? `<div class="obrows">${sel.map(n => { const f = ob.abos[n]; return `<div class="obr"><span class="nm">${esc(n)}</span><input data-obabo="${esc(n)}" data-k="amt" inputmode="decimal" value="${esc(f.amt || '')}" placeholder="€" aria-label="Preis ${esc(n)}" autocomplete="off">
+        ${tarifChips(tarifFor(n === 'Apple One / iCloud' ? (f.tarifN || 'apple one') : n === 'Hörbücher' ? 'audible' : n === 'Software / Office' ? 'microsoft' : n), f.tarif, 'data-obtarif="' + esc(n) + '" data-i')}${n === 'Apple One / iCloud' ? `<div class="tarifs"><button type="button" data-obtarn="${esc(n)}" data-v="apple one" class="${(f.tarifN || 'apple one') === 'apple one' ? 'on' : ''}">Apple One</button><button type="button" data-obtarn="${esc(n)}" data-v="icloud" class="${f.tarifN === 'icloud' ? 'on' : ''}">nur iCloud+</button></div>` : ''}
         <div class="sub"><label>Abrechnung <select data-obabo="${esc(n)}" data-k="per"><option value="m" ${f.per==='m'?'selected':''}>monatlich</option><option value="y" ${f.per==='y'?'selected':''}>jährlich</option></select></label></div></div>`; }).join('')}</div>
         <p class="small" style="margin:0">${sel.length} Abos${tot ? ' · zusammen ' + fm(tot) + ' im Monat, ' + fm0(tot*12) + ' im Jahr' : ''}</p>` : ''}`;
     $('obAlt').hidden = false; $('obAlt').textContent = 'Keine Abos';
@@ -2852,6 +2883,9 @@ const _obRender = obRender; obRender = function(){ _obRender(); obDraftSave(); }
 const obReRender = () => { const y = $('obBody').scrollTop; obRender(); $('obBody').scrollTop = y; };
 $('ob').addEventListener('click', e => {
   const t = e.target;
+  const tf = t.closest('[data-obtarif]'); if (tf){ const n = tf.dataset.obtarif, f = ob.abos[n], key = n === 'Apple One / iCloud' ? (f.tarifN || 'apple one') : n === 'Hörbücher' ? 'audible' : n === 'Software / Office' ? 'microsoft' : n, tt = tarifFor(key), x = tt?.list[+tf.dataset.i];
+    if (x){ f.amt = fmIn(x[1]); f.per = x[2]; f.tarif = x[0]; } return obReRender(); }
+  const tn = t.closest('[data-obtarn]'); if (tn){ const f = ob.abos[tn.dataset.obtarn]; f.tarifN = tn.dataset.v; f.tarif = ''; return obReRender(); }
   const set = t.closest('[data-obset]'); if (set){ ob[set.dataset.obset] = set.dataset.v; return obReRender(); }
   const st = t.closest('[data-obinc]'); if (st){ const k = st.dataset.obinc, lim = k === 'adults' ? [1,2] : [1,8]; ob[k] = Math.max(lim[0], Math.min(lim[1], ob[k] + +st.dataset.d)); return obReRender(); }
   const tg = t.closest('[data-obtog]'); if (tg){ const g = tg.dataset.obtog, n = tg.dataset.n, cur = ob[g][n];
@@ -3013,11 +3047,12 @@ function obApply(quick, msg, silent){
   const kept = keepOwn(old, cats, pots, srcs);
   if (!old.sample && !old.fresh) reMerge(old, {cats, pots, rec, debts, kept, people});
   else [...kept.exp, ...kept.inc].forEach(x => delete x._r);
+  const keptN = kept.exp.filter(x => x.own).length + kept.inc.filter(x => x.own).length;
   S = migrate({v:1, sample:false, people, settle:[], debts, rec, cats, exp:kept.exp, inc:kept.inc, pots, srcs, incPlan, startYM:ob.startYM, startBal: ob.startMode === 'carry' ? (+num(ob.startAmt) || 0) : 0 /* Übertrag darf negativ sein (Dispo) */, rollDefault: ob.roll === 'yes', kids:obKids()});
   const [sy, sm] = ob.startYM.split('-').map(Number); cur = new Date(sy, sm - 1, 1); who = 'all';
   if (!silent) obDraftClear(); setTimeout(newsCheck, 600); // Neuigkeiten-Karte bleibt, bis sie mit × weggeklickt wird
   applyAuto(); applyRec(); if (!silent){ obHide(true); location.hash = 'uebersicht'; } commit();
-  if (!silent){ const kn = kept.exp.length + kept.inc.length; toast((msg || (quick ? 'Los geht’s! Die Einrichtung holst du oben über den Stern nach.' : 'Dein Budget ist eingerichtet.')) + (kn ? (kn === 1 ? ' Deine Buchung ist übernommen.' : ' Deine ' + kn + ' Buchungen sind übernommen.') : ''), () => { S = old; commit(); }); }
+  if (!silent){ const kn = keptN; toast((msg || (quick ? 'Los geht’s! Die Einrichtung holst du oben über den Stern nach.' : 'Dein Budget ist eingerichtet.')) + (kn ? (kn === 1 ? ' Deine Buchung ist übernommen.' : ' Deine ' + kn + ' Buchungen sind übernommen.') : ''), () => { S = old; commit(); }); }
   ideaHold = Date.now() + 4000; if (!quick) setTimeout(tourStart, 450);
 }
 $('obCtaBtn').onclick = obOpen; $('obStart').onclick = obOpen; $('hSetup').onclick = obOpen;
@@ -3273,7 +3308,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-30q', date:'30. Dezember 2026', items:[
+const NEWS = {v:'2026-12-30r', date:'30. Dezember 2026', items:[
+  ['🏷️','Abo-Tarife','Bei bekannten Abos wie Netflix, Spotify oder Prime schlägt die App die aktuellen Tarife mit Preis vor, in der Einrichtung und beim Eintragen. Ein Tipp genügt.'],
   ['📈','Verlauf','Neu auf der Übersicht: Einnahmen und Ausgaben der letzten Monate und dein Kontostand mit Prognose bis Jahresende.'],
   ['🛠️','Einrichtung repariert','Die Einrichtung springt nicht mehr zurück. Richtest du neu ein, sind deine Angaben schon ausgefüllt, und nichts wird doppelt gebucht.'],
   ['🧳','Entnahmen aus Töpfen zählen','Was du aus einem Topf entnimmst oder als Reiseausgabe buchst, steht jetzt in der Monatsbilanz unter „Ausgegeben aus Töpfen“ und oben auf der Übersicht.'],
