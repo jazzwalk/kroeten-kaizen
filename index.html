@@ -2785,6 +2785,7 @@ addEventListener('claude:export', e => e.detail?.setRows?.('#expList', S.exp.map
 
 // ---------- Einrichtung (Onboarding) ----------
 const KID_INC = ['Kindergeld','Elterngeld'];
+const shiftSel = (attr, v, n) => `<label>Zählt für <select ${attr} aria-label="Zählt für ${n}"><option value="-1" ${+v === -1 ? 'selected' : ''}>Vormonat</option><option value="0" ${!+v ? 'selected' : ''}>diesen Monat</option><option value="1" ${+v === 1 ? 'selected' : ''}>nächsten Monat</option></select></label>`; // für welchen Budgetmonat die Buchung zählt
 const daySel = (attr, v, lbl) => `<select ${attr} aria-label="${lbl}">${[...Array(31).keys()].map(i => `<option value="${i+1}" ${(+v || 1) === i+1 ? 'selected' : ''}>${i+1}.</option>`).join('')}</select>`;
 const OB_MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const OB_INC = ['Gehalt','Nebenjob','Selbstständig','Rente','Kindergeld','Elterngeld','Unterhalt','BAföG','Mieteinnahmen','Zinsen und Dividenden','Bonus','Erstattung'];
@@ -2895,7 +2896,7 @@ function obRender(){
     h = `<h2 id="obT">${obAd() > 1 ? 'Welche Einkommen habt ihr?' : 'Welche Einkommen hast du?'}</h2><p class="lead">Tippe an, was regelmäßig reinkommt. Diese Auswahl erscheint später beim Eintragen. Beträge sind optional und helfen bei Planung und Hochrechnung.</p>
       <div class="chips">${names.map(n => `<button type="button" data-obtog="inc" data-n="${esc(n)}" class="${ob.inc[n]?.on?'on':''}" style="--c:${srcCol(n)}" aria-pressed="${!!ob.inc[n]?.on}"><i></i>${esc(n)}</button>`).join('')}<button type="button" class="add" data-obaddshow="inc">+ Eigene</button></div>
       <div class="obadd" id="obAdd_inc" hidden><input placeholder="z. B. Kleinanzeigen" aria-label="Eigene Einnahmeart" data-obaddin="inc"><button type="button" class="pri" data-obadd="inc">Hinzufügen</button></div>
-      ${sel.length ? `<h3>Wie viel pro Monat? (netto, optional)</h3><div class="obrows">${sel.map(n => [...Array(KID_INC.includes(n) ? 1 : obAd()).keys()].map(i => `<div class="obr"><span class="nm">${esc(n)}${obAd() > 1 && n !== 'Kindergeld' ? ` · ${esc(obName(i))}` : ''}</span><input data-obincamt="${esc(n)}" data-i="${i}" inputmode="decimal" value="${esc(ob.inc[n].amt[i] || '')}" placeholder="€" aria-label="${esc(n)} pro Monat" autocomplete="off"></div>`).join('') + `<div class="obr"><div class="sub"><label>Kommt am ${daySel(`data-obincday="${esc(n)}"`, ob.inc[n].day, 'Zahltag ' + esc(n))}</label>${+ob.inc[n].day >= 20 ? `<label class="chk"><input type="checkbox" data-obincnext="${esc(n)}" ${ob.inc[n].next ? 'checked' : ''}> zählt für den nächsten Monat (z. B. am 28.12. fürs Januar-Budget)</label>` : ''}</div></div>`).join('')}</div>` : ''}
+      ${sel.length ? `<h3>Wie viel pro Monat? (netto, optional)</h3><div class="obrows">${sel.map(n => [...Array(KID_INC.includes(n) ? 1 : obAd()).keys()].map(i => `<div class="obr"><span class="nm">${esc(n)}${obAd() > 1 && n !== 'Kindergeld' ? ` · ${esc(obName(i))}` : ''}</span><input data-obincamt="${esc(n)}" data-i="${i}" inputmode="decimal" value="${esc(ob.inc[n].amt[i] || '')}" placeholder="€" aria-label="${esc(n)} pro Monat" autocomplete="off"></div>`).join('') + `<div class="obr"><div class="sub">${shiftSel(`data-obincnext="${esc(n)}"`, ob.inc[n].next, esc(n))}<label>Kommt am ${daySel(`data-obincday="${esc(n)}"`, ob.inc[n].day, 'Zahltag ' + esc(n))}</label></div></div>`).join('')}</div>` : ''}
       ${ob.inc.Gehalt?.on ? `<h3>13. Gehalt</h3><p class="small" style="margin:-4px 0 0">Bekommst du ein 13. Monatsgehalt oder Weihnachtsgeld? Die App rechnet es in die Jahres-Hochrechnung ein und erinnert dich im Monat der Auszahlung.</p><div class="obrows">${[...Array(obAd()).keys()].map(i => { const t = (ob.inc13 = ob.inc13 || [])[i] || (ob.inc13[i] = {on:0, m:10, amt:''}); return `<div class="obr o13"><label class="chk"><input type="checkbox" data-ob13="${i}" data-k="on" ${t.on ? 'checked' : ''}> ${obAd() > 1 ? esc(obName(i)) : 'Ja, ich bekomme eins'}</label>${t.on ? `<div class="sub"><label>im <select data-ob13="${i}" data-k="m">${MONTHS.map((mn, k) => `<option value="${k}" ${+t.m === k ? 'selected' : ''}>${mn}</option>`).join('')}</select></label><label>Betrag <input data-ob13="${i}" data-k="amt" inputmode="decimal" value="${esc(t.amt)}" placeholder="${esc(ob.inc.Gehalt.amt[i] || '€')}" aria-label="Betrag 13. Gehalt" autocomplete="off"></label></div>` : ''}</div>`; }).join('')}</div>` : ''}`;
   } else if (st === 'fix'){
     const names = [...OB_FIX.filter(f => !f[2] || obKids() > 0 || obHad(f[0])).map(f => f[0]), ...ob.fixExtra];
@@ -2904,7 +2905,7 @@ function obRender(){
       <div class="chips">${names.map(n => `<button type="button" data-obtog="fix" data-n="${esc(n)}" class="${ob.fix[n]?.on?'on':''}" style="--c:#ff6b5b" aria-pressed="${!!ob.fix[n]?.on}"><i></i>${esc(n)}</button>`).join('')}<button type="button" class="add" data-obaddshow="fix">+ Eigene</button></div>
       <div class="obadd" id="obAdd_fix" hidden><input placeholder="z. B. Musikschule" aria-label="Eigene Fixkosten" data-obaddin="fix"><button type="button" class="pri" data-obadd="fix">Hinzufügen</button></div>
       ${sel.length ? `<div class="obrows">${sel.map(n => { const f = ob.fix[n]; return `<div class="obr"><span class="nm">${esc(n)}</span><input data-obfix="${esc(n)}" data-k="amt" inputmode="decimal" value="${esc(f.amt || '')}" placeholder="€" aria-label="Betrag ${esc(n)}" autocomplete="off">
-        <div class="sub"><label>Zeitraum <select data-obfix="${esc(n)}" data-k="per"><option value="m" ${f.per==='m'?'selected':''}>pro Monat</option><option value="q" ${f.per==='q'?'selected':''}>pro Quartal</option><option value="y" ${f.per==='y'?'selected':''}>pro Jahr</option></select></label><label>Abbuchung am <select data-obfix="${esc(n)}" data-k="day" aria-label="Abbuchungstag ${esc(n)}">${[...Array(31).keys()].map(i => `<option value="${i+1}" ${(+f.day || 1) === i+1 ? 'selected' : ''}>${i+1}.</option>`).join('')}</select>${f.per === 'y' || f.per === 'q' ? ` <select data-obfix="${esc(n)}" data-k="mon" aria-label="Abbuchungsmonat ${esc(n)}"><option value="">${f.per === 'q' ? 'erstmals im …' : 'Monat?'}</option>${OB_MON.map((m, i) => `<option value="${i+1}" ${+f.mon === i+1 ? 'selected' : ''}>${m}</option>`).join('')}</select>` : ''}</label>${obAd() > 1 ? `<label>Gehört zu ${ownSel(f.owner, `data-obfix="${esc(n)}" data-k="owner"`)}</label>` : ''}${n === 'Kfz-Steuer' ? `<button type="button" class="tlink" data-kfzcalc="ob">Ausrechnen</button>` : ''}${n === 'Rundfunkbeitrag' ? `<span class="small">18,36 € im Monat, Stand ${KNOWN.stand}</span>` : ''}</div></div>`; }).join('')}</div>` : ''}`;
+        <div class="sub"><label>Zeitraum <select data-obfix="${esc(n)}" data-k="per"><option value="m" ${f.per==='m'?'selected':''}>pro Monat</option><option value="q" ${f.per==='q'?'selected':''}>pro Quartal</option><option value="y" ${f.per==='y'?'selected':''}>pro Jahr</option></select></label>${f.per !== 'y' && f.per !== 'q' ? shiftSel(`data-obfix="${esc(n)}" data-k="next"`, f.next, esc(n)) : ''}<label>Abbuchung am <select data-obfix="${esc(n)}" data-k="day" aria-label="Abbuchungstag ${esc(n)}">${[...Array(31).keys()].map(i => `<option value="${i+1}" ${(+f.day || 1) === i+1 ? 'selected' : ''}>${i+1}.</option>`).join('')}</select>${f.per === 'y' || f.per === 'q' ? ` <select data-obfix="${esc(n)}" data-k="mon" aria-label="Abbuchungsmonat ${esc(n)}"><option value="">${f.per === 'q' ? 'erstmals im …' : 'Monat?'}</option>${OB_MON.map((m, i) => `<option value="${i+1}" ${+f.mon === i+1 ? 'selected' : ''}>${m}</option>`).join('')}</select>` : ''}</label>${obAd() > 1 ? `<label>Gehört zu ${ownSel(f.owner, `data-obfix="${esc(n)}" data-k="owner"`)}</label>` : ''}${n === 'Kfz-Steuer' ? `<button type="button" class="tlink" data-kfzcalc="ob">Ausrechnen</button>` : ''}${n === 'Rundfunkbeitrag' ? `<span class="small">18,36 € im Monat, Stand ${KNOWN.stand}</span>` : ''}</div></div>`; }).join('')}</div>` : ''}`;
     $('obAlt').hidden = false; $('obAlt').textContent = 'Überspringen';
   } else if (st === 'abos'){
     const names = [...OB_ABOS.map(a => a[0]), ...ob.aboExtra], sel = names.filter(n => ob.abos[n]?.on);
@@ -2914,7 +2915,7 @@ function obRender(){
       <div class="obadd" id="obAdd_abo" hidden><input placeholder="z. B. Sprachkurs-App" aria-label="Eigenes Abo" data-obaddin="abo"><button type="button" class="pri" data-obadd="abo">Hinzufügen</button></div>
       ${sel.length ? `<div class="obrows">${sel.map(n => { const f = ob.abos[n]; return `<div class="obr"><span class="nm">${esc(n)}</span><input data-obabo="${esc(n)}" data-k="amt" inputmode="decimal" value="${esc(f.amt || '')}" placeholder="€" aria-label="Preis ${esc(n)}" autocomplete="off">
         ${tarifChips(tarifFor(n === 'Apple One / iCloud' ? (f.tarifN || 'apple one') : n === 'Hörbücher' ? 'audible' : n === 'Software / Office' ? 'microsoft' : n), f.tarif, 'data-obtarif="' + esc(n) + '" data-i')}${n === 'Apple One / iCloud' ? `<div class="tarifs"><button type="button" data-obtarn="${esc(n)}" data-v="apple one" class="${(f.tarifN || 'apple one') === 'apple one' ? 'on' : ''}">Apple One</button><button type="button" data-obtarn="${esc(n)}" data-v="icloud" class="${f.tarifN === 'icloud' ? 'on' : ''}">nur iCloud+</button></div>` : ''}
-        <div class="sub"><label>Abrechnung <select data-obabo="${esc(n)}" data-k="per"><option value="m" ${f.per==='m'?'selected':''}>monatlich</option><option value="y" ${f.per==='y'?'selected':''}>jährlich</option></select></label><label>Abbuchung am ${daySel(`data-obabo="${esc(n)}" data-k="day"`, f.day, 'Abbuchungstag ' + esc(n))}</label></div></div>`; }).join('')}</div>
+        <div class="sub"><label>Abrechnung <select data-obabo="${esc(n)}" data-k="per"><option value="m" ${f.per==='m'?'selected':''}>monatlich</option><option value="y" ${f.per==='y'?'selected':''}>jährlich</option></select></label>${f.per !== 'y' ? shiftSel(`data-obabo="${esc(n)}" data-k="next"`, f.next, esc(n)) : ''}<label>Abbuchung am ${daySel(`data-obabo="${esc(n)}" data-k="day"`, f.day, 'Abbuchungstag ' + esc(n))}</label></div></div>`; }).join('')}</div>
         <p class="small" style="margin:0">${sel.length} Abos${tot ? ' · zusammen ' + fm(tot) + ' im Monat, ' + fm0(tot*12) + ' im Jahr' : ''}</p>` : ''}`;
     $('obAlt').hidden = false; $('obAlt').textContent = 'Keine Abos';
   } else if (st === 'cats'){
@@ -3047,10 +3048,12 @@ $('ob').addEventListener('input', e => { const i = e.target;
   if (i.dataset.obname) ob.names[+i.dataset.obname] = i.value;
   else if (i.dataset.obin) ob[i.dataset.obin] = i.value;
   else if (i.dataset.obincamt) ob.inc[i.dataset.obincamt].amt[+i.dataset.i] = i.value;
-  else if (i.dataset.obincday){ { const f = ob.inc[i.dataset.obincday]; if (+i.value >= 25 && !(+f.day >= 20)) f.next = 1; if (+i.value < 20) f.next = 0; } /* Gehalt Ende des Monats zählt meist für den nächsten */ ob.inc[i.dataset.obincday].day = i.value; obReRender(); }
-  else if (i.dataset.obincnext) ob.inc[i.dataset.obincnext].next = i.checked;
+  else if (i.dataset.obincday){ { const f = ob.inc[i.dataset.obincday]; if (+i.value >= 25 && !(+f.day >= 25) && !+f.next) f.next = 1; } /* Gehalt Ende des Monats zählt meist für den nächsten */ ob.inc[i.dataset.obincday].day = i.value; obReRender(); }
+  else if (i.dataset.obincnext) ob.inc[i.dataset.obincnext].next = +i.value || 0;
+  else if ((i.dataset.obfix || i.dataset.obabo) && i.dataset.k === 'next') (i.dataset.obfix ? ob.fix[i.dataset.obfix] : ob.abos[i.dataset.obabo]).next = +i.value || 0;
+  else if ((i.dataset.obfix || i.dataset.obabo) && i.dataset.k === 'day'){ const f = i.dataset.obfix ? ob.fix[i.dataset.obfix] : ob.abos[i.dataset.obabo]; if (+i.value >= 25 && !(+f.day >= 25) && !+f.next) f.next = 1; f.day = i.value; obReRender(); } /* Ende des Monats zählt meist für den nächsten */
   else if (i.dataset.obfix){ ob.fix[i.dataset.obfix][i.dataset.k] = i.value; if (i.dataset.k === 'per') obReRender(); }
-  else if (i.dataset.obabo){ ob.abos[i.dataset.obabo][i.dataset.k] = i.value; const t = $('obBody').querySelector('.obrows + .small'); if (t){ const sel = Object.values(ob.abos).filter(a => a.on), tot = sum(sel, a => (+num(a.amt) || 0) / (a.per === 'y' ? 12 : 1)); t.textContent = sel.length + ' Abos' + (tot ? ' · zusammen ' + fm(tot) + ' im Monat, ' + fm0(tot*12) + ' im Jahr' : ''); } }
+  else if (i.dataset.obabo){ ob.abos[i.dataset.obabo][i.dataset.k] = i.value; if (i.dataset.k === 'per') obReRender(); const t = $('obBody').querySelector('.obrows + .small'); if (t){ const sel = Object.values(ob.abos).filter(a => a.on), tot = sum(sel, a => (+num(a.amt) || 0) / (a.per === 'y' ? 12 : 1)); t.textContent = sel.length + ' Abos' + (tot ? ' · zusammen ' + fm(tot) + ' im Monat, ' + fm0(tot*12) + ' im Jahr' : ''); } }
   else if (i.dataset.ob13){ const t = ob.inc13[+i.dataset.ob13]; t[i.dataset.k] = i.type === 'checkbox' ? (i.checked ? 1 : 0) : i.value; if (i.dataset.k === 'on') obReRender(); }
   else if (i.dataset.obbud){ ob.cats[i.dataset.obbud].bud = i.value; ob.budTouched[i.dataset.obbud] = 1; }
   else if (i.dataset.obcown) ob.cats[i.dataset.obcown].owner = i.value;
@@ -3109,13 +3112,13 @@ function obFromState(st){
   ob.hh = st.kids > 0 || pl.length > 2 ? 'family' : pl.length === 2 ? 'partner' : 'solo'; ob.adults = Math.min(2, Math.max(1, pl.length)); ob.kids = st.kids || (ob.hh === 'family' ? 1 : ob.kids);
   ob.names = [pl[0]?.name === 'Ich' ? '' : pl[0]?.name || '', pl[1]?.name === 'Partner' ? '' : pl[1]?.name || '']; ob.share = String(pl[0]?.share ?? 50);
   if (st.startYM) ob.startYM = st.startYM; ob.startMode = st.startBal ? 'carry' : 'zero'; ob.startAmt = st.startBal ? fmIn(st.startBal) : ''; ob.roll = st.rollDefault === false ? 'no' : 'yes';
-  ob.inc = {}; (st.incPlan || []).forEach(x => { const k = ob.inc[x.src] || (ob.inc[x.src] = {on:1, amt:['','']}); const i = pl.findIndex(p => p.id === x.by); k.amt[Math.max(0, i)] = fmIn(x.amt); const r = (st.rec || []).find(q => q.kind === 'in' && q.src === x.src && q.every === 1); if (r){ k.day = String(r.day || 1); k.next = !!r.bmNext; } });
+  ob.inc = {}; (st.incPlan || []).forEach(x => { const k = ob.inc[x.src] || (ob.inc[x.src] = {on:1, amt:['','']}); const i = pl.findIndex(p => p.id === x.by); k.amt[Math.max(0, i)] = fmIn(x.amt); const r = (st.rec || []).find(q => q.kind === 'in' && q.src === x.src && q.every === 1); if (r){ k.day = String(r.day || 1); k.next = +r.bmNext || 0; } });
   if (!Object.keys(ob.inc).length) ob.inc = {Gehalt:{on:1, amt:['','']}};
   const fixN = new Set(OB_FIX.map(f => f[0]));
   ob.fix = {}; st.cats.filter(c => c.name !== 'Abos' && (c.fix || (c.per === 'y' && fixN.has(c.name)))).forEach(c => { const r = (st.rec || []).find(q => q.kind === 'out' && q.cat === c.id && (q.note || '').toLowerCase() === c.name.toLowerCase());
-    ob.fix[c.name] = {on:1, amt: r && r.every === 3 ? fmIn(r.amt) : c.budget ? fmIn(c.budget) : '', per: r && r.every === 3 ? 'q' : c.per, owner:pi(c.owner), day: r ? String(r.day || 1) : '', mon: r && (r.every === 12 || r.every === 3) ? String(+r.from.slice(5,7)) : ''}; });
+    ob.fix[c.name] = {on:1, amt: r && r.every === 3 ? fmIn(r.amt) : c.budget ? fmIn(c.budget) : '', per: r && r.every === 3 ? 'q' : c.per, owner:pi(c.owner), day: r ? String(r.day || 1) : '', next: r && r.bmNext || 0, mon: r && (r.every === 12 || r.every === 3) ? String(+r.from.slice(5,7)) : ''}; });
   ob.abos = {}; const ac = st.cats.find(c => c.name === 'Abos');
-  (ac?.subs || []).forEach(n => { const r = st.rec.find(q => q.kind === 'out' && q.cat === ac.id && q.note === n); ob.abos[n] = {on:1, day: r ? String(r.day || 1) : '', amt: r ? fmIn(r.every === 3 ? Math.round(r.amt / 3 * 100) / 100 : r.amt) : '', per: r ? (r.every === 12 ? 'y' : 'm') : (OB_ABOS.find(f => f[0] === n) || [0,'m'])[1]}; });
+  (ac?.subs || []).forEach(n => { const r = st.rec.find(q => q.kind === 'out' && q.cat === ac.id && q.note === n); ob.abos[n] = {on:1, day: r ? String(r.day || 1) : '', next: r && r.bmNext || 0, amt: r ? fmIn(r.every === 3 ? Math.round(r.amt / 3 * 100) / 100 : r.amt) : '', per: r ? (r.every === 12 ? 'y' : 'm') : (OB_ABOS.find(f => f[0] === n) || [0,'m'])[1]}; });
   ob.cats = null; obCats(); Object.values(ob.cats).forEach(k => k.on = false);
   st.cats.filter(c => c.name !== 'Abos' && !ob.fix[c.name]).forEach(c => { const k = ob.cats[c.name]; const v = {on:true, subs:(c.subs || []).map(x => ({n:x, on:1})), bud: c.budget ? fmIn(c.budget) : '', owner:pi(c.owner), kids:false};
     if (k) Object.assign(k, v, {subs: k.subs.map(x => ({n:x.n, on: (c.subs || []).includes(x.n) ? 1 : 0})).concat((c.subs || []).filter(x => !k.subs.some(y => y.n === x)).map(x => ({n:x, on:1})))}); else { ob.catExtra.push(c.name); ob.cats[c.name] = v; }
@@ -3154,11 +3157,11 @@ function obApply(quick, msg, silent){
   const kidFix = new Set(OB_FIX.filter(f => f[2]).map(f => f[0]));
   const pos = v => Math.max(0, +num(v) || 0);
   Object.entries(ob.inc).forEach(([name, v]) => { if (!v.on || (KID_INC.includes(name) && !obKids() && !obHad(name))) return; srcs.push(name);
-    v.amt.slice(0, KID_INC.includes(name) ? 1 : n).forEach((a, i) => { const x = pos(a); if (x > 0){ people[i].income += x; incPlan.push({src:name, by:people[i].id, amt:x, day:Math.min(31, Math.max(1, +v.day || 1)), next: +v.day >= 20 && v.next ? 1 : 0}); } }); });
+    v.amt.slice(0, KID_INC.includes(name) ? 1 : n).forEach((a, i) => { const x = pos(a); if (x > 0){ people[i].income += x; incPlan.push({src:name, by:people[i].id, amt:x, day:Math.min(31, Math.max(1, +v.day || 1)), next: +v.next || 0}); } }); });
   if (!srcs.includes('Sonstiges')) srcs.push('Sonstiges');
   const cats = [];
   Object.entries(ob.fix).forEach(([name, f]) => { if (!f.on || (kidFix.has(name) && !obKids() && !obHad(name))) return; const b = pos(f.amt);
-    cats.push({id:uid(), name, per:f.per === 'y' ? 'y' : 'm', budget: f.per === 'q' ? Math.round(b / 3 * 100) / 100 : b, _q: f.per === 'q' ? b : 0, fix: f.per !== 'y', roll:false, months:null, owner:pid(f.owner), color:PAL[cats.length % PAL.length], _day:Math.min(31, Math.max(1, +f.day || 1)), _mon:+f.mon || 0}); });
+    cats.push({id:uid(), name, per:f.per === 'y' ? 'y' : 'm', budget: f.per === 'q' ? Math.round(b / 3 * 100) / 100 : b, _q: f.per === 'q' ? b : 0, fix: f.per !== 'y', roll:false, months:null, owner:pid(f.owner), color:PAL[cats.length % PAL.length], _day:Math.min(31, Math.max(1, +f.day || 1)), _mon:+f.mon || 0, _next: f.per !== 'y' && f.per !== 'q' ? +f.next || 0 : 0}); });
   { const ab = Object.entries(ob.abos).filter(([,a]) => a.on);
     if (ab.length) cats.push({id:uid(), name:'Abos', per:'m', budget:Math.round(sum(ab, ([,a]) => pos(a.amt) / (a.per === 'y' ? 12 : 1)) * 100) / 100, fix:true, roll:false, months:null, owner:'shared', color:'#8b5cf6', subs:ab.map(([n]) => n)});}
   obCats().forEach(([name, k]) => { if (!k.on) return;
@@ -3166,14 +3169,14 @@ function obApply(quick, msg, silent){
   const pots = Object.entries(ob.pots).filter(([,q]) => q.on).map(([name, q], i) => { const d = OB_POTS.find(x => x[0] === name);
     return {id:uid(), name, kind:q.kind || (d ? d[1] : 'spar'), atype:q.atype || (q.kind === 'anlage' ? atypeGuess(name) : undefined), goal:pos(q.goal), due:'', rate:pos(q.rate), auto:true, autoFrom: ob.startYM > today().slice(0,7) ? ob.startYM : today().slice(0,7), owner:'shared', color:['#ffb020','#12b5a9','#e5579a','#2c3c73','#8b5cf6'][i % 5], moves:[]}; });
   const rec = []; const r0 = ob.startYM;
-  cats.filter(c => c.fix && c.budget > 0 && c.name !== 'Abos' && !c._q).forEach(c => rec.push({id:uid(), kind:'out', amt:c.budget, day:c._day || 1, every:1, from:r0, mode:'auto', note:c.name, cat:c.id, done:[], setup:1}));
+  cats.filter(c => c.fix && c.budget > 0 && c.name !== 'Abos' && !c._q).forEach(c => rec.push({id:uid(), kind:'out', amt:c.budget, day:c._day || 1, every:1, from: ymAdd(r0, -(c._next || 0)), bmNext: c._next || 0, mode:'auto', note:c.name, cat:c.id, done:[], setup:1}));
   cats.filter(c => c._q > 0).forEach(c => { let f0 = r0; if (c._mon){ while ((+f0.slice(5,7) - c._mon + 12) % 3) f0 = ymAdd(f0, 1); } /* vierteljährlich, im Takt des gewählten Monats */
     rec.push({id:uid(), kind:'out', amt:c._q, day:c._day || 1, every:3, from:f0, mode:'auto', note:c.name, cat:c.id, done:[], setup:1}); });
   cats.filter(c => c.per === 'y' && c._mon && c.budget > 0).forEach(c => { let y = +r0.slice(0,4); if (c._mon < +r0.slice(5,7)) y++; /* jährliche Fixkosten im gewählten Monat buchen */
     rec.push({id:uid(), kind:'out', amt:c.budget, day:c._day || 1, every:12, from:ymOf(y, c._mon - 1), mode:'auto', note:c.name, cat:c.id, done:[], setup:1}); });
-  cats.forEach(c => { delete c._day; delete c._mon; delete c._q; });
-  { const ac = cats.find(c => c.name === 'Abos'); if (ac) Object.entries(ob.abos).filter(([,a]) => a.on && a.per !== 'y' && pos(a.amt) > 0).forEach(([n, a]) => rec.push({id:uid(), kind:'out', amt:pos(a.amt), day:Math.min(31, Math.max(1, +a.day || 1)), every:1, from:r0, mode:'auto', note:n, cat:ac.id, done:[], setup:1})); }
-  incPlan.forEach(pl => rec.push({id:uid(), kind:'in', amt:pl.amt, day:pl.day || 1, setup:1, bmNext:pl.next || 0, every:1, from: pl.next ? ymAdd(r0, -1) : r0 /* Gehalt Ende Vormonat zählt schon für den Startmonat */, mode:'auto' /* Gehalt aus der Einrichtung zählt sofort, ohne Bestätigung */, note:'', src:pl.src, by:pl.by, done:[]}));
+  cats.forEach(c => { delete c._day; delete c._mon; delete c._q; delete c._next; });
+  { const ac = cats.find(c => c.name === 'Abos'); if (ac) Object.entries(ob.abos).filter(([,a]) => a.on && a.per !== 'y' && pos(a.amt) > 0).forEach(([n, a]) => rec.push({id:uid(), kind:'out', amt:pos(a.amt), day:Math.min(31, Math.max(1, +a.day || 1)), every:1, from: ymAdd(r0, -(+a.next || 0)), bmNext: +a.next || 0, mode:'auto', note:n, cat:ac.id, done:[], setup:1})); }
+  incPlan.forEach(pl => rec.push({id:uid(), kind:'in', amt:pl.amt, day:pl.day || 1, setup:1, bmNext:+pl.next || 0, every:1, from: ymAdd(r0, -(+pl.next || 0)) /* Gehalt Ende Vormonat zählt schon für den Startmonat */, mode:'auto' /* Gehalt aus der Einrichtung zählt sofort, ohne Bestätigung */, note:'', src:pl.src, by:pl.by, done:[]}));
   if (ob.inc.Gehalt?.on) (ob.inc13 || []).slice(0, n).forEach((t, i) => { if (!t?.on) return; const a = pos(t.amt) || pos(ob.inc.Gehalt.amt[i]); if (!(a > 0)) return;
     const [sy0, sm0] = r0.split('-').map(Number), m13 = +t.m || 0, y13 = (m13 + 1) >= sm0 ? sy0 : sy0 + 1;
     if (!srcs.includes('13. Gehalt')) srcs.splice(Math.max(0, srcs.indexOf('Sonstiges')), 0, '13. Gehalt');
@@ -3298,7 +3301,7 @@ const ymDiff = (a, b) => { const [ay, am] = a.split('-').map(Number), [by, bm] =
 const recDate = (r, ym) => { const [y, m] = ym.split('-').map(Number); return ym + '-' + pad(Math.min(r.day, new Date(y, m, 0).getDate())); };
 const recName = r => r.note || (r.kind === 'in' ? r.src : catBy(r.cat)?.name || potBy(r.pot)?.name) || 'Dauerauftrag';
 // Geplante automatische Buchungen eines Monats, die noch nicht gebucht sind
-function recPlanned(ym){ const t = today(), bk = r => r.bmNext ? ymAdd(ym, -1) : ym; return S.rec.filter(r => r.from && r.mode === 'auto' && bk(r) >= r.from && ymDiff(r.from, bk(r)) % (r.every || 1) === 0 && !r.done.includes(bk(r)) && recDate(r, bk(r)) > t).map(r => ({r, date:recDate(r, bk(r))})).sort((a, b) => a.date.localeCompare(b.date)); }
+function recPlanned(ym){ const t = today(), bk = r => r.bmNext ? ymAdd(ym, -r.bmNext) : ym; return S.rec.filter(r => r.from && r.mode === 'auto' && bk(r) >= r.from && ymDiff(r.from, bk(r)) % (r.every || 1) === 0 && !r.done.includes(bk(r)) && recDate(r, bk(r)) > t).map(r => ({r, date:recDate(r, bk(r))})).sort((a, b) => a.date.localeCompare(b.date)); }
 // Weitere geplante Posten eines Monats: Sparraten der Töpfe und Anlagen, Raten von Schulden
 function planExtra(ym){ const t = today(), d1 = ym + '-01', out = [];
   S.pots.forEach(p => { if (!p.auto || !(+p.rate > 0) || !inScope(p) || ym < (p.autoFrom || '0') || p.moves.some(x => x.auto === ym) || d1 <= t) return;
@@ -3313,8 +3316,8 @@ function recDue(){ // fällige Monate je Dauerauftrag, die noch nicht gebucht od
   return out; }
 function recBook(r, ym){
   const date = recDate(r, ym);
-  if (r.kind === 'in') S.inc.push({id:uid(), date, amt:r.amt, note:r.note || '', src:r.src || 'Sonstiges', by: personBy(r.by) ? r.by : S.people[0].id, rec:r.id, ...(r.bmNext ? {bm:ymAdd(ym, 1)} : {})});
-  else { const x = {id:uid(), date, amt:r.amt, note:r.note || '', rec:r.id}; if (r.pot && potBy(r.pot)) x.pot = r.pot; else if (catBy(r.cat)) x.cat = r.cat; S.exp.push(x);
+  if (r.kind === 'in') S.inc.push({id:uid(), date, amt:r.amt, note:r.note || '', src:r.src || 'Sonstiges', by: personBy(r.by) ? r.by : S.people[0].id, rec:r.id, ...(r.bmNext ? {bm:ymAdd(ym, r.bmNext)} : {})});
+  else { const x = {id:uid(), date, amt:r.amt, note:r.note || '', rec:r.id, ...(r.bmNext ? {bm:ymAdd(ym, r.bmNext)} : {})}; if (r.pot && potBy(r.pot)) x.pot = r.pot; else if (catBy(r.cat)) x.cat = r.cat; S.exp.push(x);
     const c = catBy(x.cat); if (c && c.fix && !(c.budget > 0) && !c.months) c.budget = r.amt; }
   if (!r.done.includes(ym)) r.done.push(ym);
 }
@@ -3518,8 +3521,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-31h', date:'31. Dezember 2026', items:[
-  ['↔️','Weiche Monatsgrenzen','Was du einträgst, zählt für den Monat, den du gerade ansiehst. Du kannst also schon im Dezember fürs Januar-Budget buchen. Das Januar-Gehalt Ende Dezember zählt für Januar. Geplante Buchungen tippst du an, um sie zu ändern.'],
+const NEWS = {v:'2026-12-31i', date:'31. Dezember 2026', items:[
+  ['↔️','Weiche Monatsgrenzen','Was du einträgst, zählt für den Monat, den du gerade ansiehst. Du kannst also schon im Dezember fürs Januar-Budget buchen. Gehalt, Fixkosten und Abos, die Ende Dezember kommen, zählen fürs Januar-Budget. Geplante Buchungen tippst du an, um sie zu ändern.'],
   ['📅','Mehr Termine','Abbuchung und Zahltag gehen jetzt bis zum 31. Fixkosten gibt es auch pro Quartal. Raten von Schulden stehen mit Datum unter Buchungen.'],
   ['🗓️','Geplantes sofort sehen','Fixkosten, Gehalt, Sparpläne und Raten stehen schon vor dem Abbuchungstag unter Ausgaben, in der Monatsbilanz und in der Übersicht, als „Geplant“. Startet dein Budget erst nächsten Monat, öffnet die App direkt diesen Monat.'],
   ['⚡','Schneller eintragen','Beim Eintragen stehen deine häufigsten normalen Ausgaben vorne, passend zum Betrag, Fixkosten kommen nach hinten. „Zuletzt verwendet“ zeigt nur deine eigenen Ausgaben.'],
@@ -3712,7 +3715,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-dfd0660803', STAND = '31.12.2026, 11:15 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-4b9be21822', STAND = '31.12.2026, 11:26 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
