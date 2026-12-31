@@ -319,7 +319,7 @@ details.inner[open]>summary{margin-bottom:10px}
 .nsbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--sh1)}
 .nsstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .morelist{display:grid;gap:8px;margin:4px 0}.morelist button{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:56px;box-shadow:none}.morelist span{grid-row:1/3;font-size:22px;text-align:center}.morelist b{font-size:15px}.morelist i{font-style:normal;font-size:12.5px;color:var(--mute)}
-#sKfz{z-index:40}#cmtBar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:60;background:#1e2a4f;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}#cmtBar[hidden]{display:none}#cmtBar span{min-width:0}#cmtBar button{flex:none;white-space:nowrap;background:#f2b632;color:#1e2a4f;border:0;border-radius:10px;padding:6px 10px;font-weight:700}body.cmtpick main *{cursor:crosshair}body.cmtpick main{outline:3px dashed #f2b632;outline-offset:-3px}#kfzTyp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.exp.planned{opacity:.6}.exp.planned .amt{font-style:italic}
+#sKfz{z-index:40}#sKr{z-index:40}.krz{width:26px;height:26px;margin:-4px 0 -4px -6px;flex:none}.krz.big{width:40px;height:40px;margin:0}.krlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.krlist li{display:grid;grid-template-columns:auto minmax(0,1fr) 92px;gap:6px 8px;align-items:center;padding:10px;border-radius:14px;background:light-dark(#f4f5fa,#1b223d);border:1px solid light-dark(#e3e6f0,#2b3354)}.krlist li.warn{border-color:#ff7f66;background:light-dark(#fff3f0,#3a2326)}.krlist li .w{grid-column:1/-1;color:#d62839;font-size:12px;font-weight:700}.krlist li .sub2{grid-column:2/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.krlist input,.krlist select{min-width:0;width:100%}#krTxt{width:100%;margin-top:6px}#cmtBar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:60;background:#1e2a4f;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}#cmtBar[hidden]{display:none}#cmtBar span{min-width:0}#cmtBar button{flex:none;white-space:nowrap;background:#f2b632;color:#1e2a4f;border:0;border-radius:10px;padding:6px 10px;font-weight:700}body.cmtpick main *{cursor:crosshair}body.cmtpick main{outline:3px dashed #f2b632;outline-offset:-3px}#kfzTyp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.exp.planned{opacity:.6}.exp.planned .amt{font-style:italic}
 .bmrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-4px}.bmrow .typ{flex:1;min-width:180px}
 .kfzres{display:grid;gap:2px;background:var(--bg);border-radius:12px;padding:10px 12px}.kfzres b{font-size:20px}
 .tlink{background:none;border:0;box-shadow:none;color:var(--ink);text-decoration:underline;padding:4px 0;min-height:0;font-weight:600}
@@ -788,6 +788,18 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   </form>
 </div>
 
+<div class="sheet" id="sKr" role="dialog" aria-modal="true" aria-labelledby="sKrT">
+  <form id="fKr">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="row"><h2 id="sKrT" style="margin:0;display:flex;align-items:center;gap:8px"><svg class="krz big" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-8 20 20)"><rect x="6" y="5" width="28" height="31" rx="2" fill="#fff6c9" stroke="#d9c27a" stroke-width="1"/><path d="M6 5h28v5H6z" fill="#f2b632" opacity=".55"/><path d="M10 31c4-1 7 1 11 0s6-1 9 0" fill="none" stroke="#9aa6cc" stroke-width="1" stroke-linecap="round"/></g><g fill="none" stroke="#e0483c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15c-3 0-4 3-4 6s1 5 4 6c3-1 4-3 4-6s-1-6-4-6z"/><path d="M16 18c-3-1-4-4-3-6 2 0 3 1 3 3M24 18c3-1 4-4 3-6-2 0-3 1-3 3"/><path d="M17 23l-3 1M17 25l-3 2M23 23l3 1M23 25l3 2M18 28l-1 3h6l-1-3"/><path d="M19 14l-1-3M21 14l1-3"/></g><circle cx="18.6" cy="17.5" r=".9" fill="#1e2a4f"/><circle cx="21.4" cy="17.5" r=".9" fill="#1e2a4f"/></svg>Kritzel-Import</h2><button type="button" class="ghost" data-close>Abbrechen</button></div>
+    <p class="small" style="margin:0">Fotografier deinen Zettel oder Notizblock, oder nimm ein Bild bzw. einen Screenshot. Timmy liest alle Ausgaben aus. Du prüfst kurz und übernimmst sie auf einmal.</p>
+    <div class="scanrow"><label class="scanbtn" for="krIn">📷 Foto oder Bild wählen</label><input type="file" id="krIn" accept="image/*" hidden></div>
+    <details id="krTxtW"><summary class="small">oder Text einfügen, z. B. aus der Notizen-App</summary><textarea id="krTxt" rows="4" maxlength="4000" placeholder="Rewe 34,90&#10;Bäcker 3,20&#10;28.12. Tanken 61,40" aria-label="Notizen als Text"></textarea><button type="button" class="ghost" id="krTxtGo">Auslesen</button></details>
+    <p class="small" id="krSt" role="status" style="margin:0"></p>
+    <ul class="krlist" id="krList"></ul>
+    <button class="pri" type="submit" id="krSave" hidden>Übernehmen</button>
+  </form>
+</div>
 <div class="sheet" id="sKfz" role="dialog" aria-modal="true" aria-labelledby="sKfzT">
   <form id="fKfz">
     <div class="grab" aria-hidden="true"></div>
@@ -878,7 +890,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="grab" aria-hidden="true"></div>
     <div class="row"><h2 id="sExpT" style="margin:0">Eintragen</h2><button type="button" class="ghost" data-close>Abbrechen</button></div>
     <div class="typ" id="eTyp"><button type="button" data-typ="out" style="--c:#d62839">Ausgabe</button><button type="button" data-typ="in" style="--c:#0f9d74">Einnahme</button></div>
-    <div class="scanrow" id="scanRow" hidden><label class="scanbtn" for="scanIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="8" y="7" width="8" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 10h4M10 13h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Rechnung scannen</label><input type="file" id="scanIn" accept="image/*" hidden><span class="small" id="scanSt" role="status"></span></div>
+    <div class="scanrow" id="scanRow" hidden><label class="scanbtn" for="scanIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="8" y="7" width="8" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 10h4M10 13h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Rechnung scannen</label><button type="button" class="scanbtn" id="krOpen"><svg class="krz" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-8 20 20)"><rect x="6" y="5" width="28" height="31" rx="2" fill="#fff6c9" stroke="#d9c27a" stroke-width="1"/><path d="M6 5h28v5H6z" fill="#f2b632" opacity=".55"/><path d="M10 31c4-1 7 1 11 0s6-1 9 0" fill="none" stroke="#9aa6cc" stroke-width="1" stroke-linecap="round"/></g><g fill="none" stroke="#e0483c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15c-3 0-4 3-4 6s1 5 4 6c3-1 4-3 4-6s-1-6-4-6z"/><path d="M16 18c-3-1-4-4-3-6 2 0 3 1 3 3M24 18c3-1 4-4 3-6-2 0-3 1-3 3"/><path d="M17 23l-3 1M17 25l-3 2M23 23l3 1M23 25l3 2M18 28l-1 3h6l-1-3"/><path d="M19 14l-1-3M21 14l1-3"/></g><circle cx="18.6" cy="17.5" r=".9" fill="#1e2a4f"/><circle cx="21.4" cy="17.5" r=".9" fill="#1e2a4f"/></svg>Kritzel-Import</button><input type="file" id="scanIn" accept="image/*" hidden><span class="small" id="scanSt" role="status"></span></div>
     <input id="eAmt" class="bigin" inputmode="decimal" placeholder="0,00 €" aria-label="Betrag" autocomplete="off" required enterkeyhint="done">
     <div class="dpick"><div class="dq" id="eDq" role="group" aria-label="Datum"><button type="button" data-dq="0">Heute</button><button type="button" data-dq="1">Gestern</button><button type="button" data-dq="2">Vorgestern</button></div><label class="dcal"><span class="sr">Datum wählen</span><input id="eDate" type="date" required aria-label="Datum"></label></div>
     <div class="small dlbl" id="eDLbl"></div>
@@ -2438,6 +2450,38 @@ Kategorien mit Unterkategorien: ${cats.join('; ')}. Heute ist ${today()}.`, {ima
   } catch (err){ st.textContent = err?.code === 'rate_limited' ? 'Gerade zu viele Anfragen. Bitte gleich nochmal.' : err?.code === 'not_granted' ? 'Scannen ist hier nicht freigegeben.' : 'Scannen hat nicht geklappt. Bitte von Hand eintragen.'; if (err?.code === 'not_granted'){ SCAN = false; $('scanRow').hidden = true; } }
   finally { lbl.classList.remove('busy'); }
 };
+// ---- Kritzel-Import: Zettel oder Notizen auslesen, prüfen, alle übernehmen ----
+let KR = [];
+$('krOpen').onclick = () => { KR = []; $('krList').innerHTML = ''; $('krSave').hidden = true; $('krSt').textContent = ''; $('krTxt').value = ''; close('sExp'); open('sKr', true); };
+function krDraw(){ const cs = S.cats.filter(inScope);
+  $('krList').innerHTML = KR.map((x, i) => `<li class="${x.ok ? '' : 'warn'}"><input type="checkbox" data-kri="${i}" data-k="on" ${x.on ? 'checked' : ''} aria-label="Übernehmen"><input data-kri="${i}" data-k="note" value="${esc(x.note)}" placeholder="Was?" aria-label="Notiz"><input data-kri="${i}" data-k="amt" inputmode="decimal" value="${x.amt ? esc(fmIn(x.amt)) : ''}" placeholder="€" aria-label="Betrag">
+    <div class="sub2"><input type="date" data-kri="${i}" data-k="date" value="${esc(x.date)}" aria-label="Datum"><select data-kri="${i}" data-k="cat" aria-label="Kategorie"><option value="">Kategorie?</option>${cs.map(c => `<option value="${esc(c.id)}" ${x.cat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>${x.ok ? '' : `<span class="w">${esc(x.why || 'Unleserlich, bitte prüfen')}</span>`}</li>`).join('');
+  const n = KR.filter(x => x.on && x.amt > 0).length; $('krSave').hidden = !KR.length; $('krSave').disabled = !n; $('krSave').textContent = n ? `${n} ${n === 1 ? 'Ausgabe' : 'Ausgaben'} übernehmen` : 'Nichts ausgewählt'; }
+$('krList').addEventListener('input', e => { const i = e.target.dataset.kri; if (i == null) return; const x = KR[+i], k = e.target.dataset.k;
+  if (k === 'on') x.on = e.target.checked; else if (k === 'amt') x.amt = +num(e.target.value) || 0; else x[k] = e.target.value;
+  if (k === 'amt' && x.amt > 0 && !x.on){ x.on = true; e.target.parentNode.querySelector('[data-k="on"]').checked = true; }
+  const n = KR.filter(y => y.on && y.amt > 0).length; $('krSave').disabled = !n; $('krSave').textContent = n ? `${n} ${n === 1 ? 'Ausgabe' : 'Ausgaben'} übernehmen` : 'Nichts ausgewählt'; });
+$('krList').addEventListener('change', e => { if (e.target.tagName === 'SELECT' || e.target.type === 'date') e.target.dispatchEvent(new Event('input', {bubbles:true})); });
+async function krRead(blob, text){ if (!SCAN){ $('krSt').textContent = 'Auslesen geht nur in der App auf claude.ai.'; return; }
+  const st = $('krSt'); st.textContent = '🐢 Timmy liest deine Kritzelei …'; $('krSave').hidden = true;
+  try { const names = S.cats.filter(inScope).map(c => c.name);
+    const r = await SCAN.json(`${blob ? 'Auf dem Bild ist ein handgeschriebener Zettel, eine Notizblock-Seite oder ein Screenshot mit Ausgaben.' : 'Hier sind Notizen mit Ausgaben:\n"""\n' + text + '\n"""'}
+Lies JEDE Zeile, die eine Ausgabe sein könnte. Durchgestrichene Zeilen weglassen. Rate keine Beträge: Wenn ein Betrag nicht sicher lesbar ist, amount null und readable false. Antworte nur mit JSON:
+{"items":[{"amount": Betrag in Euro als Zahl oder null, "note": kurzer Text was es war, "date": "YYYY-MM-DD" oder null (Datum nur wenn es dasteht oder für mehrere Zeilen darüber gilt; ohne Jahr das passende Jahr nahe ${today()}), "category": genau einer dieser Namen oder null: ${JSON.stringify(names)}, "readable": true/false}]}
+Heute ist ${today()}.`, {images: blob ? [blob] : [], modelTier:'default'});
+    const it = Array.isArray(r?.items) ? r.items.slice(0, 60) : [];
+    if (!it.length){ st.textContent = 'Keine Ausgaben gefunden. Probier ein schärferes Foto oder trag sie von Hand ein.'; return; }
+    const def = (() => { const v = ymOf(Y(), M()), t = today(); return t.slice(0,7) === v ? t : v + '-01'; })();
+    KR = it.map(x => { const amt = +x.amount > 0 ? Math.round(+x.amount * 100) / 100 : 0, ok = x.readable !== false && amt > 0, c = S.cats.find(c => c.name === x.category);
+      return {on: ok, ok, amt, note: String(x.note || '').slice(0, 60), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : def, cat: c ? c.id : (guessCat(String(x.note || ''))?.cat || ''), why: amt > 0 ? 'Unsicher gelesen, bitte prüfen' : 'Betrag nicht lesbar, bitte eintragen'}; });
+    const bad = KR.filter(x => !x.ok).length; st.textContent = `✓ ${KR.length} ${KR.length === 1 ? 'Zeile' : 'Zeilen'} erkannt${bad ? `, ${bad} bitte prüfen (rot)` : ''}. Noch ist nichts gespeichert.`; krDraw();
+  } catch (err){ st.textContent = err?.code === 'rate_limited' ? 'Gerade zu viele Anfragen. Bitte gleich nochmal.' : 'Auslesen hat nicht geklappt. Bitte nochmal oder von Hand eintragen.'; }
+}
+$('krIn').onchange = async e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) krRead(await shrink(f)); };
+$('krTxtGo').onclick = () => { const t = $('krTxt').value.trim(); if (t) krRead(null, t); };
+$('fKr').onsubmit = e => { e.preventDefault(); const sel = KR.filter(x => x.on && x.amt > 0 && /^\d{4}-\d{2}-\d{2}$/.test(x.date)); if (!sel.length) return;
+  const v = ymOf(Y(), M()); sel.forEach(x => { const e = {id:uid(), date:x.date, amt:x.amt, note:x.note}; if (catBy(x.cat)) e.cat = x.cat; const ym = x.date.slice(0,7); if (ym !== v && Math.abs(ymDiff(ym, v)) === 1) e.bm = v; /* zählt für den angesehenen Monat */ S.exp.push(e); });
+  close('sKr'); commit(); toast(`${sel.length} ${sel.length === 1 ? 'Ausgabe' : 'Ausgaben'} übernommen`); KR = []; };
 $('eDel').onclick = () => {
   if (!editRef) return; const arr = editRef.kind === 'inc' ? 'inc' : 'exp'; const i = S[arr].findIndex(q => q.id === editRef.id); if (i < 0) return;
   const [x] = S[arr].splice(i, 1); close('sExp'); commit(); toast((arr === 'inc' ? 'Einnahme' : 'Buchung') + ' gelöscht', () => { S[arr].push(x); commit(); });
@@ -3524,7 +3568,7 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-31j', date:'31. Dezember 2026', items:[
+const NEWS = {v:'2026-12-31k', date:'31. Dezember 2026', items:[
   ['⬆️','Vorab gebucht','Was Ende Dezember schon fürs Januar-Budget gebucht ist, steht im Januar ganz oben. Raten von Schulden sind am Tag des Eintrags geplant.'],
   ['↔️','Weiche Monatsgrenzen','Was du einträgst, zählt für den Monat, den du gerade ansiehst. Du kannst also schon im Dezember fürs Januar-Budget buchen. Gehalt, Fixkosten und Abos, die Ende Dezember kommen, zählen fürs Januar-Budget. Geplante Buchungen tippst du an, um sie zu ändern.'],
   ['📅','Mehr Termine','Abbuchung und Zahltag gehen jetzt bis zum 31. Fixkosten gibt es auch pro Quartal. Raten von Schulden stehen mit Datum unter Buchungen.'],
@@ -3731,7 +3775,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-d0aac0104c', STAND = '31.12.2026, 11:59 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-7aac3032da', STAND = '31.12.2026, 13:07 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
