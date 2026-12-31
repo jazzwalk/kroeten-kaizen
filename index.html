@@ -1027,6 +1027,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div class="scroll"><table id="fgMap"><thead><tr><th>Finanzguru</th><th>Buchungen</th><th>Bei dir</th></tr></thead><tbody></tbody></table></div>
       <div id="fgBud"></div>
       <button class="pri" type="button" id="fgGo" style="margin-top:12px;width:100%">Übernehmen</button>
+      <div id="fgRec"></div>
     </div>
     <div id="fgHist"></div>
   </form>
@@ -2781,14 +2782,14 @@ function fgTry(buf, name){
   const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:''});
   const hi = rows.slice(0, 5).findIndex(r => r.includes('Buchungstag') && r.includes('Betrag') && r.includes('Analyse-Hauptkategorie')); if (hi < 0) return false;
   const H = rows[hi].map(x => String(x).trim()), col = n => H.indexOf(n), C = {d:col('Buchungstag'), amt:col('Betrag'), cur:col('Waehrung'),
-    who:col('Beguenstigter/Auftraggeber'), why:col('Verwendungszweck'), main:col('Analyse-Hauptkategorie'), sub:col('Analyse-Unterkategorie'), tr:col('Analyse-Umbuchung'), id:col('Buchungs-ID'), split:col('Split-Typ')};
+    who:col('Beguenstigter/Auftraggeber'), why:col('Verwendungszweck'), main:col('Analyse-Hauptkategorie'), sub:col('Analyse-Unterkategorie'), tr:col('Analyse-Umbuchung'), con:col('Analyse-Vertrag'), turn:col('Analyse-Vertragsturnus'), vid:col('Analyse-Vertrags-ID'), id:col('Buchungs-ID'), split:col('Split-Typ')};
   const yes = v => /^(ja|yes|true|1)$/i.test(String(v).trim()), list = [];
   rows.slice(hi + 1).forEach((r, i) => { const date = fgDate(r[C.d]), amt = Math.round(fgNum(r[C.amt]) * 100) / 100; if (!date || !amt) return;
     list.push({i, date, amt, cur: C.cur >= 0 ? String(r[C.cur] || 'EUR').trim().toUpperCase() : 'EUR', who:String(r[C.who] || '').trim(), why:String(r[C.why] || '').trim(),
-      main:String(r[C.main] || 'Sonstiges').trim(), sub:String(r[C.sub] || '').trim(), tr: C.tr >= 0 && yes(r[C.tr]), fid: C.id >= 0 ? String(r[C.id] || '').trim().slice(0, 16) : '', split: C.split >= 0 ? String(r[C.split] || '').trim() : ''}); });
+      main:String(r[C.main] || 'Sonstiges').trim(), sub:String(r[C.sub] || '').trim(), tr: C.tr >= 0 && yes(r[C.tr]), fid: C.id >= 0 ? String(r[C.id] || '').trim().slice(0, 16) : '', split: C.split >= 0 ? String(r[C.split] || '').trim() : '', vid: C.con >= 0 && yes(r[C.con]) && C.vid >= 0 ? String(r[C.vid] || '').trim() : '', turn: C.turn >= 0 ? String(r[C.turn] || '').trim().toLowerCase() : ''}); });
   if (!list.length){ $('impInfo').textContent = 'Finanzguru-Export erkannt, aber ohne Buchungen.'; return true; }
   const ex = (wb.SheetNames[0].match(/^(\d{4})(\d{2})(\d{2})/) || []).slice(1).join('-');
-  FG = {file:'Finanzguru-Export', list, ex, map:{}, bud:{}};
+  FG = {file:'Finanzguru-Export', list, ex, map:{}, bud:{}, recOff:{}, recAmt:{}};
   const dates = list.map(x => x.date).sort(), last = ex || dates[dates.length - 1], years = [...new Set(dates.map(d => d.slice(0, 4)))].sort().reverse();
   const before = S.startYM ? String(+S.startYM.slice(0, 4) - 1) : '';
   const opts = [['12', 'Letzte 12 Monate'], ...years.map(y => ['y' + y, 'Nur ' + y]), ['all', 'Alles (' + years.length + (years.length === 1 ? ' Jahr)' : ' Jahre)')]];
@@ -2830,10 +2831,61 @@ function fgDraw(){ if (!FG) return; const st = fgRows(), mains = {};
   used.forEach(x => { if (x.main === 'Einnahmen' && x.amt > 0) return; const t = FG.map[x.main]; if (!t || t === 'skip' || t === 'new') return; per[t] = (per[t] || 0) - x.amt; }); // Erstattungen mindern den Schnitt
   const sug = Object.entries(per).map(([id, v]) => [catBy(id), Math.round(v / months / 5) * 5]).filter(([c, a]) => c && c.per === 'm' && !c.months && a > 0 && Math.abs(a - (c.budget || 0)) >= 5);
   $('fgBud').innerHTML = sug.length ? `<h3 style="font-size:17px;margin:16px 0 2px">Budgets nach deinen echten Ausgaben</h3><p class="edhint">Durchschnitt aus ${months} ${months === 1 ? 'Monat' : 'Monaten'}. Haken setzen, um das Budget anzupassen.</p><ul class="list">${sug.map(([c, a]) => `<li class="exp"><label class="chk" style="margin:0;display:flex;gap:10px;align-items:center"><input type="checkbox" data-fgbud="${esc(c.id)}" data-v="${a}" ${FG.bud[c.id] ? 'checked' : ''}><span>${esc(c.name)}<span class="small" style="display:block">bisher ${fm0(c.budget || 0)}</span></span></label><span class="amt">Ø ${fm0(a)}</span><span></span></li>`).join('')}</ul>` : '';
-  $('fgGo').textContent = used.length ? used.length + ' Buchungen übernehmen' : 'Nichts zu übernehmen'; $('fgGo').disabled = !used.length;
-  fgHist(); }
-function fgHist(){ const L = (S.imports || []).slice().reverse();
-  $('fgHist').innerHTML = L.length ? `<h3 style="font-size:17px;margin:18px 0 2px">Frühere Importe</h3><ul class="list">${L.map(m => `<li class="exp"><div class="nm"><div><div>${esc(m.file || 'Import')}</div><div class="small">${esc(dShort(m.at.slice(0, 10)))} ${m.at.slice(0, 4)} · ${m.n} Buchungen</div></div></div><span></span><button type="button" class="ghost" data-fgundo="${esc(m.id)}">Rückgängig</button></li>`).join('')}</ul>` : ''; }
+  $('fgGo').textContent = used.length ? used.length + ' Buchungen übernehmen' : st.dup ? 'Schon alles importiert' : 'Nichts zu übernehmen'; $('fgGo').disabled = !used.length;
+  if (!used.length && st.dup){ const lm = [...S.exp, ...S.inc].filter(x => x.fg).map(x => x.date).sort().pop()?.slice(0, 7);
+    $('fgSum').innerHTML = `<b>Diese Buchungen sind schon alle in der App.</b> Du findest sie bei den Buchungen der jeweiligen Monate, mit dem Pfeil ‹ kommst du zurück vor den Januar.` + (lm ? ` <button type="button" class="ghost" data-fgshow="${lm}" style="margin-top:6px">Importierte Monate ansehen ›</button>` : ''); }
+  fgRecDraw(); fgHist(); }
+// Regelmäßige Zahlungen aus den Vertragsangaben des Exports: ab dem Startmonat als Daueraufträge weiterführen
+const FG_ABO = ['Serien & Filme','Musik & Podcasts','Gaming','Cloud-Dienste','Prime-Mitgliedschaft','Buecher & Zeitungen','In-App-Kaeufe','Mitgliedschaft'];
+const FG_EV = {'monatlich':1, 'vierteljaehrlich':3, 'vierteljährlich':3, 'halbjaehrlich':6, 'halbjährlich':6, 'jaehrlich':12, 'jährlich':12, 'zweiwoechentlich':0.5, 'zweiwöchentlich':0.5};
+function fgRecs(){ const g = {}, ex = FG.ex || FG.last, now = today().slice(0, 7), start = S.startYM && S.startYM > now ? S.startYM : now;
+  FG.list.forEach(x => { if (!x.vid || x.tr || (x.cur && x.cur !== 'EUR') || /^original$/i.test(x.split)) return; (g[x.vid] = g[x.vid] || []).push(x); });
+  const out = []; let ended = 0;
+  Object.entries(g).forEach(([vid, L]) => { L.sort((a, b) => a.date.localeCompare(b.date)); const last = L[L.length - 1], ev0 = FG_EV[last.turn] || 1;
+    const every = ev0 < 1 ? 1 : ev0, amt = Math.round(Math.abs(last.amt) * (ev0 < 1 ? 26 / 12 : 1) * 100) / 100;
+    if (ymDiff(last.date.slice(0, 7), ex.slice(0, 7)) > every + 1){ ended++; return; }
+    let from = ymAdd(last.date.slice(0, 7), every); while (from < start) from = ymAdd(from, every);
+    const kind = last.amt > 0 ? 'in' : 'out', name = fgScrub(last.who) || fgDe(last.sub) || 'Vertrag', type = kind === 'in' ? 'in' : FG_ABO.includes(last.sub) ? 'abo' : 'fix';
+    const src0 = kind === 'in' ? (FG_SRC[last.sub] || (last.main === 'Einnahmen' ? 'Sonstiges' : 'Erstattung')) : '';
+    const nn = fgNorm(name), have = (kind === 'in' && src0 !== 'Sonstiges' && S.rec.find(r => r.kind === 'in' && r.src === src0)) || S.rec.find(r => r.kind === kind && ((r.note && fgNorm(r.note).length >= 4 && (nn.includes(fgNorm(r.note)) || fgNorm(r.note).includes(nn))) || (Math.abs(r.amt - amt) <= Math.max(1, amt * 0.03) && (r.every || 1) === every)));
+    out.push({key:vid.slice(0, 12), name, kind, type, amt, every, day:+last.date.slice(8, 10), from, main:last.main, sub:last.sub, n:L.length, have, src: kind === 'in' ? (FG_SRC[last.sub] || (last.main === 'Einnahmen' ? 'Sonstiges' : 'Erstattung')) : ''}); });
+  return {out:out.sort((a, b) => (a.type > b.type ? 1 : a.type < b.type ? -1 : b.amt / b.every - a.amt / a.every)), ended}; }
+function fgRecDraw(){ const {out, ended} = fgRecs(); FG.recs = out;
+  const EVL = {1:'monatlich', 3:'vierteljährlich', 6:'halbjährlich', 12:'jährlich'}, TL = {fix:'Fixkosten', abo:'Abo', in:'Einnahme'};
+  const isOn = x => { const same = x.have && Math.abs(x.have.amt - (FG.recAmt[x.key] ?? x.amt)) < 0.01; return x.have ? !same && FG.recOff[x.key] === false : x.main === 'Sparen' ? FG.recOff[x.key] === false : FG.recOff[x.key] !== true; };
+  const row = x => { const same = x.have && Math.abs(x.have.amt - (FG.recAmt[x.key] ?? x.amt)) < 0.01, on = isOn(x);
+    return `<li class="exp"><label class="chk" style="margin:0;display:flex;gap:10px;align-items:center;min-width:0"><input type="checkbox" data-fgrec="${esc(x.key)}" ${on ? 'checked' : ''} ${same ? 'disabled' : ''}><span style="min-width:0">${esc(x.name)}<span class="small" style="display:block">${TL[x.type]} · ${EVL[x.every]} am ${x.day}. · ab ${MONTHS[+x.from.slice(5, 7) - 1]} ${x.from.slice(0, 4)}${x.have ? (same ? ' · schon da' : ' · schon da als „' + esc(recName(x.have)) + '“ mit ' + fm(x.have.amt) + ', Haken passt den Betrag an') : x.main === 'Sparen' ? ' · Sparen, besser als Spartopf' : ''}</span></span></label><input class="amtin" data-fgramt="${esc(x.key)}" inputmode="decimal" value="${esc(fmIn(FG.recAmt[x.key] ?? x.amt))}" aria-label="Betrag ${esc(x.name)}" style="width:92px;text-align:right"><span></span></li>`; };
+  const nOn = out.filter(isOn).length;
+  const cnt = t => out.filter(x => x.type === t).length;
+  $('fgRec').innerHTML = out.length ? `<h3 style="font-size:17px;margin:20px 0 2px">Regelmäßige Zahlungen weiterführen</h3><p class="edhint">Finanzguru kennt ${cnt('fix')} Fixkosten, ${cnt('abo')} Abos und ${cnt('in')} regelmäßige Einnahmen${ended ? ' (' + ended + ' beendete weggelassen)' : ''}. Mit Haken legt die App sie als Daueraufträge an und bucht sie ab ${S.startYM ? MONTHS[+S.startYM.slice(5, 7) - 1] + ' ' + S.startYM.slice(0, 4) : 'jetzt'} automatisch. Beträge kannst du hier ändern.</p><ul class="list">${out.map(row).join('')}</ul><button class="pri" type="button" id="fgRecGo" style="margin-top:8px;width:100%" ${nOn ? '' : 'disabled'}>${nOn ? nOn + ' Daueraufträge anlegen' : 'Nichts anzulegen'}</button>` : ''; }
+function fgRecApply(){ const sel = (FG.recs || []).filter(x => { const a = FG.recAmt[x.key] ?? x.amt, same = x.have && Math.abs(x.have.amt - a) < 0.01; return x.have ? !same && FG.recOff[x.key] === false : x.main === 'Sparen' ? FG.recOff[x.key] === false : FG.recOff[x.key] !== true; }); if (!sel.length) return;
+  const old = snap(), imp = uid(), m = {id:imp, kind:'rec', file:'Regelmäßige Zahlungen', at:new Date().toISOString(), n:0, bud:{}, amt:{}, subs:{}, fixed:[]};
+  const keepBud = c => { if (c && !(c.id in m.bud)) m.bud[c.id] = c.budget || 0; }, mon = (a, ev) => a / ev;
+  sel.forEach(x => { const a = FG.recAmt[x.key] ?? x.amt; if (!(a > 0)) return;
+    if (x.have){ const r = x.have, c = catBy(r.cat); m.amt[r.id] = r.amt; if (c && c.fix && c.per === 'm' && !c.months){ keepBud(c); c.budget = Math.max(0, Math.round(((c.budget || 0) - r.amt / (r.every || 1) + mon(a, r.every || 1)) * 100) / 100); } r.amt = a; m.n++; return; }
+    const base = {id:uid(), amt:a, day:Math.min(31, x.day || 1), every:x.every, from:x.from, mode:'auto', note:x.name, done:[], imp};
+    if (x.kind === 'in'){ S.rec.push({...base, kind:'in', src: srcList().includes(x.src) ? x.src : 'Sonstiges', by:S.people[0].id}); m.n++; return; }
+    let c;
+    if (x.type === 'abo'){ c = aboCat(); if (!c){ c = {id:uid(), name:'Abos', per:'m', budget:0, fix:true, roll:false, months:null, owner:'shared', color:'#8b5cf6', subs:[], imp}; S.cats.push(c); }
+      c.subs = c.subs || []; if (!c.subs.some(q => q.toLowerCase() === x.name.toLowerCase())){ c.subs.push(x.name); (m.subs[c.id] = m.subs[c.id] || []).push(x.name); } }
+    else { const n = fgDe(x.main); c = S.cats.find(q => fgNorm(q.name) === fgNorm(n)) || S.cats.find(q => q.id === FG.map[x.main]);
+      if (!c){ c = {id:uid(), name:n, per:'m', budget:0, fix:true, roll:false, months:null, owner:defOwner(), color:PAL[S.cats.length % PAL.length], subs:[], imp}; S.cats.push(c); }
+      else if (c.imp && !c.fix && !c.budget){ c.fix = true; m.fixed.push(c.id); } }
+    if (c.fix && c.per === 'm' && !c.months){ keepBud(c); c.budget = Math.round(((c.budget || 0) + mon(a, x.every)) * 100) / 100; }
+    S.rec.push({...base, kind:'out', cat:c.id}); m.n++; });
+  S.imports = [...(S.imports || []), m]; applyRec(); commit(); fgDraw(); toast(m.n + ' Daueraufträge angelegt oder angepasst', undoTo(old)); }
+function fgUndo(m){ const old = snap();
+  if (m.kind === 'rec'){ S.rec = S.rec.filter(r => r.imp !== m.id); Object.entries(m.amt || {}).forEach(([id, a]) => { const r = S.rec.find(q => q.id === id); if (r) r.amt = a; });
+    Object.entries(m.subs || {}).forEach(([id, L]) => { const c = catBy(id); if (c) c.subs = (c.subs || []).filter(q => !L.includes(q)); });
+    (m.fixed || []).forEach(id => { const c = catBy(id); if (c) c.fix = false; }); }
+  else { S.exp = S.exp.filter(x => x.imp !== m.id); S.inc = S.inc.filter(x => x.imp !== m.id); }
+  Object.entries(m.bud || {}).forEach(([id, v]) => { const c = catBy(id); if (c) c.budget = v; });
+  S.cats = S.cats.filter(c => !c.imp || S.exp.some(x => x.cat === c.id) || S.rec.some(r => r.cat === c.id));
+  S.imports = S.imports.filter(q => q.id !== m.id); commit(); if (FG) fgDraw(); else fgHist(); toast('Import entfernt', undoTo(old)); }
+// Importe, von denen nichts mehr da ist, fallen aus der Liste
+const fgAlive = m => m.kind === 'rec' ? S.rec.some(r => r.imp === m.id) || Object.keys(m.amt || {}).length : [...S.exp, ...S.inc].some(x => x.imp === m.id);
+function fgHist(){ if (S.imports?.some(m => !fgAlive(m))) S.imports = S.imports.filter(fgAlive); const L = (S.imports || []).slice().reverse();
+  $('fgHist').innerHTML = L.length ? `<h3 style="font-size:17px;margin:18px 0 2px">Frühere Importe</h3><ul class="list">${L.map(m => `<li class="exp"><div class="nm"><div><div>${esc(m.file || 'Import')}</div><div class="small">${esc(dShort(m.at.slice(0, 10)))} ${m.at.slice(0, 4)} · ${m.n} ${m.kind === 'rec' ? 'Daueraufträge' : 'Buchungen'}</div></div></div><span></span><button type="button" class="ghost" data-fgundo="${esc(m.id)}">Rückgängig</button></li>`).join('')}</ul>` : ''; }
 $('fgRange').onchange = fgDraw;
 $('fgBody').addEventListener('change', e => { const m = e.target.dataset?.fgmap, b = e.target.dataset?.fgbud;
   if (m){ FG.map[m] = e.target.value; fgDraw(); } else if (b){ FG.bud[b] = e.target.checked ? +e.target.dataset.v : 0; } });
@@ -2850,14 +2902,16 @@ $('fgGo').onclick = () => { if (!FG?.take?.length) return;
     S.exp.push({id:uid(), date:x.date, amt:-x.amt, cat:cid, note, ...(sub ? {sub} : {}), ...(x.fid ? {fg:x.fid} : {}), imp}); });
   if (ni && !srcList().includes('Erstattung') && S.inc.some(x => x.imp === imp && x.src === 'Erstattung')){ S.srcs = srcList().filter(q => q !== 'Sonstiges'); S.srcs.push('Erstattung', 'Sonstiges'); }
   Object.entries(FG.bud).forEach(([id, v]) => { const c = catBy(id); if (c && v){ bud[id] = c.budget || 0; c.budget = v; } });
-  S.imports = [...(S.imports || []), {id:imp, file:FG.file, at:new Date().toISOString(), n:ne + ni, bud}];
-  commit(); FG.bud = {}; fgDraw(); toast(ne + ' Ausgaben und ' + ni + ' Einnahmen übernommen', undoTo(old)); };
+  S.imports = [...(S.imports || []).filter(fgAlive), {id:imp, file:FG.file, at:new Date().toISOString(), n:ne + ni, bud}];
+  const lastYM = FG.take.map(x => x.date).sort().pop().slice(0, 7);
+  commit(); FG.bud = {}; fgDraw(); close('sImp'); fgShow(lastYM); toast(ne + ' Ausgaben und ' + ni + ' Einnahmen übernommen, hier der ' + MONTHS[+lastYM.slice(5, 7) - 1], undoTo(old)); };
+function fgShow(ym){ const [y, m] = ym.split('-').map(Number); cur = new Date(y, m - 1, 1); jumpedFor = S.startYM; if (location.hash !== '#ausgaben') location.hash = 'ausgaben'; render(); }
+$('fgBody').addEventListener('click', e => { const b = e.target.closest('[data-fgshow]'); if (b){ close('sImp'); fgShow(b.dataset.fgshow); } });
 $('fgHist').addEventListener('click', e => { const b = e.target.closest('[data-fgundo]'); if (!b) return; const m = (S.imports || []).find(q => q.id === b.dataset.fgundo); if (!m) return;
-  ask('Import rückgängig machen?', 'Alle ' + m.n + ' Buchungen aus diesem Import werden entfernt. Was du selbst eingetragen hast, bleibt.', 'Rückgängig machen', () => {
-    const old = snap(); S.exp = S.exp.filter(x => x.imp !== m.id); S.inc = S.inc.filter(x => x.imp !== m.id);
-    S.cats = S.cats.filter(c => c.imp !== m.id || S.exp.some(x => x.cat === c.id));
-    Object.entries(m.bud || {}).forEach(([id, v]) => { const c = catBy(id); if (c) c.budget = v; });
-    S.imports = S.imports.filter(q => q.id !== m.id); commit(); if (FG) fgDraw(); else fgHist(); toast('Import entfernt', undoTo(old)); }); });
+  ask('Import rückgängig machen?', m.kind === 'rec' ? 'Die ' + m.n + ' angelegten Daueraufträge werden entfernt, Beträge und Budgets wie vorher. Schon Gebuchtes bleibt.' : 'Alle ' + m.n + ' Buchungen aus diesem Import werden entfernt. Was du selbst eingetragen hast, bleibt.', 'Rückgängig machen', () => fgUndo(m)); });
+$('fgRec').addEventListener('change', e => { const k = e.target.dataset?.fgrec, a = e.target.dataset?.fgramt;
+  if (k){ FG.recOff[k] = !e.target.checked; fgRecDraw(); } else if (a){ const v = num(e.target.value); if (v > 0) FG.recAmt[a] = Math.round(v * 100) / 100; fgRecDraw(); } });
+$('fgRec').addEventListener('click', e => { if (e.target.id === 'fgRecGo') fgRecApply(); });
 function pickSheet(){
   const s = IMP.sheets[IMP.i]; IMP.kind = Importer.guessKind(s.a); $('impKind').value = IMP.kind;
   Object.assign(IMP, Importer.guessRoles(s.a, IMP.kind)); drawImp();
@@ -3421,10 +3475,14 @@ function housekeeping(){ const before = JSON.stringify([S.exp.length, S.inc.leng
 // ---------- Speicher im Claude-Konto (privat, geräteübergreifend) ----------
 const SYNC = {db:null, uid:null, state:'local', msg:'', last:null, pushed:{}, timer:null, busy:false, again:false, ready:false, myTs:0, hk:false, hkTimer:null};
 function splitState(st){ const meta = {...st}; delete meta.exp; delete meta.inc; const docs = {meta: JSON.stringify(meta)};
-  new Set([...st.exp, ...st.inc].map(x => (x.date || '').slice(0,4))).forEach(yy => { if (/^\d{4}$/.test(yy)) docs['y' + yy] = JSON.stringify({exp: st.exp.filter(x => x.date.startsWith(yy)), inc: st.inc.filter(x => x.date.startsWith(yy))}); });
+  // ein Dokument je Jahr, große Jahre in Teile (y2026, y2026-2 …), weil ein Dokument höchstens 256 KiB fassen darf
+  new Set([...st.exp, ...st.inc].map(x => (x.date || '').slice(0,4))).forEach(yy => { if (!/^\d{4}$/.test(yy)) return;
+    const items = [...st.exp.filter(x => x.date.startsWith(yy)).map(x => ['exp', x]), ...st.inc.filter(x => x.date.startsWith(yy)).map(x => ['inc', x])];
+    let part = {exp:[], inc:[]}, size = 0, n = 1; const flush = () => { docs['y' + yy + (n > 1 ? '-' + n : '')] = JSON.stringify(part); n++; part = {exp:[], inc:[]}; size = 0; };
+    items.forEach(([k, x]) => { const l = JSON.stringify(x).length + 1; if (size + l > 120000 && size) flush(); part[k].push(x); size += l; }); flush(); });
   return docs; }
 function joinState(docs){ const d = JSON.parse(docs.meta); d.exp = []; d.inc = [];
-  Object.keys(docs).filter(k => /^y\d{4}$/.test(k)).sort().forEach(k => { const y = JSON.parse(docs[k]); d.exp.push(...(y.exp || [])); d.inc.push(...(y.inc || [])); }); return d; }
+  Object.keys(docs).filter(k => /^y\d{4}(-\d+)?$/.test(k)).sort().forEach(k => { const y = JSON.parse(docs[k]); d.exp.push(...(y.exp || [])); d.inc.push(...(y.inc || [])); }); return d; }
 function syncSet(st, msg){ SYNC.state = st; SYNC.msg = msg || ''; syncUI(); }
 function syncUI(){
   const t = {cloud:'Im Claude-Konto gespeichert, privat und auf allen deinen Geräten', connecting:'Verbinde mit deinem Claude-Konto …', error:SYNC.msg || 'Speichern im Konto gerade nicht möglich. Deine Daten sind lokal gesichert.', local:SYNC.msg || 'Nur lokal in diesem Browser gespeichert'}[SYNC.state];
@@ -3453,7 +3511,7 @@ function syncRemote(docs){
   if (docs.meta){
     let remote = null; try { remote = joinState(docs); } catch(e){}
     const rts = remote?._ts || 0, lts = S._ts || 0;
-    const dk = o => Object.keys(o).filter(k => /^(meta|y\d{4})$/.test(k)), echo = !first && dk(docs).every(k => SYNC.pushed[k] === docs[k]) && dk(SYNC.pushed).every(k => k in docs);
+    const dk = o => Object.keys(o).filter(k => /^(meta|y\d{4}(-\d+)?)$/.test(k)), echo = !first && dk(docs).every(k => SYNC.pushed[k] === docs[k]) && dk(SYNC.pushed).every(k => k in docs);
     if (echo){ /* eigene Speicherung kommt zurück: nichts tun */ }
     else if (remote && valid(remote) && !(SYNC.myTs && rts === SYNC.myTs) && (rts >= lts || ((S.sample || S.fresh) && !remote.sample))){
       const same = JSON.stringify(remote) === JSON.stringify(S);
@@ -3471,8 +3529,8 @@ async function syncDo(){
   if (!SYNC.db) return; if (SYNC.busy){ SYNC.again = true; return; } SYNC.busy = true;
   if (!S._ts) S._ts = Date.now(); const docs = splitState(S); SYNC.myTs = S._ts;
   try {
-    for (const k of ['meta', ...Object.keys(docs).filter(k => k !== 'meta')]) if (SYNC.pushed[k] !== docs[k]){ await SYNC.db.doc('data/users/' + SYNC.uid + '/' + k).set({k, j:docs[k], ts:SYNC.myTs}); SYNC.pushed[k] = docs[k]; }
-    for (const k of Object.keys(SYNC.pushed)) if (/^(meta|y\d{4})$/.test(k) && !(k in docs)){ await SYNC.db.doc('data/users/' + SYNC.uid + '/' + k).delete(); delete SYNC.pushed[k]; }
+    for (const k of [...Object.keys(docs).filter(k => k !== 'meta'), 'meta']) if (SYNC.pushed[k] !== docs[k]){ await SYNC.db.doc('data/users/' + SYNC.uid + '/' + k).set({k, j:docs[k], ts:SYNC.myTs}); SYNC.pushed[k] = docs[k]; }
+    for (const k of Object.keys(SYNC.pushed)) if (/^(meta|y\d{4}(-\d+)?)$/.test(k) && !(k in docs)){ await SYNC.db.doc('data/users/' + SYNC.uid + '/' + k).delete(); delete SYNC.pushed[k]; }
     SYNC.last = new Date(); syncSet('cloud');
   } catch(e){ syncSet('error'); }
   SYNC.busy = false; if (SYNC.again){ SYNC.again = false; syncDo(); }
@@ -3744,8 +3802,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-31m', date:'31. Dezember 2026', items:[
-  ['📥','Finanzguru-Import','Unter Budgets → Excel lässt sich der Finanzguru-Export „Alle Buchungen“ einlesen, z. B. das letzte Jahr. Umbuchungen und Doppeltes fallen weg, Kategorien ordnest du vorher zu, und der ganze Import lässt sich rückgängig machen.'],
+const NEWS = {v:'2026-12-31n', date:'31. Dezember 2026', items:[
+  ['📥','Finanzguru-Import','Unter Budgets → Excel lässt sich der Finanzguru-Export „Alle Buchungen“ einlesen, z. B. das letzte Jahr. Umbuchungen und Doppeltes fallen weg, Kategorien ordnest du vorher zu. Fixkosten, Abos und Gehalt aus Finanzguru lassen sich ab Januar als Daueraufträge weiterführen. Alles lässt sich rückgängig machen.'],
   ['✏️','Alles änderbar','Jeder Eintrag lässt sich antippen und ändern oder löschen: Buchungen, Kategorien, Abos, Daueraufträge, Einkommensarten, Töpfe und Schulden. Abos kündigst du direkt im Abo-Fenster, schon Gebuchtes bleibt.'],
   ['⬆️','Vorab gebucht','Was Ende Dezember schon fürs Januar-Budget gebucht ist, steht im Januar ganz oben. Raten von Schulden sind am Tag des Eintrags geplant.'],
   ['↔️','Weiche Monatsgrenzen','Was du einträgst, zählt für den Monat, den du gerade ansiehst. Du kannst also schon im Dezember fürs Januar-Budget buchen. Gehalt, Fixkosten und Abos, die Ende Dezember kommen, zählen fürs Januar-Budget. Geplante Buchungen tippst du an, um sie zu ändern.'],
@@ -3953,7 +4011,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-cf61463fe8', STAND = '31.12.2026, 13:55 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-91c53d97dc', STAND = '31.12.2026, 14:10 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
