@@ -319,7 +319,7 @@ details.inner[open]>summary{margin-bottom:10px}
 .nsbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--sh1)}
 .nsstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .morelist{display:grid;gap:8px;margin:4px 0}.morelist button{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:56px;box-shadow:none}.morelist span{grid-row:1/3;font-size:22px;text-align:center}.morelist b{font-size:15px}.morelist i{font-style:normal;font-size:12.5px;color:var(--mute)}
-#sKfz{z-index:40}#kfzTyp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.exp.planned{opacity:.6}.exp.planned .amt{font-style:italic}
+#sKfz{z-index:40}#cmtBar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:60;background:#1e2a4f;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}#cmtBar[hidden]{display:none}#cmtBar span{min-width:0}#cmtBar button{flex:none;white-space:nowrap;background:#f2b632;color:#1e2a4f;border:0;border-radius:10px;padding:6px 10px;font-weight:700}body.cmtpick main *{cursor:crosshair}body.cmtpick main{outline:3px dashed #f2b632;outline-offset:-3px}#kfzTyp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.exp.planned{opacity:.6}.exp.planned .amt{font-style:italic}
 .bmrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-4px}.bmrow .typ{flex:1;min-width:180px}
 .kfzres{display:grid;gap:2px;background:var(--bg);border-radius:12px;padding:10px 12px}.kfzres b{font-size:20px}
 .tlink{background:none;border:0;box-shadow:none;color:var(--ink);text-decoration:underline;padding:4px 0;min-height:0;font-weight:600}
@@ -845,6 +845,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
     <p class="small" id="ideasInfo">Gemeinsame Ideenliste: Alle, die an der App mitarbeiten, sehen dieselbe Liste und können abstimmen. Deine Budgetdaten bleiben privat.</p>
     <form class="ideaadd" id="ideaForm"><textarea id="ideaText" rows="2" maxlength="500" placeholder="Deine Idee, z. B. Belege fotografieren" aria-label="Neue Idee"></textarea><button class="pri" type="submit" id="ideaAdd">Idee hinzufügen</button></form>
+    <button type="button" class="ghost" id="cmtPick" hidden style="width:100%;margin-top:8px">💬 Eine Stelle in der App kommentieren</button><p class="small" id="cmtPickHint" hidden style="margin:6px 0 0">Tippe danach auf die Stelle und schreib, was anders sein soll. Mit „An Claude senden“ ändert Claude genau diese Stelle.</p>
     <div class="seg ideaf" id="ideaFilter" role="group" aria-label="Filter"><button type="button" data-if="open" class="on">Offen</button><button type="button" data-if="planned">Geplant</button><button type="button" data-if="done">Erledigt</button><button type="button" data-if="all">Alle</button></div>
     <button type="button" class="sugbtn" id="openSugg"><span aria-hidden="true">✨</span><span><b>Vorschläge von Claude</b><span class="small">Neue Ideen ansehen und übernehmen</span></span><span aria-hidden="true">›</span></button>
     <ul class="ideas" id="ideaList"><li class="empty">Ideenliste wird geladen …</li></ul>
@@ -2110,9 +2111,10 @@ function rExp(){
   const dpRow = ({d, x}) => `<li class="exp tap" data-dedit="${esc(d.id)}" role="button" tabindex="0"><div class="nm">${icon(d.name, d.dir === 'owe_me' ? '#0f9d74' : '#d62839')}<div><div>${esc(d.name)}</div><div class="small">${esc(dShort(x.date))}${x.bm ? ' · zählt für ' + MONTHS[+x.bm.slice(5,7) - 1] : ''} · ${d.dir === 'owe_me' ? 'Rate erhalten' : 'Rate, Schulden'}</div></div></div><span class="amt${d.dir === 'owe_me' ? ' pos' : ''}">${d.dir === 'owe_me' ? '+' : '−'}${fm(x.amt)}</span><span class="chev" aria-hidden="true">›</span></li>`;
   { const rp = sum(dps.filter(y => y.d.dir !== 'owe_me'), y => y.x.amt); if (rp) $('expSum').textContent += ` · Raten bezahlt ${fm(rp)}`; }
   const all = [...list.map(e => ({d:e.date, h:expRow(e)})), ...incs.map(x => ({d:x.date, h:incRow(x)})), ...mvs.map(x => ({d:x.m.date, h:mvRow(x)})), ...dps.map(y => ({d:y.x.date, h:dpRow(y)}))].sort((a,b) => b.d.localeCompare(a.d));
+  { const v0 = ymOf(Y(), M()) + '-01', pre = all.filter(x => x.d < v0); if (pre.length){ all.splice(0, all.length, ...pre, ...all.filter(x => x.d >= v0)); all.preN = pre.length; } } // aus dem Vormonat gebucht, steht am Anfang
   const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
-  let last = '', html = '';
-  all.forEach(x => { if (x.d !== last){ last = x.d; const dd = pDate(x.d), daySum = sum(list.filter(e => e.date === x.d && !e.to && !e.pot), e => e.amt);
+  let last = '', html = all.preN ? `<li class="day"><span>Vorab gebucht, zählt für ${MONTHS[M()]}</span><span></span></li>` : '';
+  all.forEach((x, i) => { if (all.preN && i === all.preN) html += `<li class="day"><span>Im ${MONTHS[M()]}</span><span></span></li>`; if (x.d !== last){ last = x.d; const dd = pDate(x.d), daySum = sum(list.filter(e => e.date === x.d && !e.to && !e.pot), e => e.amt);
     html += `<li class="day"><span>${x.d === today() ? 'Heute' : WD[dd.getDay()] + ', ' + esc(dShort(x.d))}</span><span>${daySum ? '−' + fm(daySum) : ''}</span></li>`; } html += x.h; });
   { const ym = ymOf(Y(), M()), pl = plA, px = q || (v && v !== 't:out' && !v.startsWith('p:')) ? [] : planExtra(ym);
     const KL = {inv:'Sparplan, investiert', save:'Sparrate, zurückgelegt', debt:'Rate, Schulden', debtin:'Rate, bekommst du'};
@@ -3307,7 +3309,8 @@ function planExtra(ym){ const t = today(), d1 = ym + '-01', out = [];
   S.pots.forEach(p => { if (!p.auto || !(+p.rate > 0) || !inScope(p) || ym < (p.autoFrom || '0') || p.moves.some(x => x.auto === ym) || d1 <= t) return;
     out.push({k:isAnl(p) ? 'inv' : 'save', name:p.name, amt:+p.rate, date:d1, col:colP(p), pid:p.id}); });
   S.debts.forEach(d => { if (d.paid || d.plan !== 'rate' || !(d.rate > 0) || dLeft(d) <= 0) return; if ((d.pays || []).some(x => x.date.slice(0,7) === ym) || ymOf(new Date().getFullYear(), new Date().getMonth()) > ym) return;
-    out.push({k:d.dir === 'owe_me' ? 'debtin' : 'debt', name:d.name, amt:Math.min(d.rate, dLeft(d)), date:d1 > t ? d1 : t, did:d.id}); });
+    const dd = d.date ? Math.min(+d.date.slice(8,10), new Date(+ym.slice(0,4), +ym.slice(5,7), 0).getDate()) : 1, dt = ym + '-' + String(dd).padStart(2,'0'); /* Rate am Tag des Eintrags */
+    if (d.date && d.date.slice(0,7) > ym) return; out.push({k:d.dir === 'owe_me' ? 'debtin' : 'debt', name:d.name, amt:Math.min(d.rate, dLeft(d)), date:dt > t ? dt : t, did:d.id}); });
   return out; }
 function recDue(){ // fällige Monate je Dauerauftrag, die noch nicht gebucht oder übersprungen sind
   const t = today(), curYM = t.slice(0,7), out = [];
@@ -3521,7 +3524,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-31i', date:'31. Dezember 2026', items:[
+const NEWS = {v:'2026-12-31j', date:'31. Dezember 2026', items:[
+  ['⬆️','Vorab gebucht','Was Ende Dezember schon fürs Januar-Budget gebucht ist, steht im Januar ganz oben. Raten von Schulden sind am Tag des Eintrags geplant.'],
   ['↔️','Weiche Monatsgrenzen','Was du einträgst, zählt für den Monat, den du gerade ansiehst. Du kannst also schon im Dezember fürs Januar-Budget buchen. Gehalt, Fixkosten und Abos, die Ende Dezember kommen, zählen fürs Januar-Budget. Geplante Buchungen tippst du an, um sie zu ändern.'],
   ['📅','Mehr Termine','Abbuchung und Zahltag gehen jetzt bis zum 31. Fixkosten gibt es auch pro Quartal. Raten von Schulden stehen mit Datum unter Buchungen.'],
   ['🗓️','Geplantes sofort sehen','Fixkosten, Gehalt, Sparpläne und Raten stehen schon vor dem Abbuchungstag unter Ausgaben, in der Monatsbilanz und in der Übersicht, als „Geplant“. Startet dein Budget erst nächsten Monat, öffnet die App direkt diesen Monat.'],
@@ -3605,10 +3609,10 @@ async function ideasRender(){
     const sp = document.createElement('span'); sp.className = 'st ' + st; sp.textContent = IST[st] || 'Neu'; meta.appendChild(sp);
     const by = document.createElement('span'); by.textContent = (x.by === IDEAS.me ? 'von dir' : 'von ' + (names[x.by]?.name || 'jemandem')) + (x.at ? ' · ' + new Date(x.at).toLocaleDateString('de-DE', {day:'numeric', month:'short'}) : ''); meta.appendChild(by);
     body.appendChild(meta);
-    if (writable && (IDEAS.admin || x.by === IDEAS.me)){
+    if (writable){
       const a = document.createElement('div'); a.className = 'acts';
-      if (IDEAS.admin) Object.entries(IST).filter(([k]) => k !== st).forEach(([k, lbl]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.istat = x.id + '|' + k; b.textContent = k === 'open' ? 'Wieder öffnen' : 'Als ' + lbl.toLowerCase() + ' markieren'; a.appendChild(b); });
-      const d = document.createElement('button'); d.type = 'button'; d.className = 'danger'; d.dataset.idel = x.id; d.textContent = 'Löschen'; a.appendChild(d);
+      Object.entries(IST).filter(([k]) => k !== st && (IDEAS.admin || (k !== 'done' && st !== 'done'))) /* alle mit Schreibrecht: Neu ↔ Geplant */.forEach(([k, lbl]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.istat = x.id + '|' + k; b.textContent = k === 'open' ? 'Wieder öffnen' : 'Als ' + lbl.toLowerCase() + ' markieren'; a.appendChild(b); });
+      if (IDEAS.admin || x.by === IDEAS.me){ const d = document.createElement('button'); d.type = 'button'; d.className = 'danger'; d.dataset.idel = x.id; d.textContent = 'Löschen'; a.appendChild(d); }
       body.appendChild(a);
     }
     li.append(vb, body); el.appendChild(li);
@@ -3678,6 +3682,18 @@ function ideaHighlight(){
   place(); addEventListener('resize', place); addEventListener('scroll', () => { if (scrollY > 80) tip.style.opacity = '0'; else tip.style.opacity = ''; }, {passive:true});
   tip.addEventListener('click', e => { if (e.target.closest('[data-tipgo]')){ ideaSeen(); open('sIdeas'); ideasRender(); } else if (e.target.closest('[data-tipno]')) tip.remove(); });
 }
+/* Kommentar an einer Stelle: Stelle antippen, dann öffnet sich das Kommentarfeld von Claude */
+let CMT = null, cmtOn = false;
+(async () => { try { CMT = await window.claude.use('comments'); } catch {} if (CMT && CMT.openComposer){ $('cmtPick').hidden = false; $('cmtPickHint').hidden = false; } })();
+const cmtBar = document.createElement('div'); cmtBar.id = 'cmtBar'; cmtBar.hidden = true; cmtBar.setAttribute('data-uncommentable', '');
+cmtBar.innerHTML = '<span>💬 Tippe auf die Stelle, die du kommentieren willst</span><button type="button" id="cmtStop">Abbrechen</button>'; document.body.appendChild(cmtBar);
+['touchstart', 'touchmove', 'touchend'].forEach(t => window.addEventListener(t, e => { if (cmtOn && !e.target.closest('#cmtBar')) e.stopImmediatePropagation(); }, {capture:true})); /* im Kommentar-Modus kein Wischen */
+function cmtMode(on){ cmtOn = on; cmtBar.hidden = !on; document.body.classList.toggle('cmtpick', on); }
+$('cmtPick').onclick = () => { close('sIdeas'); setTimeout(() => cmtMode(true), 250); };
+$('cmtStop').onclick = e => { e.stopPropagation(); cmtMode(false); };
+document.addEventListener('click', async e => { if (!cmtOn || e.target.closest('#cmtBar')) return; e.preventDefault(); e.stopPropagation(); cmtMode(false);
+  const el = ['li', '.card', '.hero', 'section', 'button', 'h1,h2,h3', 'label', 'div'].map(q => e.target.closest(q)).find(Boolean) || e.target;
+  try { const r = await CMT.openComposer({element: el}); if (!r || !r.opened) toast('Kommentarfeld ging nicht auf. Tipp oben auf „Kommentieren“.'); } catch { toast('Kommentieren geht hier gerade nicht.'); } }, true);
 $('hIdeas').onclick = () => { ideaSeen(); open('sIdeas'); ideasRender(); };
 $('ideaFilter').onclick = e => { const b = e.target.closest('[data-if]'); if (!b) return; IDEAS.filter = b.dataset.if; document.querySelectorAll('#ideaFilter [data-if]').forEach(x => x.classList.toggle('on', x === b)); ideasRender(); };
 $('ideaList').addEventListener('click', async e => {
@@ -3715,7 +3731,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-4b9be21822', STAND = '31.12.2026, 11:26 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-d0aac0104c', STAND = '31.12.2026, 11:59 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
