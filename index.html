@@ -213,7 +213,9 @@ nav.tabs a.on svg{filter:drop-shadow(0 2px 3px #ffd23f88)}
 .tap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .tap:active{background:light-dark(#eceef7,#222a48)}
 .list li.tap{margin:0 -16px;padding-inline:16px}
-.chev{color:var(--mute);font-size:20px;line-height:1;padding-inline-start:4px}
+.chev{color:var(--mute);font-size:22px;line-height:1;padding-inline-start:4px}
+.list li.tap{min-height:56px}.drow.tap{cursor:pointer}.pot .row.tap{margin:-6px -8px 0;padding:6px 8px;border-radius:12px}
+.edhint{margin:2px 0 10px;color:var(--mute);font-size:13px}
 .day{font-size:13px;font-weight:700;color:var(--mute);padding:14px 0 4px!important;border-bottom:0!important;display:flex;justify-content:space-between}
 .grab{width:44px;height:5px;border-radius:3px;background:light-dark(#cfd3e3,#3a4066);margin:-8px auto 2px;touch-action:none}
 .sheet form{touch-action:pan-y}
@@ -643,7 +645,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <button type="button" class="pri" id="addAbo"><span aria-hidden="true">↻</span>Abo</button>
     <button type="button" class="yel" id="openImp"><span aria-hidden="true">⤓</span>Excel</button>
   </div>
+  <p class="edhint">Zum Ändern oder Löschen einfach einen Eintrag antippen.</p>
   <div id="catList"></div>
+  <details class="sec" data-sec="b_rec"><summary><h2>Daueraufträge</h2><span class="sv" id="svRec"></span></summary>
+    <p class="small">Regelmäßige Buchungen wie Miete, Abos oder Gehalt. Zum Ändern oder Löschen antippen. Am Fälligkeitstag bucht die App sie automatisch oder fragt dich vorher, je nach Einstellung.</p>
+    <ul class="list" id="recList"></ul>
+    <button class="pri" id="addRec" style="margin-bottom:12px">Dauerauftrag hinzufügen</button>
+  </details>
   <div class="env">
     <h2>Jeder Euro bekommt eine Aufgabe</h2>
     <div class="f2">
@@ -653,11 +661,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="stack" id="envStack" aria-hidden="true"></div>
     <ul class="legend" id="envLegend"></ul>
   </div>
-  <details class="sec" data-sec="b_rec"><summary><h2>Daueraufträge</h2><span class="sv" id="svRec"></span></summary>
-    <p class="small">Regelmäßige Buchungen wie Miete, Abos oder Gehalt. Am Fälligkeitstag bucht die App sie automatisch oder fragt dich vorher, je nach Einstellung.</p>
-    <ul class="list" id="recList"></ul>
-    <button class="pri" id="addRec" style="margin-bottom:12px">Dauerauftrag hinzufügen</button>
-  </details>
   <details class="sec" data-sec="b_hh"><summary><h2>Haushalt</h2><span class="sv" id="svHH"></span></summary>
   <p class="small" id="hhInfo">Lebst du zu zweit? Füge deinen Partner hinzu. Dann gehört jede Kategorie und jeder Topf entweder euch gemeinsam oder einer Person allein. Gemeinsame Kosten werden nach eurem Anteil aufgeteilt und die App rechnet aus, wer wem etwas schuldet.</p>
   <div class="ppl" id="ppl"></div>
@@ -732,7 +735,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <label>Ab<select id="rFrom"></select></label>
     <div><div class="small" style="margin-bottom:6px">Am Fälligkeitstag</div><div class="typ" id="rMode"><button type="button" data-rm="ask" style="--c:#1e2a4f">Vorher fragen</button><button type="button" data-rm="auto" style="--c:#1e2a4f">Automatisch buchen</button></div></div>
     <button class="pri" type="submit">Speichern</button>
-    <button type="button" id="rDel">Dauerauftrag löschen</button>
+    <button type="button" class="danger" id="rDel">Dauerauftrag löschen</button>
   </form>
 </div>
 
@@ -825,7 +828,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <label>Rhythmus<select id="aboPer"><option value="m">monatlich</option><option value="q">vierteljährlich</option><option value="y">jährlich</option></select></label></div>
     <label>Nächste Abbuchung<input id="aboDate" type="date" required></label>
     <p class="small" style="margin:0">Die App bucht das Abo dann automatisch. Liegt das Datum schon in diesem Monat, steht es sofort in deinen Buchungen.</p>
-    <button class="pri" type="submit">Abo speichern</button>
+    <button class="pri" type="submit" id="aboSave">Abo speichern</button>
+    <button type="button" class="danger" id="aboDel" hidden>Abo kündigen</button>
     <div id="aboHave"></div>
   </form>
 </div>
@@ -932,7 +936,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <label class="chk" id="cVarL"><input type="checkbox" id="cVar"> Pro Monat unterschiedlich</label>
     <div class="m12" id="cMonths"></div>
     <button class="pri" type="submit">Speichern</button>
-    <button type="button" id="cDel">Kategorie löschen</button>
+    <div id="cRecs"></div>
+    <button type="button" class="danger" id="cDel">Kategorie löschen</button>
   </form>
 </div>
 
@@ -954,7 +959,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <p class="small" id="pHint" style="margin:-4px 0 0"></p>
     <label class="chk"><input type="checkbox" id="pAuto"> Jeden Monat am 1. automatisch zurücklegen</label>
     <button class="pri" type="submit">Speichern</button>
-    <button type="button" id="pDel">Topf löschen</button>
+    <button type="button" class="danger" id="pDel">Topf löschen</button>
   </form>
 </div>
 
@@ -1029,7 +1034,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <label id="dRateL" hidden>Rate pro Monat<input id="dRate" inputmode="decimal" placeholder="z. B. 50,00" autocomplete="off"></label>
     <p class="small" id="dRateInfo" hidden></p>
     <button class="pri" type="submit">Speichern</button>
-    <button type="button" id="dDel">Eintrag löschen</button>
+    <button type="button" class="danger" id="dDel">Eintrag löschen</button>
   </form>
 </div>
 
@@ -1819,9 +1824,9 @@ function rDebts(){
   const auto = autoDebt(), el = $('dAuto');
   el.hidden = !auto || !auto.length;
   if (auto && auto.length) el.innerHTML = auto.map(r => `<div class="small">Anteil gemeinsame Kosten (${Math.round(share(r.p.id)*100)} %)</div><div style="margin:6px 0 10px"><b style="color:${colPer(r.p)}">${esc(r.p.name)}</b> schuldet dir <b class="amt">${fm(r.amt)}</b></div><button class="pri" data-settle="${esc(r.p.id)}" data-amt="${r.amt.toFixed(2)}">Als bezahlt markieren</button>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">');
-  const row = d => `<li class="drow"><div class="nm">${icon(d.name, d.dir === 'owe_me' ? '#0f9d74' : '#d62839')}<div><div>${esc(d.name)} <span class="small">${d.dir === 'owe_me' ? 'schuldet mir' : 'bekommt von mir'}</span></div><div class="small">${esc(d.note || '')}${d.note ? ' · ' : ''}${d.date ? esc(dShort(d.date)) : ''}${d.paid && d.paidOn ? ' · bezahlt am ' + esc(dShort(d.paidOn)) : ''}${!d.paid && d.plan === 'rate' && d.rate > 0 ? '<br>' + esc(rateInfo(d)) : ''}</div></div></div>
+  const row = d => `<li class="drow tap" data-dedit="${esc(d.id)}" role="button" tabindex="0" aria-label="${esc(d.name)} bearbeiten"><div class="nm">${icon(d.name, d.dir === 'owe_me' ? '#0f9d74' : '#d62839')}<div><div>${esc(d.name)} <span class="small">${d.dir === 'owe_me' ? 'schuldet mir' : 'bekommt von mir'}</span></div><div class="small">${esc(d.note || '')}${d.note ? ' · ' : ''}${d.date ? esc(dShort(d.date)) : ''}${d.paid && d.paidOn ? ' · bezahlt am ' + esc(dShort(d.paidOn)) : ''}${!d.paid && d.plan === 'rate' && d.rate > 0 ? '<br>' + esc(rateInfo(d)) : ''}</div></div></div>
     <span class="amt" style="color:${d.paid ? 'var(--mute)' : d.dir === 'owe_me' ? 'var(--good)' : 'var(--bad)'}">${d.dir === 'owe_me' ? '+' : '−'}${fm(d.paid ? d.amt : dLeft(d))}</span>
-    <span class="acts">${d.paid ? `<button class="paidb" data-unpaid="${esc(d.id)}">Wieder offen</button>` : d.plan === 'rate' && d.rate > 0 ? `<button class="paidb" data-rate="${esc(d.id)}">Rate bezahlt</button>` : `<button class="paidb" data-paid="${esc(d.id)}">Bezahlt</button>`}<button class="del" data-dedit="${esc(d.id)}" aria-label="Bearbeiten">✎</button></span></li>`;
+    <span class="acts">${d.paid ? `<button class="paidb" data-unpaid="${esc(d.id)}">Wieder offen</button>` : d.plan === 'rate' && d.rate > 0 ? `<button class="paidb" data-rate="${esc(d.id)}">Rate bezahlt</button>` : `<button class="paidb" data-paid="${esc(d.id)}">Bezahlt</button>`}<span class="chev" aria-hidden="true">›</span></span></li>`;
   const open = S.debts.filter(d => !d.paid).sort((a,b) => (b.date||'').localeCompare(a.date||''));
   const done = S.debts.filter(d => d.paid).sort((a,b) => (b.paidOn||'').localeCompare(a.paidOn||''));
   // pro Person zusammengefasst
@@ -1857,7 +1862,8 @@ $('fDebt').onsubmit = e => {
   if (d) Object.assign(d, v); else S.debts.push({id:uid(), paid:false, ...v});
   close('sDebt'); commit(); toast('Eintrag gespeichert', undoTo(old));
 };
-$('dDel').onclick = () => { const old = snap(); S.debts = S.debts.filter(x => x.id !== debtId); close('sDebt'); commit(); toast('Eintrag gelöscht', undoTo(old)); };
+$('dDel').onclick = () => { const d = S.debts.find(x => x.id === debtId); if (!d) return; close('sDebt');
+  ask('„' + d.name + '“ löschen?', 'Der Eintrag verschwindet aus der Schuldenliste.', 'Löschen', () => { const old = snap(); S.debts = S.debts.filter(x => x.id !== d.id); commit(); toast('Eintrag gelöscht', undoTo(old)); }); };
 document.addEventListener('click', e => {
   const t = e.target;
   const pd = t.closest('[data-paid]'); if (pd){ const d = S.debts.find(x => x.id === pd.dataset.paid); if (d){ d.paid = true; d.paidOn = today(); commit(); toast(d.name + ': ' + fm(d.amt) + ' erledigt', () => { d.paid = false; delete d.paidOn; commit(); }); } }
@@ -1865,7 +1871,7 @@ document.addEventListener('click', e => {
     d.pays = d.pays || []; d.pays.push(pay); const fin = dLeft(d) <= 0; if (fin){ d.paid = true; d.paidOn = today(); } commit();
     toast(fin ? d.name + ': letzte Rate, erledigt 🎉' : 'Rate ' + fm(a) + ' gebucht, noch ' + fm(dLeft(d)), () => { d.pays = d.pays.filter(p => p.id !== pay.id); d.paid = false; delete d.paidOn; commit(); }); } }
   const up = t.closest('[data-unpaid]'); if (up){ const d = S.debts.find(x => x.id === up.dataset.unpaid); if (d){ d.paid = false; delete d.paidOn; commit(); } }
-  const de = t.closest('[data-dedit]'); if (de) editDebt(de.dataset.dedit);
+  const de = !pd && !rt && !up && !t.closest('#expList') && t.closest('[data-dedit]'); if (de) editDebt(de.dataset.dedit);
   const st = t.closest('[data-settle]'); if (st){ const x = {id:uid(), date:today(), from:st.dataset.settle, to:S.people[0].id, amt:+st.dataset.amt}; S.settle.push(x); commit();
     toast('Ausgleich von ' + fm(x.amt) + ' gebucht', () => { S.settle = S.settle.filter(q => q.id !== x.id); commit(); }); }
 });
@@ -2167,7 +2173,7 @@ function rBud(){
     const info = c.per === 'm'
       ? (c.months ? 'je Monat unterschiedlich · ' + fm0(sum(c.months, x => x)) + ' im Jahr' : 'pro Monat · ' + fm0(c.budget*12) + ' im Jahr')
       : 'pro Jahr · ' + fm0(c.budget/12) + ' im Monat';
-    return `<li class="exp"><div class="nm">${icon(c.name, colC(c))}<div><div>${esc(c.name)}${c.per==='y'?'<span class="tag y">Jahr</span>':''}${c.fix?'<span class="tag">Fix</span>':''}${c.roll?'<span class="tag r">Übertrag</span>':''}${ownerTag(c)}</div><div class="small">${esc(info)}${c.subs?.length ? ' · ' + esc(c.subs.join(', ')) : ''}</div></div></div><span class="amt">${fm0(c.per==='m' ? bud(c,m) : c.budget)}</span><button class="del" data-cat="${esc(c.id)}" aria-label="${esc(c.name)} bearbeiten">✎</button></li>`;
+    return `<li class="exp tap" data-cat="${esc(c.id)}" role="button" tabindex="0" aria-label="${esc(c.name)} bearbeiten"><div class="nm">${icon(c.name, colC(c))}<div><div>${esc(c.name)}${c.per==='y'?'<span class="tag y">Jahr</span>':''}${c.fix?'<span class="tag">Fix</span>':''}${c.roll?'<span class="tag r">Übertrag</span>':''}${ownerTag(c)}</div><div class="small">${esc(info)}${c.subs?.length ? ' · ' + esc(c.subs.join(', ')) : ''}</div></div></div><span class="amt">${fm0(c.per==='m' ? bud(c,m) : c.budget)}</span><span class="chev" aria-hidden="true">›</span></li>`;
   };
   const vis = S.cats.filter(inScope), groups = [['b_var', 'Alltag', vis.filter(c => c.per === 'm' && !c.fix)], ['b_fix', 'Fixkosten und Abos', vis.filter(c => c.per === 'm' && c.fix)], ['b_year', 'Jahresposten', vis.filter(c => c.per === 'y')]];
   $('catList').innerHTML = vis.length ? groups.filter(g => g[2].length).map(([k, t, cs]) => `<details class="sec" data-sec="${k}"${secOpen[k] ? ' open' : ''}><summary><h2>${t}</h2><span class="sv">${cs.length} · ${fm0(sum(cs, c => c.per === 'm' ? bud(c,m) : c.budget))}${cs[0].per === 'y' ? ' im Jahr' : ' im Monat'}</span></summary><ul class="list">${cs.map(cRow).join('')}</ul></details>`).join('')
@@ -2243,7 +2249,7 @@ function potCard(p){
     if (eta && !eta.done) txt += ` <b style="color:${eta.late ? 'var(--bad)' : 'var(--good)'}">Voraussichtlich voll im ${monthYear(eta.date)}${eta.late ? ', also nach dem Zieldatum' : ''}.</b>`;
     const due = !eta?.paidNow && rate > 0 && rest > 0;
     const spent = sum(S.exp.filter(e => e.pot === p.id), e => e.amt);
-    return `<div class="pot" style="--c:${colP(p)}"><div class="row"><h3 style="font-size:19px">${esc(p.name)}<span class="tag ${kind === 'reise' ? 'y' : kind === 'anlage' ? 'v' : 'r'}">${kind === 'anlage' ? esc(aLabel(p)) : KIND_L[kind]}</span>${ownerTag(p)}</h3><button class="ghost" data-pedit="${esc(p.id)}">Bearbeiten</button></div>
+    return `<div class="pot" style="--c:${colP(p)}"><div class="row tap" data-pedit="${esc(p.id)}"><h3 style="font-size:19px">${esc(p.name)}<span class="tag ${kind === 'reise' ? 'y' : kind === 'anlage' ? 'v' : 'r'}">${kind === 'anlage' ? esc(aLabel(p)) : KIND_L[kind]}</span>${ownerTag(p)}</h3><button class="ghost" data-pedit="${esc(p.id)}" aria-label="${esc(p.name)} bearbeiten">Bearbeiten ›</button></div>
       <div class="amt" style="font-size:34px;font-weight:700;margin:6px 0 0">${fm(b)}</div>
       <div class="small">${p.goal > 0 ? `von ${fm0(p.goal)} · ${Math.round(rr*100)} %` : kind === 'anlage' ? 'eingezahlt, ohne festes Ziel' : ''}${spent ? ' · ' + fm0(spent) + ' ausgegeben' : ''}${rate ? ' · ' + fm0(rate) + ' pro Monat' + (p.auto ? ' automatisch' : '') : ''}</div>
       ${kind === 'anlage' ? (() => { const g = potGain(p); return g ? `<div class="small" style="margin-top:4px">Aktueller Wert <b style="font-size:15px;color:var(--ink)">${fm(g.v)}</b> · <span class="gain ${g.g >= 0 ? 'up' : 'down'}">${g.g >= 0 ? '+' : '−'}${fm(Math.abs(g.g))} (${g.r >= 0 ? '+' : '−'}${Math.abs(Math.round(g.r * 1000) / 10).toLocaleString('de-DE')} %)</span> · Stand ${esc(dShort(p.value.date))}</div>` : ''; })() : ''}
@@ -2412,7 +2418,7 @@ function openEntry(ref){ setTimeout(eTarifDraw, 0);
   else if (ref?.kind === 'inc'){ const x = S.inc.find(q => q.id === ref.id); typ = 'in'; bmPick = bmOf(x); $('eAmt').value = fmIn(x.amt); $('eNote').value = x.note || ''; $('eDate').value = x.date; src = x.src || 'Sonstiges'; byPick = x.by; }
   else typ = 'out';
   $('sExpT').textContent = ref ? (typ === 'in' ? 'Einnahme bearbeiten' : 'Ausgabe bearbeiten') : 'Eintragen';
-  $('eTyp').hidden = !!ref; $('eDel').hidden = !ref; $('eNext').hidden = !!ref; $('eRepL').hidden = !!ref; $('eRep').checked = false; $('eSave').textContent = ref ? 'Änderungen speichern' : 'Speichern';
+  $('eTyp').hidden = !!ref; $('eDel').hidden = !ref; $('eDel').textContent = ref?.kind === 'inc' ? 'Einnahme löschen' : 'Buchung löschen'; $('eNext').hidden = !!ref; $('eRepL').hidden = !!ref; $('eRep').checked = false; $('eSave').textContent = ref ? 'Änderungen speichern' : 'Speichern';
   typSync(); recentTpl(); open('sExp'); scanInit();
 }
 // ---- Rechnung scannen (über Claude, wenn verfügbar) ----
@@ -2484,7 +2490,8 @@ $('fKr').onsubmit = e => { e.preventDefault(); const sel = KR.filter(x => x.on &
   close('sKr'); commit(); toast(`${sel.length} ${sel.length === 1 ? 'Ausgabe' : 'Ausgaben'} übernommen`); KR = []; };
 $('eDel').onclick = () => {
   if (!editRef) return; const arr = editRef.kind === 'inc' ? 'inc' : 'exp'; const i = S[arr].findIndex(q => q.id === editRef.id); if (i < 0) return;
-  const [x] = S[arr].splice(i, 1); close('sExp'); commit(); toast((arr === 'inc' ? 'Einnahme' : 'Buchung') + ' gelöscht', () => { S[arr].push(x); commit(); });
+  const L = arr === 'inc' ? 'Einnahme' : 'Buchung', x0 = S[arr][i]; close('sExp');
+  ask(L + ' löschen?', (x0.note ? '„' + x0.note + '“, ' : '') + fm(x0.amt) + ' am ' + dShort(x0.date) + '.', 'Löschen', () => { const j = S[arr].indexOf(x0); if (j < 0) return; S[arr].splice(j, 1); commit(); toast(L + ' gelöscht', () => { S[arr].push(x0); commit(); }); });
 };
 $('fab').onclick = () => { openEntry(null); try { $('eAmt').focus({preventScroll:true}); } catch {} }; // direkt im Tipp, damit das iPhone die Tastatur öffnet
 $('fExp').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#eAmt,#eNote')){ e.preventDefault(); if (e.target.id === 'eAmt' && !$('eNote').value) { $('eNote').focus(); return; } $('fExp').requestSubmit($('eSave')); } });
@@ -2597,6 +2604,8 @@ function editCat(id){
   $('cRoll').checked = c ? !!c.roll : !!S.rollDefault; $('cVar').checked = !!c?.months; $('cSubs').value = (c?.subs || []).join(', ');
   $('cMonths').innerHTML = SHORT.map((n,i) => `<label>${n}<input id="cm${i}" inputmode="decimal" autocomplete="off" value="${esc(fmIn(c?.months?.[i] ?? c?.budget ?? ''))}"></label>`).join('');
   catCol = hex(c?.color) || (c ? colC(c) : PAL[S.cats.length % PAL.length]); drawSw();
+  const rs = c ? S.rec.filter(r => r.kind !== 'in' && r.cat === c.id) : [];
+  $('cRecs').innerHTML = rs.length ? `<h3 style="margin:10px 0 2px">Abbuchungen dieser Kategorie</h3><p class="edhint">Betrag, Tag oder Rhythmus änderst du hier. Das Budget zieht mit.</p><ul class="list">${rs.map(r => `<li class="exp tap" data-recedit="${esc(r.id)}" role="button" tabindex="0"><div class="nm">${icon(recName(r), colC(c))}<div><div>${esc(recName(r))}</div><div class="small">${r.day}. · ${r.every === 12 ? 'jährlich' : r.every === 3 ? 'vierteljährlich' : r.every === 6 ? 'halbjährlich' : 'monatlich'}</div></div></div><span class="amt">−${fm(r.amt)}</span><span class="chev" aria-hidden="true">›</span></li>`).join('')}</ul>` : '';
   $('cDel').hidden = !c; catFormSync(); open('sCat');
 }
 $('cPer').onchange = catFormSync; $('cVar').onchange = catFormSync;
@@ -2805,7 +2814,7 @@ $('reset').onclick = () => ask('Alles löschen?', 'Alle Ausgaben, Kategorien, T�
 });
 
 // Navigation
-addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-eedit],[data-iedit],[data-fcat]')){ e.preventDefault(); e.target.click(); } });
+addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-eedit],[data-iedit],[data-fcat],.tap[role="button"]')){ e.preventDefault(); e.target.click(); } });
 $('filterClear').onclick = () => { $('fCat').value = ''; $('q').value = ''; rExp(); };
 $('todayBtn').onclick = () => { cur = new Date(); cur.setDate(1); render(); };
 // Wischen: Monat wechseln (Kopf und große Karte), Formulare nach unten schließen
@@ -3401,10 +3410,15 @@ $('fRec').onsubmit = e => { e.preventDefault();
   const day = Math.max(1, Math.min(31, Math.round(+$('rDay').value || 1))), sel = $('rCat').value;
   const v = {kind:recT, amt, day, every:+$('rEvery').value || 1, from:$('rFrom').value, mode:recM, note:$('rNote').value.trim(), cat: recT === 'out' && sel.startsWith('c:') ? sel.slice(2) : undefined, pot: recT === 'out' && sel.startsWith('p:') ? sel.slice(2) : undefined, src: recT === 'in' ? $('rSrc').value : undefined, by: recT === 'in' ? $('rBy').value : undefined};
   const old = snap(), r = S.rec.find(q => q.id === recId);
+  if (r) recBudget(r, -1);
   if (r) Object.assign(r, v); else S.rec.push({id:uid(), done:[], ...v});
+  if (r) recBudget(r, 1);
   applyRec(); close('sRec'); commit(); toast('Dauerauftrag gespeichert', undoTo(old)); };
 $('rDel').onclick = () => { const r = S.rec.find(q => q.id === recId); if (!r) return; close('sRec');
-  ask('Dauerauftrag löschen?', 'Bereits gebuchte Einträge bleiben erhalten.', 'Löschen', () => { const old = snap(); S.rec = S.rec.filter(q => q.id !== r.id); commit(); toast('Dauerauftrag gelöscht', undoTo(old)); }); };
+  ask('„' + recName(r) + '“ löschen?', 'Bereits gebuchte Einträge bleiben erhalten. Künftige entfallen.', 'Löschen', () => { const old = snap(); recBudget(r, -1); const ac = aboCat(); if (ac && r.cat === ac.id && r.note) ac.subs = (ac.subs || []).filter(x => x.toLowerCase() !== r.note.toLowerCase()); S.rec = S.rec.filter(q => q.id !== r.id); commit(); toast('Dauerauftrag gelöscht', undoTo(old)); }); };
+// Fixkosten-Kategorien folgen ihren Daueraufträgen: Betrag geändert oder gelöscht, Budget zieht mit
+function recBudget(r, sign){ if (r.kind === 'in' || !r.cat) return; const c = catBy(r.cat); if (!c || !c.fix || c.per !== 'm' || c.months) return;
+  c.budget = Math.max(0, Math.round(((c.budget || 0) + sign * r.amt / (r.every || 1)) * 100) / 100); }
 function rRec(){
   const EV = {1:'monatlich', 3:'alle 3 Monate', 6:'halbjährlich', 12:'jährlich'};
   $('recList').innerHTML = S.rec.map(r => `<li class="exp tap" data-redit="${esc(r.id)}" role="button" tabindex="0"><div class="nm">${icon(recName(r), r.kind === 'in' ? srcCol(r.src) : catBy(r.cat) ? colC(catBy(r.cat)) : '#8a90a8')}<div><div>${esc(recName(r))}</div><div class="small">${r.day}. · ${EV[r.every || 1]} · ${r.mode === 'auto' ? 'automatisch' : 'mit Nachfrage'}${r.kind === 'in' ? ' · Einnahme' : ''}</div></div></div><span class="amt" style="${r.kind === 'in' ? 'color:var(--good)' : ''}">${r.kind === 'in' ? '+' : '−'}${fm(r.amt)}</span><span class="chev" aria-hidden="true">›</span></li>`).join('') || '<li class="empty">Noch keine Daueraufträge. Du kannst auch beim Eintragen „Jeden Monat wiederholen“ ankreuzen.</li>';
@@ -3507,23 +3521,35 @@ $('fKfz').onsubmit = e => { e.preventDefault(); const t = kfzCalc(); if (t == nu
   if (kfzTo === 'ob'){ const f = ob.fix['Kfz-Steuer'] || (ob.fix['Kfz-Steuer'] = {on:1, amt:'', per:'y', owner:'shared'}); f.on = 1; f.amt = fmIn(t); f.per = 'y'; obReRender(); }
   toast('Kfz-Steuer: ' + fm0(t) + ' im Jahr'); };
 document.addEventListener('click', e => { if (e.target.closest('[data-kfzcalc]')) openKfz('ob'); });
-document.addEventListener('click', e => { const re = e.target.closest('[data-recedit]'); if (re){ editRec(re.dataset.recedit); return; } const de = e.target.closest('#expList [data-dedit]'); if (de){ editDebt(de.dataset.dedit); return; } });
+document.addEventListener('click', e => { const re = e.target.closest('[data-recedit]'); if (re){ if (re.closest('#sCat')) close('sCat'); editRec(re.dataset.recedit); return; } const de = e.target.closest('#expList [data-dedit]'); if (de){ editDebt(de.dataset.dedit); return; } });
 document.addEventListener('click', e => { if (e.target.closest('[data-gostart]')){ const [sy, sm] = S.startYM.split('-').map(Number); cur = new Date(sy, sm - 1, 1); render(); } });
 // Abos schnell eintragen, wie in der Einrichtung
 const aboCat = () => S.cats.find(c => c.name === 'Abos');
 const aboRec = n => { const ac = aboCat(); return ac && S.rec.find(r => r.kind === 'out' && r.cat === ac.id && (r.note || '').toLowerCase() === n.toLowerCase()); };
 const aboKey = n => n === 'Apple One / iCloud' ? 'apple one' : n === 'Hörbücher' ? 'audible' : n === 'Software / Office' ? 'microsoft' : n;
-let aboT = null;
+let aboT = null, aboEd = null;
 function aboDraw(){
   const ac = aboCat(), have = (ac?.subs || []).map(x => x.toLowerCase()), n = $('aboName').value.trim();
   const exists = a => have.includes(a.toLowerCase()) || S.cats.some(c => c.name.toLowerCase() === a.toLowerCase()) || S.rec.some(r => (r.note || '').toLowerCase() === a.toLowerCase());
   $('aboPick').innerHTML = [...OB_ABOS, ['Rundfunkbeitrag','q']].filter(([a]) => !exists(a)).map(([a]) => `<button type="button" data-abopick="${esc(a)}" class="${a === n ? 'on' : ''}" style="--c:#8b5cf6"><i></i>${esc(a)}</button>`).join('');
   aboT = tarifFor(aboKey(n)); $('aboTarif').innerHTML = tarifChips(aboT, $('aboTarif').dataset.cur || '', 'data-abot');
-  const list = (ac?.subs || []).map(x => { const r = aboRec(x); return `<li><span>${esc(x)}</span><b>${r ? fm(r.amt) + (r.every === 12 ? ' im Jahr' : r.every === 3 ? ' im Quartal' : ' im Monat') : '–'}</b></li>`; }).join('');
-  $('aboHave').innerHTML = list ? `<h3 style="margin:14px 0 6px">Deine Abos</h3><ul class="kv">${list}</ul>` : '';
+  const list = (ac?.subs || []).map(x => { const r = aboRec(x); return `<li class="exp tap${x === aboEd ? ' on' : ''}" data-aboedit="${esc(x)}" role="button" tabindex="0" aria-label="${esc(x)} bearbeiten"><div class="nm">${icon(x, '#8b5cf6')}<div><div>${esc(x)}</div><div class="small">${r ? r.day + '. · ' + (r.every === 12 ? 'jährlich' : r.every === 3 ? 'vierteljährlich' : 'monatlich') : 'ohne Abbuchung'}</div></div></div><span class="amt">${r ? '−' + fm(r.amt) : '–'}</span><span class="chev" aria-hidden="true">›</span></li>`; }).join('');
+  $('aboHave').innerHTML = list ? `<h3 style="margin:14px 0 2px">Deine Abos</h3><p class="edhint">Zum Ändern oder Kündigen antippen.</p><ul class="list">${list}</ul>` : '';
+  $('sAboT').textContent = aboEd ? 'Abo bearbeiten' : 'Abo hinzufügen'; $('aboSave').textContent = aboEd ? 'Änderungen speichern' : 'Abo speichern'; $('aboDel').hidden = !aboEd;
+  $('aboPick').hidden = !!aboEd;
 }
 function openAbo(){ if (S.sample){ toast('Lade zuerst deine eigenen Daten, z. B. über „Einrichten“.'); return; }
-  $('aboName').value = ''; $('aboAmt').value = ''; $('aboPer').value = 'm'; $('aboDate').value = today(); $('aboTarif').dataset.cur = ''; aboDraw(); open('sAbo', true); }
+  aboEd = null; $('aboName').value = ''; $('aboAmt').value = ''; $('aboPer').value = 'm'; $('aboDate').value = today(); $('aboTarif').dataset.cur = ''; aboDraw(); open('sAbo', true); }
+function aboEdit(n){ const r = aboRec(n); aboEd = n; $('aboName').value = n; $('aboAmt').value = r ? fmIn(r.amt) : ''; $('aboPer').value = r?.every === 12 ? 'y' : r?.every === 3 ? 'q' : 'm';
+  const d = new Date(), ym = ymOf(d.getFullYear(), d.getMonth()), base = r && r.from > ym ? r.from : ym, dd = String(Math.min(r?.day || 1, 28)).padStart(2, '0');
+  $('aboDate').value = base + '-' + dd; $('aboTarif').dataset.cur = ''; aboDraw(); $('sAbo').querySelector('form').scrollTop = 0; $('aboAmt').focus({preventScroll:true}); }
+$('aboHave').addEventListener('click', e => { const b = e.target.closest('[data-aboedit]'); if (b) aboEdit(b.dataset.aboedit); });
+$('aboHave').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.aboedit){ e.preventDefault(); aboEdit(e.target.dataset.aboedit); } });
+$('aboDel').onclick = () => { const n = aboEd, ac = aboCat(); if (!n || !ac) return; close('sAbo');
+  ask('Abo „' + n + '“ kündigen?', 'Bereits gebuchte Abbuchungen bleiben erhalten. Künftige entfallen, und das Abo-Budget sinkt entsprechend.', 'Kündigen', () => {
+    const old = snap(), r = aboRec(n);
+    if (r){ ac.budget = Math.max(0, Math.round(((ac.budget || 0) - r.amt / (r.every || 1)) * 100) / 100); S.rec = S.rec.filter(q => q.id !== r.id); }
+    ac.subs = (ac.subs || []).filter(x => x.toLowerCase() !== n.toLowerCase()); commit(); toast('„' + n + '“ gekündigt', undoTo(old)); }); };
 $('addAbo').onclick = openAbo;
 $('aboName').addEventListener('input', () => { $('aboTarif').dataset.cur = ''; aboDraw(); });
 $('fAbo').addEventListener('click', e => {
@@ -3536,14 +3562,15 @@ $('fAbo').onsubmit = e => { e.preventDefault();
   if (!n || !(a > 0)) return;
   const old = snap(); let ac = aboCat();
   if (!ac){ ac = {id:uid(), name:'Abos', per:'m', budget:0, fix:true, roll:false, months:null, owner:'shared', color:'#8b5cf6', subs:[]}; S.cats.push(ac); }
-  ac.subs = ac.subs || []; const ev = per === 'y' ? 12 : per === 'q' ? 3 : 1, mon = v => v / ev, r = aboRec(n);
-  if (r){ ac.budget = Math.max(0, Math.round(((ac.budget || 0) - r.amt / (r.every || 1) + mon(a)) * 100) / 100); r.amt = a; r.every = ev; }
+  ac.subs = ac.subs || []; const ev = per === 'y' ? 12 : per === 'q' ? 3 : 1, mon = v => v / ev, r = aboRec(aboEd || n);
+  if (aboEd && n.toLowerCase() !== aboEd.toLowerCase()){ ac.subs = ac.subs.map(x => x.toLowerCase() === aboEd.toLowerCase() ? n : x); if (r) r.note = n; }
+  if (r){ ac.budget = Math.max(0, Math.round(((ac.budget || 0) - r.amt / (r.every || 1) + mon(a)) * 100) / 100); r.amt = a; r.every = ev; if (aboEd) r.day = Math.min(31, +d.slice(8,10) || r.day || 1); }
   else {
     if (!ac.subs.some(x => x.toLowerCase() === n.toLowerCase())) ac.subs.push(n);
     ac.budget = Math.round(((ac.budget || 0) + mon(a)) * 100) / 100;
     S.rec.push({id:uid(), kind:'out', amt:a, day:Math.min(31, +d.slice(8,10) || 1), every:ev, from:d.slice(0,7), mode:'auto', note:n, cat:ac.id, done:[]});
   }
-  applyRec(); close('sAbo'); commit(); toast(n + (r ? ' aktualisiert' : ' eingetragen'), undoTo(old)); };
+  aboEd = null; applyRec(); close('sAbo'); commit(); toast(n + (r ? ' gespeichert' : ' eingetragen'), undoTo(old)); };
 const potGain = p => p.value ? {v:p.value.amt, g:p.value.amt - potBal(p), r: potBal(p) > 0 ? (p.value.amt - potBal(p)) / potBal(p) : 0} : null;
 
 const WISH = [
@@ -3568,7 +3595,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-31k', date:'31. Dezember 2026', items:[
+const NEWS = {v:'2026-12-31l', date:'31. Dezember 2026', items:[
+  ['✏️','Alles änderbar','Jeder Eintrag lässt sich antippen und ändern oder löschen: Buchungen, Kategorien, Abos, Daueraufträge, Töpfe und Schulden. Abos kündigst du direkt im Abo-Fenster, schon Gebuchtes bleibt.'],
   ['⬆️','Vorab gebucht','Was Ende Dezember schon fürs Januar-Budget gebucht ist, steht im Januar ganz oben. Raten von Schulden sind am Tag des Eintrags geplant.'],
   ['↔️','Weiche Monatsgrenzen','Was du einträgst, zählt für den Monat, den du gerade ansiehst. Du kannst also schon im Dezember fürs Januar-Budget buchen. Gehalt, Fixkosten und Abos, die Ende Dezember kommen, zählen fürs Januar-Budget. Geplante Buchungen tippst du an, um sie zu ändern.'],
   ['📅','Mehr Termine','Abbuchung und Zahltag gehen jetzt bis zum 31. Fixkosten gibt es auch pro Quartal. Raten von Schulden stehen mit Datum unter Buchungen.'],
@@ -3775,7 +3803,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-7aac3032da', STAND = '31.12.2026, 13:07 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-52d6fcd487', STAND = '31.12.2026, 13:32 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
