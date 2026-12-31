@@ -2737,11 +2737,12 @@ addEventListener('hashchange', route);
 addEventListener('claude:export', e => e.detail?.setRows?.('#expList', S.exp.map(x => ({Datum:x.date, Betrag:fm(x.amt), Kategorie:catBy(x.cat)?.name||'', Topf:potBy(x.pot||x.to)?.name||'', Notiz:x.note||''}))));
 
 // ---------- Einrichtung (Onboarding) ----------
+const KID_INC = ['Kindergeld','Elterngeld'];
 const OB_INC = ['Gehalt','Nebenjob','Selbstständig','Rente','Kindergeld','Elterngeld','Unterhalt','BAföG','Mieteinnahmen','Zinsen und Dividenden','Bonus','Erstattung'];
 const OB_FIX = [['Miete','m'],['Nebenkosten','m'],['Strom','m'],['Internet','m'],['Handy','m'],['Rundfunkbeitrag','m'],['Versicherungen','m'],['Kfz-Versicherung','y'],['Kfz-Steuer','y'],['Hauskredit','m'],['Kredit','m'],['Leasing','m'],['Fitnessstudio','m'],['Deutschlandticket','m'],['Kita','m',1]];
 const OB_CATS = [
   {n:'Lebensmittel', subs:['Supermarkt','Bäcker','Drogerie'], on:1, b:a => 250*a.ad + 120*a.kids},
-  {n:'Auto', subs:['Tanken','Werkstatt','Parken','Waschen'], on:1, b:() => 150},
+  {n:'Auto', subs:['Tanken','Werkstatt','Parken','Waschen'], on:1, car:1, b:() => 150},
   {n:'Fun', subs:['Essen gehen','Ausgehen','Kino und Events'], on:1, b:a => 90*a.ad},
   {n:'Sport', subs:['Verein','Ausrüstung','Kurse'], on:1, b:a => 30*a.ad},
   {n:'Haushalt', subs:['Einrichtung','Reinigung','Reparaturen'], on:1, b:a => 40 + 20*a.ad},
@@ -2751,7 +2752,7 @@ const OB_CATS = [
   {n:'Geschenke', subs:['Geburtstage','Weihnachten'], on:0, b:() => 30},
   {n:'Bildung', subs:['Bücher','Kurse'], on:0, b:() => 20},
   {n:'Haustier', subs:['Futter','Tierarzt'], on:0, b:() => 60},
-  {n:'Mobilität', subs:['Bahn','Taxi','Fahrrad'], on:0, b:() => 30},
+  {n:'Mobilität', subs:['Bahn','Taxi','Fahrrad'], on:0, car:-1, b:() => 30},
 ];
 const OB_POTS = [['Urlaub','reise',2000,150],['Weihnachten','spar',600,50],['Neues Auto','spar',10000,200],['Größere Anschaffungen','spar',1500,50],
   ['ETF-Sparplan','anlage',0,100,'etf'],['Aktien','anlage',0,50,'etf'],['Notgroschen','anlage',5000,100,'tg'],['Tagesgeld','anlage',0,50,'tg'],['Festgeld','anlage',0,0,'tg'],['Altersvorsorge','anlage',0,100,'av'],['Bausparvertrag','anlage',0,50,'sonst']];
@@ -2788,6 +2789,8 @@ function obInit(){
   ob = {step:0, hh:'solo', adults:2, kids:1, names:['',''], share:'50', startYM:ymOf(d0.getFullYear(), d0.getMonth()), startMode:'zero', startAmt:'', roll:'yes',
     inc:{Gehalt:{on:1, amt:['','']}}, incExtra:[], fix:{}, fixExtra:[], abos:{}, aboExtra:[], debts:[], cats:null, catExtra:[], pots:{}, budTouched:{}};
 }
+const obHad = n => !!(ob.had && ob.had[n]); // schon eingetragen: bleibt sichtbar, auch wenn es nicht zu den Angaben passt
+const obCar = () => ['Kfz-Versicherung','Kfz-Steuer','Leasing'].some(n => ob.fix[n]?.on);
 function obCats(){ // Vorschläge passend zum Haushalt, Eingaben bleiben erhalten
   const a = {ad:obAd(), kids:obKids()};
   if (!ob.cats) ob.cats = {};
@@ -2795,8 +2798,9 @@ function obCats(){ // Vorschläge passend zum Haushalt, Eingaben bleiben erhalte
     const k = ob.cats[d.n] || (ob.cats[d.n] = {on:!!d.on, subs:d.subs.map(x => ({n:x, on:1})), bud:'', owner:'shared'});
     if (!ob.budTouched[d.n]) k.bud = d.b(a) ? fmIn(d.b(a)) : '';
     k.kids = !!d.kids;
+    if (d.car && !ob.fromState && !(ob.catTouched || {})[d.n] && Object.keys(ob.fix).length) k.on = d.car > 0 ? obCar() : !obCar(); // Auto nur mit Kfz-Fixkosten, sonst Mobilität
   });
-  return Object.entries(ob.cats).filter(([n,k]) => !k.kids || obKids() > 0);
+  return Object.entries(ob.cats).filter(([n,k]) => !k.kids || obKids() > 0 || obHad(n));
 }
 const ownSel = (val, attr) => obAd() > 1 ? `<select ${attr} aria-label="Gehört zu"><option value="shared" ${val==='shared'?'selected':''}>Gemeinsam</option>${[...Array(obAd()).keys()].map(i => `<option value="p${i}" ${val==='p'+i?'selected':''}>${esc(obName(i))}</option>`).join('')}</select>` : '';
 const opt = (key, v, t, d) => `<button type="button" class="obopt ${ob[key]===v?'on':''}" data-obset="${key}" data-v="${v}" aria-pressed="${ob[key]===v}"><b>${t}</b><span>${d}</span></button>`;
@@ -2835,17 +2839,17 @@ function obRender(){
       <div class="obopts">${opt('roll','yes','In den nächsten Monat mitnehmen','Ein Rest erhöht das Budget im Folgemonat, ein Minus verringert es')}${opt('roll','no','Jeder Monat startet neu','Reste kannst du mit einem Tipp in einen Spartopf schieben')}</div>
       <p class="small" style="margin:0">Das gilt für Alltagskategorien wie Lebensmittel. Fixkosten starten immer neu. Pro Kategorie kannst du es später umstellen.</p>`;
   } else if (st === 'inc'){
-    const names = [...OB_INC.filter(n => n !== 'Kindergeld' || obKids() > 0 || ob.inc[n]?.on), ...ob.incExtra];
+    const names = [...OB_INC.filter(n => !KID_INC.includes(n) || obKids() > 0 || obHad(n)), ...ob.incExtra];
     if (obKids() > 0){ const kg = fmIn(KNOWN.kindergeld * obKids()); if (!ob.inc.Kindergeld) ob.inc.Kindergeld = {on:1, amt:[kg,'']};
       else { const v = ob.inc.Kindergeld.amt[0]; if (!v || [1,2,3,4,5,6].some(k => v === fmIn(KNOWN.kindergeld * k))) ob.inc.Kindergeld.amt[0] = kg; } } /* Kindergeld je Kind, Stand Dezember 2026 */
     const sel = names.filter(n => ob.inc[n]?.on);
     h = `<h2 id="obT">Welche Einkommen habt ihr?</h2><p class="lead">Tippe an, was regelmäßig reinkommt. Diese Auswahl erscheint später beim Eintragen. Beträge sind optional und helfen bei Planung und Hochrechnung.</p>
       <div class="chips">${names.map(n => `<button type="button" data-obtog="inc" data-n="${esc(n)}" class="${ob.inc[n]?.on?'on':''}" style="--c:${srcCol(n)}" aria-pressed="${!!ob.inc[n]?.on}"><i></i>${esc(n)}</button>`).join('')}<button type="button" class="add" data-obaddshow="inc">+ Eigene</button></div>
       <div class="obadd" id="obAdd_inc" hidden><input placeholder="z. B. Kleinanzeigen" aria-label="Eigene Einnahmeart" data-obaddin="inc"><button type="button" class="pri" data-obadd="inc">Hinzufügen</button></div>
-      ${sel.length ? `<h3>Wie viel pro Monat? (netto, optional)</h3><div class="obrows">${sel.map(n => [...Array(n === 'Kindergeld' ? 1 : obAd()).keys()].map(i => `<div class="obr"><span class="nm">${esc(n)}${obAd() > 1 && n !== 'Kindergeld' ? ` · ${esc(obName(i))}` : ''}</span><input data-obincamt="${esc(n)}" data-i="${i}" inputmode="decimal" value="${esc(ob.inc[n].amt[i] || '')}" placeholder="€" aria-label="${esc(n)} pro Monat" autocomplete="off"></div>`).join('')).join('')}</div>` : ''}
+      ${sel.length ? `<h3>Wie viel pro Monat? (netto, optional)</h3><div class="obrows">${sel.map(n => [...Array(KID_INC.includes(n) ? 1 : obAd()).keys()].map(i => `<div class="obr"><span class="nm">${esc(n)}${obAd() > 1 && n !== 'Kindergeld' ? ` · ${esc(obName(i))}` : ''}</span><input data-obincamt="${esc(n)}" data-i="${i}" inputmode="decimal" value="${esc(ob.inc[n].amt[i] || '')}" placeholder="€" aria-label="${esc(n)} pro Monat" autocomplete="off"></div>`).join('')).join('')}</div>` : ''}
       ${ob.inc.Gehalt?.on ? `<h3>13. Gehalt</h3><p class="small" style="margin:-4px 0 0">Bekommst du ein 13. Monatsgehalt oder Weihnachtsgeld? Die App rechnet es in die Jahres-Hochrechnung ein und erinnert dich im Monat der Auszahlung.</p><div class="obrows">${[...Array(obAd()).keys()].map(i => { const t = (ob.inc13 = ob.inc13 || [])[i] || (ob.inc13[i] = {on:0, m:10, amt:''}); return `<div class="obr o13"><label class="chk"><input type="checkbox" data-ob13="${i}" data-k="on" ${t.on ? 'checked' : ''}> ${obAd() > 1 ? esc(obName(i)) : 'Ja, ich bekomme eins'}</label>${t.on ? `<div class="sub"><label>im <select data-ob13="${i}" data-k="m">${MONTHS.map((mn, k) => `<option value="${k}" ${+t.m === k ? 'selected' : ''}>${mn}</option>`).join('')}</select></label><label>Betrag <input data-ob13="${i}" data-k="amt" inputmode="decimal" value="${esc(t.amt)}" placeholder="${esc(ob.inc.Gehalt.amt[i] || '€')}" aria-label="Betrag 13. Gehalt" autocomplete="off"></label></div>` : ''}</div>`; }).join('')}</div>` : ''}`;
   } else if (st === 'fix'){
-    const names = [...OB_FIX.filter(f => !f[2] || obKids() > 0).map(f => f[0]), ...ob.fixExtra];
+    const names = [...OB_FIX.filter(f => !f[2] || obKids() > 0 || obHad(f[0])).map(f => f[0]), ...ob.fixExtra];
     const sel = names.filter(n => ob.fix[n]?.on);
     h = `<h2 id="obT">Welche Fixkosten hast du?</h2><p class="lead">Feste Abbuchungen wie Miete oder Strom. Kennst du einen Betrag nicht, lass ihn leer: Beim ersten Eintragen übernimmt die App den Betrag als Budget.</p>
       <div class="chips">${names.map(n => `<button type="button" data-obtog="fix" data-n="${esc(n)}" class="${ob.fix[n]?.on?'on':''}" style="--c:#ff6b5b" aria-pressed="${!!ob.fix[n]?.on}"><i></i>${esc(n)}</button>`).join('')}<button type="button" class="add" data-obaddshow="fix">+ Eigene</button></div>
@@ -2977,7 +2981,7 @@ $('ob').addEventListener('click', e => {
     else if (g === 'fix'){ if (!ob.fixExtra.includes(n) && !OB_FIX.some(f => f[0] === n)) ob.fixExtra.push(n); ob.fix[n] = {on:1, amt:'', per:'m', owner:'shared'}; }
     else { if (!ob.cats[n]) ob.catExtra.push(n); else ob.cats[n].on = true; }
     return obReRender(); }
-  const ct = t.closest('[data-obcat]'); if (ct){ const k = ob.cats[ct.dataset.obcat]; k.on = !k.on; return obReRender(); }
+  const ct = t.closest('[data-obcat]'); if (ct){ const k = ob.cats[ct.dataset.obcat]; k.on = !k.on; (ob.catTouched || (ob.catTouched = {}))[ct.dataset.obcat] = 1; return obReRender(); }
   const sb = t.closest('[data-obsub]'); if (sb){ const x = ob.cats[sb.dataset.obsub].subs[+sb.dataset.j]; x.on = !x.on; return obReRender(); }
   const sa = t.closest('[data-obsubadd]'); if (sa){ const n = sa.dataset.obsubadd, chipsEl = sa.parentElement;
     if (chipsEl.querySelector('input')) return chipsEl.querySelector('input').focus();
@@ -3065,7 +3069,8 @@ function obFromState(st){
     if (k) Object.assign(k, v, {subs: k.subs.map(x => ({n:x.n, on: (c.subs || []).includes(x.n) ? 1 : 0})).concat((c.subs || []).filter(x => !k.subs.some(y => y.n === x)).map(x => ({n:x, on:1})))}); else { ob.catExtra.push(c.name); ob.cats[c.name] = v; }
     ob.budTouched[c.name] = 1; });
   ob.pots = {}; st.pots.forEach(p => ob.pots[p.name] = {on:1, kind:p.kind, atype:p.atype, goal: p.goal ? fmIn(p.goal) : '', rate: p.rate ? fmIn(p.rate) : ''});
-  ob.prefilled = true;
+  ob.prefilled = true; ob.fromState = true; ob.had = {};
+  [ob.cats || {}, ob.fix, ob.inc].forEach(g => Object.entries(g).forEach(([n, v]) => { if (v && v.on) ob.had[n] = 1; }));
 }
 function keepOwn(old, cats, pots, srcs){
   const own = ownEntries(old), mapC = {}, mapP = {};
@@ -3096,11 +3101,11 @@ function obApply(quick, msg, silent){
   const incPlan = [], srcs = [];
   const kidFix = new Set(OB_FIX.filter(f => f[2]).map(f => f[0]));
   const pos = v => Math.max(0, +num(v) || 0);
-  Object.entries(ob.inc).forEach(([name, v]) => { if (!v.on || (name === 'Kindergeld' && !obKids())) return; srcs.push(name);
-    v.amt.slice(0, name === 'Kindergeld' ? 1 : n).forEach((a, i) => { const x = pos(a); if (x > 0){ people[i].income += x; incPlan.push({src:name, by:people[i].id, amt:x}); } }); });
+  Object.entries(ob.inc).forEach(([name, v]) => { if (!v.on || (KID_INC.includes(name) && !obKids() && !obHad(name))) return; srcs.push(name);
+    v.amt.slice(0, KID_INC.includes(name) ? 1 : n).forEach((a, i) => { const x = pos(a); if (x > 0){ people[i].income += x; incPlan.push({src:name, by:people[i].id, amt:x}); } }); });
   if (!srcs.includes('Sonstiges')) srcs.push('Sonstiges');
   const cats = [];
-  Object.entries(ob.fix).forEach(([name, f]) => { if (!f.on || (kidFix.has(name) && !obKids())) return; const b = pos(f.amt);
+  Object.entries(ob.fix).forEach(([name, f]) => { if (!f.on || (kidFix.has(name) && !obKids() && !obHad(name))) return; const b = pos(f.amt);
     cats.push({id:uid(), name, per:f.per || 'm', budget:b, fix: f.per !== 'y', roll:false, months:null, owner:pid(f.owner), color:PAL[cats.length % PAL.length]}); });
   { const ab = Object.entries(ob.abos).filter(([,a]) => a.on);
     if (ab.length) cats.push({id:uid(), name:'Abos', per:'m', budget:Math.round(sum(ab, ([,a]) => pos(a.amt) / (a.per === 'y' ? 12 : 1)) * 100) / 100, fix:true, roll:false, months:null, owner:'shared', color:'#8b5cf6', subs:ab.map(([n]) => n)});}
@@ -3445,7 +3450,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-31b', date:'31. Dezember 2026', items:[
+const NEWS = {v:'2026-12-31c', date:'31. Dezember 2026', items:[
+  ['🏠','Passend zu dir','Die Einrichtung schlägt nur vor, was zu deinem Haushalt passt: Kindergeld, Elterngeld, Kita und Kinder nur mit Kindern, „Auto“ nur mit Kfz-Kosten, sonst „Mobilität“. Was du schon eingetragen hast, bleibt immer.'],
   ['🚗','Bekannte Beträge','Die App kennt jetzt Rundfunkbeitrag, Kindergeld, BahnCard und ADAC und rechnet die Kfz-Steuer aus Hubraum und CO₂ aus. Das geht in der Einrichtung und später über den Stern unter „Nachtragen“.'],
   ['➕','Bequem nachtragen','Abos trägst du jetzt unter Budgets mit „Abo“ ein: Anbieter antippen, Tarif wählen, fertig. Und über den Stern oben öffnest du einzelne Schritte der Einrichtung, z. B. Fixkosten oder Spartöpfe, ohne alles neu einzurichten.'],
   ['🐷','Sparschweinderl und mehr Hummi','Das Sparschweinderl passt jetzt auf deine Spartöpfe auf, und Hummi schaut bei Buchungen und Schulden vorbei. Antippen lohnt sich. Und bei roten Zahlen erinnert Hummi daran, wer hier rot sein darf. Rutscht dein Kontostand ins Minus, schmollt Timmy.'],
