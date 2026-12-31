@@ -301,7 +301,7 @@ details.inner[open]>summary{margin-bottom:10px}
 #v-budgets .env .legend li.tot{grid-column:1/-1}
 #v-budgets .env .stack{margin:10px 0}
 @media(max-width:360px){.hb{padding:0 10px}}
-.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 16px}
+.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 16px}
 .qa button{display:grid;justify-items:center;gap:2px;min-height:64px;border-radius:16px;font-size:14px;font-weight:600;padding:8px 4px}
 .qa button span{font-size:20px;line-height:1}
 #v-budgets .env{margin:6px 0 16px}
@@ -318,6 +318,9 @@ details.inner[open]>summary{margin-bottom:10px}
 @media(max-width:370px){.bal .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nsbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--sh1)}
 .nsstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.morelist{display:grid;gap:8px;margin:4px 0}.morelist button{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:56px;box-shadow:none}.morelist span{grid-row:1/3;font-size:22px;text-align:center}.morelist b{font-size:15px}.morelist i{font-style:normal;font-size:12.5px;color:var(--mute)}
+.kv{list-style:none;padding:0;margin:0}.kv li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.kv li b{font-weight:700;white-space:nowrap}
+#aboPick{margin:0 0 4px}
 .tarifs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;width:100%}.tarifs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}.tarifs button b{font-weight:700}.tarifs button.on{border-color:#f2b632;background:color-mix(in srgb,#f2b632 22%,var(--card))}.tarifs .small{flex-basis:100%;opacity:.7}
 .trtabs{margin-bottom:10px}.trtabs button.on{color:var(--ink)}
 #trend svg{display:block;width:100%;height:auto;overflow:visible}#trend svg text{font-family:inherit}
@@ -633,7 +636,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div class="ktip" id="tip-budgets" hidden></div>
   <div class="qa">
     <button type="button" class="pri" id="addCat"><span aria-hidden="true">+</span>Kategorie</button>
-    <button type="button" class="yel" id="openImp"><span aria-hidden="true">⤓</span>Excel-Import</button>
+    <button type="button" class="pri" id="addAbo"><span aria-hidden="true">↻</span>Abo</button>
+    <button type="button" class="yel" id="openImp"><span aria-hidden="true">⤓</span>Excel</button>
   </div>
   <div id="catList"></div>
   <div class="env">
@@ -756,6 +760,42 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <label>Aktueller Wert laut Depot oder Konto (€)<input id="valAmt" inputmode="decimal" required autocomplete="off"></label>
     <label>Stand vom<input id="valDate" type="date" required></label>
     <button class="pri" type="submit">Speichern</button>
+  </form>
+</div>
+
+<div class="sheet" id="sMore" role="dialog" aria-modal="true" aria-labelledby="sMoreT">
+  <form onsubmit="return false">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="row"><h2 id="sMoreT" style="margin:0">Nachtragen</h2><button type="button" class="ghost" data-close>Schließen</button></div>
+  <p class="small" style="margin:0">Öffnet nur diesen Schritt der Einrichtung, mit deinen bisherigen Angaben. Buchungen und alles andere bleiben, wie sie sind.</p>
+  <div class="morelist">
+    <button type="button" data-more="abo"><span>↻</span><b>Abos</b><i>Netflix, Spotify, Prime …</i></button>
+    <button type="button" data-more="fix"><span>🏠</span><b>Fixkosten</b><i>Miete, Versicherungen, Verträge</i></button>
+    <button type="button" data-more="inc"><span>💶</span><b>Einkommen</b><i>Gehalt, 13. Gehalt, Nebenjob</i></button>
+    <button type="button" data-more="cats"><span>🛒</span><b>Ausgaben-Kategorien</b><i>Lebensmittel, Essen gehen …</i></button>
+    <button type="button" data-more="pots"><span>🐷</span><b>Spartöpfe</b><i>Urlaub, Auto, Geschenke</i></button>
+    <button type="button" data-more="invest"><span>📈</span><b>Geldanlagen</b><i>ETF, Tagesgeld, Altersvorsorge</i></button>
+    <button type="button" data-more="debts"><span>🤝</span><b>Schulden</b><i>Geliehen oder verliehen</i></button>
+    <button type="button" data-more="start"><span>📅</span><b>Startmonat und Kontostand</b><i>Ab wann die App rechnet</i></button>
+    <button type="button" data-more="hh"><span>👥</span><b>Haushalt</b><i>Allein, mit Partner, Familie</i></button>
+  </div>
+  <button type="button" class="ghost" data-more="all" style="margin-top:6px">Alles noch einmal einrichten</button>
+  </form>
+</div>
+
+<div class="sheet" id="sAbo" role="dialog" aria-modal="true" aria-labelledby="sAboT">
+  <form id="fAbo">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="row"><h2 id="sAboT" style="margin:0">Abo hinzufügen</h2><button type="button" class="ghost" data-close>Abbrechen</button></div>
+    <div class="chips" id="aboPick"></div>
+    <label>Anbieter<input id="aboName" required autocomplete="off" placeholder="z. B. Netflix"></label>
+    <div id="aboTarif"></div>
+    <div class="f2"><label>Betrag (€)<input id="aboAmt" inputmode="decimal" required autocomplete="off"></label>
+    <label>Rhythmus<select id="aboPer"><option value="m">monatlich</option><option value="y">jährlich</option></select></label></div>
+    <label>Nächste Abbuchung<input id="aboDate" type="date" required></label>
+    <p class="small" style="margin:0">Die App bucht das Abo dann automatisch. Liegt das Datum schon in diesem Monat, steht es sofort in deinen Buchungen.</p>
+    <button class="pri" type="submit">Abo speichern</button>
+    <div id="aboHave"></div>
   </form>
 </div>
 
@@ -2158,7 +2198,7 @@ function potCard(p){
 }
 
 // Sheets
-const open = id => { $(id).classList.add('on'); setTimeout(() => $(id).querySelector('input:not([type=checkbox]),select')?.focus({preventScroll:true}), 50); };
+const open = (id, nofocus) => { $(id).classList.add('on'); if (!nofocus) setTimeout(() => $(id).querySelector('input:not([type=checkbox]),select')?.focus({preventScroll:true}), 50); };
 const close = id => $(id).classList.remove('on');
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) close(s.id); }));
 addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.sheet.on').forEach(s => close(s.id)); });
@@ -2745,6 +2785,7 @@ function obRender(){
   $('obDots').style.visibility = ob.step ? '' : 'hidden';
   $('obBack').style.visibility = ob.step ? '' : 'hidden';
   $('obAlt').hidden = true; $('obNext').textContent = 'Weiter';
+  if (ob.only){ $('obDots').style.visibility = 'hidden'; $('obBack').style.visibility = 'hidden'; }
   let h = '';
   if (st === 'welcome'){
     h = `<div class="obhero"><div class="logo kk" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32 33) scale(2.15) translate(-83 -38)"><circle cx="75.5" cy="46.5" r="2.4" fill="#86c27a"/><circle cx="87.5" cy="46.5" r="2.4" fill="#86c27a"/><path d="M71.8 40.5 l-2 .8" stroke="#86c27a" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="81" cy="40" rx="9.5" ry="7.5" fill="#5f9e6c"/><path d="M74 39 l4 -4 h6 l4 4 -4 4 h-6z" fill="none" stroke="#7fbf86" stroke-width="1.1"/><path d="M72.5 42.5 q8.5 4 17 0" stroke="#d6e8c9" stroke-width=".8" stroke-dasharray="1.4 1.2" fill="none"/><circle cx="92" cy="40.5" r="4.6" fill="#a2d48e"/><path d="M89.8 39.6 q1 .8 2 0 M92.8 39.5 q1 .8 2 0" stroke="#1e2a4f" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M90.6 42.4 q1.6 1.1 3.2 0" stroke="#1e2a4f" stroke-width=".9" fill="none" stroke-linecap="round"/><circle cx="81" cy="28.6" r="3.4" fill="#e0a100"/><circle cx="81" cy="28.6" r="2.6" fill="#ffcf3f"/><text x="81" y="30.1" font-size="4" text-anchor="middle" font-weight="800" fill="#a87400" font-family="Arial,sans-serif">€</text></g></svg>
@@ -2875,7 +2916,7 @@ function obRender(){
 }
 const OBD = KEY + '.obDraft';
 let obDraftT = null;
-function obDraftSave(now){ if (!ob || $('ob').hidden) return; clearTimeout(obDraftT);
+function obDraftSave(now){ if (!ob || ob.only || $('ob').hidden) return; clearTimeout(obDraftT);
   const doIt = () => { const j = JSON.stringify({ob, at:Date.now()}); try { store?.setItem(OBD, j); } catch {}
     if (SYNC.db && SYNC.uid && SYNC.ready) SYNC.db.doc('data/users/' + SYNC.uid + '/obdraft').set({k:'obdraft', j, ts:Date.now()}).catch(() => {}); };
   now ? doIt() : (obDraftT = setTimeout(doIt, 400)); }
@@ -2887,7 +2928,7 @@ let obAuto = false, obTouched = false;
 function obOpen(fresh){ obAuto = fresh === undefined; obTouched = false; if (fresh !== true){ let d = null; try { d = obDraftLoad(store?.getItem(OBD)); } catch {} if (d) return obRestore(d); }
   obInit(); if (fresh !== true && S && !S.sample && !S.fresh) try { obFromState(S); } catch(e){ obInit(); } obRender(); $('ob').hidden = false; document.body.style.overflow = 'hidden'; setTimeout(() => $('obNext').focus({preventScroll:true}), 50); }
 function obHide(done){ if (!done) obDraftSave(true); else clearTimeout(obDraftT); $('ob').hidden = true; document.body.style.overflow = ''; try { store?.setItem(KEY + '.ob', '1'); } catch {} }
-const _obRender = obRender; obRender = function(){ _obRender(); obDraftSave(); };
+const _obRender = obRender; obRender = function(){ _obRender(); if (ob.only){ $('obNext').textContent = 'Übernehmen'; $('obAlt').hidden = true; return; } obDraftSave(); };
 const obReRender = () => { const y = $('obBody').scrollTop; obRender(); $('obBody').scrollTop = y; };
 $('ob').addEventListener('click', e => {
   const t = e.target;
@@ -2941,7 +2982,7 @@ $('ob').addEventListener('input', e => { const i = e.target;
 });
 $('ob').addEventListener('change', e => { if (e.target.tagName === 'SELECT') e.target.dispatchEvent(new Event('input', {bubbles:true})); });
 $('obBack').onclick = () => { if (ob.step > 0){ ob.step--; obRender(); } };
-$('obClose').onclick = () => obHide();
+$('obClose').onclick = () => obHide(!!ob?.only);
 $('obAlt').onclick = () => { const st = OB_STEPS[ob.step];
   if (st === 'welcome'){ obHide(); return; } // Demo ansehen
   if (st === 'pots') Object.values(ob.pots).forEach(q => { if (q.kind !== 'anlage') q.on = false; });
@@ -2951,6 +2992,7 @@ $('obAlt').onclick = () => { const st = OB_STEPS[ob.step];
   if (st === 'debts') ob.debts = [];
   ob.step++; obRender(); };
 $('obNext').onclick = () => {
+  if (ob.only) return obApply(true, 'Gespeichert.');
   if (OB_STEPS[ob.step] !== 'done'){ ob.step++; obRender(); return; }
   const hasOwn = !S.sample && !S.fresh && (S.exp.length || S.inc.length || S.cats.length);
   if (hasOwn) ask('Neu einrichten?', 'Kategorien, Töpfe und Daueraufträge werden neu angelegt. Deine Buchungen bleiben erhalten und werden den passenden Kategorien zugeordnet.', 'Einrichten', () => obApply());
@@ -2975,7 +3017,9 @@ function reMerge(old, n){
   const catN = id => { const oc = old.cats.find(c => c.id === id); return oc ? n.cats.find(c => lc(c.name) === lc(oc.name))?.id : undefined; };
   const potN = id => { const op = old.pots.find(p => p.id === id); return op ? n.pots.find(p => lc(p.name) === lc(op.name))?.id : undefined; };
   const fromSetup = r => (r.mode === 'auto' && r.day === 1 && r.from === old.startYM) || r.note === '13. Gehalt';
-  old.rec.filter(r => !fromSetup(r)).forEach(r => { const x = {...r, done:[...(r.done || [])]}; if (r.cat) x.cat = catN(r.cat); if (r.pot) x.pot = potN(r.pot); if (r.by) x.by = pidMap[r.by] || r.by; if (r.kind === 'out' && !x.cat && !x.pot) return; n.rec.push(x); });
+  const setupRec = n.rec.slice();
+  old.rec.filter(r => !fromSetup(r)).forEach(r => { const x = {...r, done:[...(r.done || [])]}; if (r.cat) x.cat = catN(r.cat); if (r.pot) x.pot = potN(r.pot); if (r.by) x.by = pidMap[r.by] || r.by; if (r.kind === 'out' && !x.cat && !x.pot) return; n.rec.push(x);
+    if (x.kind === 'out') setupRec.filter(q => q.kind === 'out' && lc(q.note) === lc(x.note) && (q.cat || '') === (x.cat || '')).forEach(q => n.rec.splice(n.rec.indexOf(q), 1)); /* eigener Dauerauftrag ersetzt den gleichen aus der Einrichtung */ });
   const match = or => n.rec.find(r => r.kind === or.kind && (or.kind === 'in' ? r.src === or.src && r.by === (pidMap[or.by] || or.by) : lc(r.note) === lc(or.note) && (r.cat || '') === (catN(or.cat) || '')));
   [...n.kept.exp, ...n.kept.inc].forEach(x => { const or = x._r && old.rec.find(r => r.id === x._r); delete x._r; if (!or) return; const nr = match(or); if (!nr) return;
     x.rec = nr.id; delete x.own; const ym = x.date.slice(0,7); if (!nr.done.includes(ym)) nr.done.push(ym); });
@@ -2993,7 +3037,7 @@ function obFromState(st){
   const fixN = new Set(OB_FIX.map(f => f[0]));
   ob.fix = {}; st.cats.filter(c => c.name !== 'Abos' && (c.fix || (c.per === 'y' && fixN.has(c.name)))).forEach(c => ob.fix[c.name] = {on:1, amt: c.budget ? fmIn(c.budget) : '', per:c.per, owner:pi(c.owner)});
   ob.abos = {}; const ac = st.cats.find(c => c.name === 'Abos');
-  (ac?.subs || []).forEach(n => { const r = st.rec.find(q => q.kind === 'out' && q.cat === ac.id && q.note === n); ob.abos[n] = {on:1, amt: r ? fmIn(r.amt) : '', per: r ? 'm' : (OB_ABOS.find(f => f[0] === n) || [0,'m'])[1]}; });
+  (ac?.subs || []).forEach(n => { const r = st.rec.find(q => q.kind === 'out' && q.cat === ac.id && q.note === n); ob.abos[n] = {on:1, amt: r ? fmIn(r.amt) : '', per: r ? (r.every === 12 ? 'y' : 'm') : (OB_ABOS.find(f => f[0] === n) || [0,'m'])[1]}; });
   ob.cats = null; obCats(); Object.values(ob.cats).forEach(k => k.on = false);
   st.cats.filter(c => c.name !== 'Abos' && !ob.fix[c.name]).forEach(c => { const k = ob.cats[c.name]; const v = {on:true, subs:(c.subs || []).map(x => ({n:x, on:1})), bud: c.budget ? fmIn(c.budget) : '', owner:pi(c.owner), kids:false};
     if (k) Object.assign(k, v, {subs: k.subs.map(x => ({n:x.n, on: (c.subs || []).includes(x.n) ? 1 : 0})).concat((c.subs || []).filter(x => !k.subs.some(y => y.n === x)).map(x => ({n:x, on:1})))}); else { ob.catExtra.push(c.name); ob.cats[c.name] = v; }
@@ -3054,16 +3098,20 @@ function obApply(quick, msg, silent){
   const old = S;
   const kept = keepOwn(old, cats, pots, srcs);
   if (!old.sample && !old.fresh) reMerge(old, {cats, pots, rec, debts, kept, people});
+  if (ob.only && !old.sample && !old.fresh){ const cur = today().slice(0,7), lc = x => (x || '').toLowerCase(); /* beim Nachtragen starten neue Daueraufträge im laufenden Monat, nicht rückwirkend */
+    rec.forEach(r => { if (!old.rec.some(o => o.kind === r.kind && lc(o.note) === lc(r.note) && (o.src || '') === (r.src || '')) && r.from < cur) r.from = cur; }); }
   else [...kept.exp, ...kept.inc].forEach(x => delete x._r);
   const keptN = kept.exp.filter(x => x.own).length + kept.inc.filter(x => x.own).length;
   S = migrate({v:1, sample:false, people, settle:[], debts, rec, cats, exp:kept.exp, inc:kept.inc, pots, srcs, incPlan, startYM:ob.startYM, startBal: ob.startMode === 'carry' ? (+num(ob.startAmt) || 0) : 0 /* Übertrag darf negativ sein (Dispo) */, rollDefault: ob.roll === 'yes', kids:obKids()});
   const [sy, sm] = ob.startYM.split('-').map(Number); cur = new Date(sy, sm - 1, 1); who = 'all';
   if (!silent) obDraftClear(); setTimeout(newsCheck, 600); // Neuigkeiten-Karte bleibt, bis sie mit × weggeklickt wird
-  applyAuto(); applyRec(); if (!silent){ obHide(true); location.hash = 'uebersicht'; } commit();
-  if (!silent){ const kn = keptN; toast((msg || (quick ? 'Los geht’s! Die Einrichtung holst du oben über den Stern nach.' : 'Dein Budget ist eingerichtet.')) + (kn ? (kn === 1 ? ' Deine Buchung ist übernommen.' : ' Deine ' + kn + ' Buchungen sind übernommen.') : ''), () => { S = old; commit(); }); }
+  const only = ob && ob.only; applyAuto(); applyRec(); if (!silent){ obHide(true); if (!only) location.hash = 'uebersicht'; } commit();
+  if (!silent){ const kn = only ? 0 : keptN; toast((msg || (quick ? 'Los geht’s! Die Einrichtung holst du oben über den Stern nach.' : 'Dein Budget ist eingerichtet.')) + (kn ? (kn === 1 ? ' Deine Buchung ist übernommen.' : ' Deine ' + kn + ' Buchungen sind übernommen.') : ''), () => { S = old; commit(); }); }
   ideaHold = Date.now() + 4000; if (!quick) setTimeout(tourStart, 450);
 }
-$('obCtaBtn').onclick = obOpen; $('obStart').onclick = obOpen; $('hSetup').onclick = obOpen;
+$('obCtaBtn').onclick = obOpen; $('obStart').onclick = obOpen; $('hSetup').onclick = e => { if (S.sample || S.fresh || !S.cats.length) return obOpen(e); open('sMore', true); };
+function obStep(name){ obAuto = false; obTouched = true; obInit(); try { obFromState(S); } catch(e){ return obOpen(true); } ob.step = OB_STEPS.indexOf(name); ob.only = name; obRender(); $('ob').hidden = false; document.body.style.overflow = 'hidden'; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; const k = b.dataset.more; close('sMore'); if (k === 'abo') return openAbo(); if (k === 'all') return obOpen(e); obStep(k); });
 
 // ---------- Tour ----------
 const TOUR = [
@@ -3292,6 +3340,41 @@ function editVal(id){ valId = id; const p = potBy(id); if (!p) return;
   $('valAmt').value = p.value ? fmIn(p.value.amt) : ''; $('valDate').value = p.value?.date || today(); open('sVal'); }
 $('fVal').onsubmit = e => { e.preventDefault(); const p = potBy(valId), a = num($('valAmt').value); if (!p || !(a >= 0)) return; const old = snap(); p.value = {amt:a, date:$('valDate').value || today()}; close('sVal'); commit(); toast('Wert gespeichert', undoTo(old)); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-pval]'); if (b) editVal(b.dataset.pval); });
+
+// Abos schnell eintragen, wie in der Einrichtung
+const aboCat = () => S.cats.find(c => c.name === 'Abos');
+const aboRec = n => { const ac = aboCat(); return ac && S.rec.find(r => r.kind === 'out' && r.cat === ac.id && (r.note || '').toLowerCase() === n.toLowerCase()); };
+const aboKey = n => n === 'Apple One / iCloud' ? 'apple one' : n === 'Hörbücher' ? 'audible' : n === 'Software / Office' ? 'microsoft' : n;
+let aboT = null;
+function aboDraw(){
+  const ac = aboCat(), have = (ac?.subs || []).map(x => x.toLowerCase()), n = $('aboName').value.trim();
+  $('aboPick').innerHTML = OB_ABOS.filter(([a]) => !have.includes(a.toLowerCase())).map(([a]) => `<button type="button" data-abopick="${esc(a)}" class="${a === n ? 'on' : ''}" style="--c:#8b5cf6"><i></i>${esc(a)}</button>`).join('');
+  aboT = tarifFor(aboKey(n)); $('aboTarif').innerHTML = tarifChips(aboT, $('aboTarif').dataset.cur || '', 'data-abot');
+  const list = (ac?.subs || []).map(x => { const r = aboRec(x); return `<li><span>${esc(x)}</span><b>${r ? fm(r.amt) + (r.every === 12 ? ' im Jahr' : ' im Monat') : '–'}</b></li>`; }).join('');
+  $('aboHave').innerHTML = list ? `<h3 style="margin:14px 0 6px">Deine Abos</h3><ul class="kv">${list}</ul>` : '';
+}
+function openAbo(){ if (S.sample){ toast('Lade zuerst deine eigenen Daten, z. B. über „Einrichten“.'); return; }
+  $('aboName').value = ''; $('aboAmt').value = ''; $('aboPer').value = 'm'; $('aboDate').value = today(); $('aboTarif').dataset.cur = ''; aboDraw(); open('sAbo', true); }
+$('addAbo').onclick = openAbo;
+$('aboName').addEventListener('input', () => { $('aboTarif').dataset.cur = ''; aboDraw(); });
+$('fAbo').addEventListener('click', e => {
+  const pk = e.target.closest('[data-abopick]'); if (pk){ const n = pk.dataset.abopick; $('aboName').value = n; $('aboPer').value = (OB_ABOS.find(f => f[0] === n) || [0,'m'])[1]; $('aboTarif').dataset.cur = ''; aboDraw(); return; }
+  const tb = e.target.closest('[data-abot]'); if (tb && aboT){ const [l, a, per] = aboT.list[+tb.dataset.abot]; $('aboAmt').value = fmIn(a); $('aboPer').value = per === 'y' ? 'y' : 'm'; $('aboTarif').dataset.cur = l; aboDraw(); }
+  if (pk && !aboT) setTimeout(() => $('aboAmt').focus(), 0);
+});
+$('fAbo').onsubmit = e => { e.preventDefault();
+  const n = $('aboName').value.trim(), a = num($('aboAmt').value), per = $('aboPer').value, d = $('aboDate').value || today();
+  if (!n || !(a > 0)) return;
+  const old = snap(); let ac = aboCat();
+  if (!ac){ ac = {id:uid(), name:'Abos', per:'m', budget:0, fix:true, roll:false, months:null, owner:'shared', color:'#8b5cf6', subs:[]}; S.cats.push(ac); }
+  ac.subs = ac.subs || []; const mon = v => per === 'y' ? v / 12 : v, r = aboRec(n);
+  if (r){ ac.budget = Math.max(0, Math.round(((ac.budget || 0) - (r.every === 12 ? r.amt / 12 : r.amt) + mon(a)) * 100) / 100); r.amt = a; r.every = per === 'y' ? 12 : 1; }
+  else {
+    if (!ac.subs.some(x => x.toLowerCase() === n.toLowerCase())) ac.subs.push(n);
+    ac.budget = Math.round(((ac.budget || 0) + mon(a)) * 100) / 100;
+    S.rec.push({id:uid(), kind:'out', amt:a, day:Math.min(28, +d.slice(8,10) || 1), every: per === 'y' ? 12 : 1, from:d.slice(0,7), mode:'auto', note:n, cat:ac.id, done:[]});
+  }
+  applyRec(); close('sAbo'); commit(); toast(n + (r ? ' aktualisiert' : ' eingetragen'), undoTo(old)); };
 const potGain = p => p.value ? {v:p.value.amt, g:p.value.amt - potBal(p), r: potBal(p) > 0 ? (p.value.amt - potBal(p)) / potBal(p) : 0} : null;
 
 const WISH = [
@@ -3316,7 +3399,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-30s', date:'30. Dezember 2026', items:[
+const NEWS = {v:'2026-12-31a', date:'31. Dezember 2026', items:[
+  ['➕','Bequem nachtragen','Abos trägst du jetzt unter Budgets mit „Abo“ ein: Anbieter antippen, Tarif wählen, fertig. Und über den Stern oben öffnest du einzelne Schritte der Einrichtung, z. B. Fixkosten oder Spartöpfe, ohne alles neu einzurichten.'],
   ['🐷','Sparschweinderl und mehr Hummi','Das Sparschweinderl passt jetzt auf deine Spartöpfe auf, und Hummi schaut bei Buchungen und Schulden vorbei. Antippen lohnt sich. Und bei roten Zahlen erinnert Hummi daran, wer hier rot sein darf. Rutscht dein Kontostand ins Minus, schmollt Timmy.'],
   ['🏷️','Abo-Tarife','Bei bekannten Abos wie Netflix, Spotify oder Prime schlägt die App die aktuellen Tarife mit Preis vor, in der Einrichtung und beim Eintragen. Ein Tipp genügt.'],
   ['📈','Verlauf','Neu auf der Übersicht: Einnahmen und Ausgaben der letzten Monate und dein Kontostand mit Prognose bis Jahresende.'],
