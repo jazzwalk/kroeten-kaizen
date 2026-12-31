@@ -2840,14 +2840,15 @@ const FG_ABO = ['Serien & Filme','Musik & Podcasts','Gaming','Cloud-Dienste','Pr
 const FG_EV = {'monatlich':1, 'vierteljaehrlich':3, 'vierteljährlich':3, 'halbjaehrlich':6, 'halbjährlich':6, 'jaehrlich':12, 'jährlich':12, 'zweiwoechentlich':0.5, 'zweiwöchentlich':0.5};
 function fgRecs(){ const g = {}, ex = FG.ex || FG.last, now = today().slice(0, 7), start = S.startYM && S.startYM > now ? S.startYM : now;
   FG.list.forEach(x => { if (!x.vid || x.tr || (x.cur && x.cur !== 'EUR') || /^original$/i.test(x.split)) return; (g[x.vid] = g[x.vid] || []).push(x); });
-  const out = []; let ended = 0;
-  Object.entries(g).forEach(([vid, L]) => { L.sort((a, b) => a.date.localeCompare(b.date)); const last = L[L.length - 1], ev0 = FG_EV[last.turn] || 1;
+  const out = [], used = new Set(); let ended = 0;
+  Object.entries(g).sort((a, b) => b[1].length - a[1].length).forEach(([vid, L]) => { L.sort((a, b) => a.date.localeCompare(b.date)); const last = L[L.length - 1], ev0 = FG_EV[last.turn] || 1;
     const every = ev0 < 1 ? 1 : ev0, amt = Math.round(Math.abs(last.amt) * (ev0 < 1 ? 26 / 12 : 1) * 100) / 100;
     if (ymDiff(last.date.slice(0, 7), ex.slice(0, 7)) > every + 1){ ended++; return; }
     let from = ymAdd(last.date.slice(0, 7), every); while (from < start) from = ymAdd(from, every);
     const kind = last.amt > 0 ? 'in' : 'out', name = fgScrub(last.who) || fgDe(last.sub) || 'Vertrag', type = kind === 'in' ? 'in' : FG_ABO.includes(last.sub) ? 'abo' : 'fix';
     const src0 = kind === 'in' ? (FG_SRC[last.sub] || (last.main === 'Einnahmen' ? 'Sonstiges' : 'Erstattung')) : '';
-    const nn = fgNorm(name), have = (kind === 'in' && src0 !== 'Sonstiges' && S.rec.find(r => r.kind === 'in' && r.src === src0)) || S.rec.find(r => r.kind === kind && ((r.note && fgNorm(r.note).length >= 4 && (nn.includes(fgNorm(r.note)) || fgNorm(r.note).includes(nn))) || (Math.abs(r.amt - amt) <= Math.max(1, amt * 0.03) && (r.every || 1) === every)));
+    const nn = fgNorm(name), have = (kind === 'in' && src0 !== 'Sonstiges' && S.rec.find(r => !used.has(r.id) && r.kind === 'in' && r.src === src0)) || S.rec.find(r => !used.has(r.id) && r.kind === kind && ((r.note && fgNorm(r.note).length >= 4 && (nn.includes(fgNorm(r.note)) || fgNorm(r.note).includes(nn))) || (Math.abs(r.amt - amt) <= Math.max(1, amt * 0.03) && (r.every || 1) === every)));
+    if (have) used.add(have.id);
     out.push({key:vid.slice(0, 12), name, kind, type, amt, every, day:+last.date.slice(8, 10), from, main:last.main, sub:last.sub, n:L.length, have, src: kind === 'in' ? (FG_SRC[last.sub] || (last.main === 'Einnahmen' ? 'Sonstiges' : 'Erstattung')) : ''}); });
   return {out:out.sort((a, b) => (a.type > b.type ? 1 : a.type < b.type ? -1 : b.amt / b.every - a.amt / a.every)), ended}; }
 function fgRecDraw(){ const {out, ended} = fgRecs(); FG.recs = out;
@@ -2904,7 +2905,7 @@ $('fgGo').onclick = () => { if (!FG?.take?.length) return;
   Object.entries(FG.bud).forEach(([id, v]) => { const c = catBy(id); if (c && v){ bud[id] = c.budget || 0; c.budget = v; } });
   S.imports = [...(S.imports || []).filter(fgAlive), {id:imp, file:FG.file, at:new Date().toISOString(), n:ne + ni, bud}];
   const lastYM = FG.take.map(x => x.date).sort().pop().slice(0, 7);
-  commit(); FG.bud = {}; fgDraw(); close('sImp'); fgShow(lastYM); toast(ne + ' Ausgaben und ' + ni + ' Einnahmen übernommen, hier der ' + MONTHS[+lastYM.slice(5, 7) - 1], undoTo(old)); };
+  SYNC.note = !!SYNC.db; commit(); FG.bud = {}; fgDraw(); close('sImp'); fgShow(lastYM); toast(ne + ' Ausgaben und ' + ni + ' Einnahmen übernommen, hier der ' + MONTHS[+lastYM.slice(5, 7) - 1], undoTo(old)); };
 function fgShow(ym){ const [y, m] = ym.split('-').map(Number); cur = new Date(y, m - 1, 1); jumpedFor = S.startYM; if (location.hash !== '#ausgaben') location.hash = 'ausgaben'; render(); }
 $('fgBody').addEventListener('click', e => { const b = e.target.closest('[data-fgshow]'); if (b){ close('sImp'); fgShow(b.dataset.fgshow); } });
 $('fgHist').addEventListener('click', e => { const b = e.target.closest('[data-fgundo]'); if (!b) return; const m = (S.imports || []).find(q => q.id === b.dataset.fgundo); if (!m) return;
@@ -3513,11 +3514,12 @@ function syncRemote(docs){
     const rts = remote?._ts || 0, lts = S._ts || 0;
     const dk = o => Object.keys(o).filter(k => /^(meta|y\d{4}(-\d+)?)$/.test(k)), echo = !first && dk(docs).every(k => SYNC.pushed[k] === docs[k]) && dk(SYNC.pushed).every(k => k in docs);
     if (echo){ /* eigene Speicherung kommt zurück: nichts tun */ }
-    else if (remote && valid(remote) && !(SYNC.myTs && rts === SYNC.myTs) && (rts >= lts || ((S.sample || S.fresh) && !remote.sample))){
+    // gleicher Stand-Zeitpunkt, aber anderer Inhalt: Das letzte Speichern ist nur zum Teil angekommen, also gilt dieses Gerät
+    else if (remote && valid(remote) && !(SYNC.myTs && rts === SYNC.myTs) && (rts > lts || ((S.sample || S.fresh) && !remote.sample) || (rts === lts && !lts))){
       const same = JSON.stringify(remote) === JSON.stringify(S);
       SYNC.pushed = {...docs};
       if (!same){ S = migrate(remote); save(true); if (!$('ob').hidden && ob && obAuto && !obTouched && !remote.fresh && !remote.sample) obHide(); /* nur die automatisch geöffnete, unberührte Einrichtung */ render(); if (!first) toast('Von einem anderen Gerät aktualisiert'); }
-    } else { SYNC.pushed = {...docs}; if (lts > rts) syncPush(true); }
+    } else { SYNC.pushed = {...docs}; if (lts > rts || (lts === rts && remote && JSON.stringify(remote) !== JSON.stringify(S))) syncPush(true); }
   } else if (!S.sample && !S.fresh){ SYNC.pushed = {}; syncPush(true); }
   SYNC.last = SYNC.last || new Date(); syncSet('cloud');
   if (first && docs.obdraft && (S.sample || S.fresh)){ const d = obDraftLoad(docs.obdraft); let ld = null; try { ld = obDraftLoad(store?.getItem(OBD)); } catch {}
@@ -3531,8 +3533,12 @@ async function syncDo(){
   try {
     for (const k of [...Object.keys(docs).filter(k => k !== 'meta'), 'meta']) if (SYNC.pushed[k] !== docs[k]){ await SYNC.db.doc('data/users/' + SYNC.uid + '/' + k).set({k, j:docs[k], ts:SYNC.myTs}); SYNC.pushed[k] = docs[k]; }
     for (const k of Object.keys(SYNC.pushed)) if (/^(meta|y\d{4}(-\d+)?)$/.test(k) && !(k in docs)){ await SYNC.db.doc('data/users/' + SYNC.uid + '/' + k).delete(); delete SYNC.pushed[k]; }
-    SYNC.last = new Date(); syncSet('cloud');
-  } catch(e){ syncSet('error'); }
+    SYNC.last = new Date(); syncSet('cloud'); SYNC.fails = 0;
+    if (SYNC.note){ SYNC.note = false; toast('Im Claude-Konto gespeichert ✓'); }
+  } catch(e){ const why = (e && (e.code || e.message)) || String(e); SYNC.fails = (SYNC.fails || 0) + 1;
+    syncSet('error', 'Speichern im Claude-Konto ist fehlgeschlagen (' + why + '). Deine Daten sind auf diesem Gerät gesichert, die App versucht es weiter.');
+    if (SYNC.fails === 1 || SYNC.note){ SYNC.note = false; toast('Speichern im Konto fehlgeschlagen: ' + why + '. Auf diesem Gerät ist alles da, ich versuche es gleich noch einmal.'); }
+    if (SYNC.fails < 6){ clearTimeout(SYNC.retry); SYNC.retry = setTimeout(() => syncPush(true), 15000 * SYNC.fails); } }
   SYNC.busy = false; if (SYNC.again){ SYNC.again = false; syncDo(); }
 }
 
@@ -4011,7 +4017,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-91c53d97dc', STAND = '31.12.2026, 14:10 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-d21e1757f5', STAND = '31.12.2026, 14:58 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
