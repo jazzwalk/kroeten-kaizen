@@ -3709,6 +3709,35 @@ if (window.claude?.use) ideasInit(); else ideasMsg('Die Ideenliste gibt es nur i
 setTimeout(ideaHighlight, 1200);
 }
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script>
+<script>
+/* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
+(() => {
+  const BUILD = 'kroeten-dfd0660803', STAND = '31.12.2026, 11:15 Uhr', TRIED = 'kroeten.update';
+  const info = document.getElementById('storeInfo');
+  if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
+  let last = 0, busy = false;
+  // Nur von selbst neu laden, wenn gerade nichts eingegeben wird
+  const idle = () => !document.querySelector('.sheet.on') && document.getElementById('ob')?.hidden !== false && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+  const banner = () => { if (document.getElementById('updBar')) return;
+    const b = document.createElement('div'); b.id = 'updBar'; b.setAttribute('role', 'status');
+    b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:60;display:flex;gap:12px;align-items:center;padding:8px 8px 8px 16px;border-radius:14px;background:#1e2a4f;color:#fff;box-shadow:0 10px 30px #0006;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box';
+    b.innerHTML = '<span>Neue Version ist da</span><button type="button" class="yel">Neu laden</button>';
+    b.querySelector('button').onclick = () => location.reload(); document.body.append(b); };
+  async function check(auto){
+    if (busy || Date.now() - last < 15000) return; busy = true; last = Date.now();
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return;
+      const {v} = await r.json(); if (!v || v === BUILD) return;
+      let tried = ''; try { tried = sessionStorage.getItem(TRIED); sessionStorage.setItem(TRIED, v); } catch { tried = v; }
+      if (auto && tried !== v && idle()) location.reload(); else banner(); // je Version höchstens ein automatischer Versuch
+    } catch {} finally { busy = false; }
+  }
+  addEventListener('load', () => check(true));
+  addEventListener('pageshow', e => { if (e.persisted) check(true); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(true); });
+  setInterval(() => { if (document.visibilityState === 'visible') check(false); }, 10 * 60000);
+})();
+</script>
 </body>
 </html>
