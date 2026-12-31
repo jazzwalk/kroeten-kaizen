@@ -652,6 +652,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <ul class="list" id="recList"></ul>
     <button class="pri" id="addRec" style="margin-bottom:12px">Dauerauftrag hinzufügen</button>
   </details>
+  <details class="sec" data-sec="b_src"><summary><h2>Einkommensarten</h2><span class="sv" id="svSrc"></span></summary>
+    <p class="small">Die Auswahl beim Eintragen von Einnahmen. Zum Umbenennen oder Löschen antippen.</p>
+    <ul class="list" id="srcListUl"></ul>
+    <button class="pri" id="addSrc" style="margin-bottom:12px">Einkommensart hinzufügen</button>
+  </details>
   <div class="env">
     <h2>Jeder Euro bekommt eine Aufgabe</h2>
     <div class="f2">
@@ -1015,6 +1020,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </div>
 
 <!-- Schuld -->
+<div class="sheet" id="sSrc" role="dialog" aria-modal="true" aria-labelledby="sSrcT">
+  <form id="fSrc">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="row"><h2 id="sSrcT" style="margin:0">Einkommensart</h2><button type="button" class="ghost" data-close>Abbrechen</button></div>
+    <label>Name<input id="srcName" required autocomplete="off" placeholder="z. B. Nebenjob"></label>
+    <p class="small" id="srcInfo" style="margin:0"></p>
+    <button class="pri" type="submit" id="srcSave">Speichern</button>
+    <button type="button" class="danger" id="srcDel" hidden>Einkommensart löschen</button>
+  </form>
+</div>
 <div class="sheet" id="sDebt" role="dialog" aria-modal="true" aria-labelledby="sDebtT">
   <form id="fDebt">
     <div class="grab" aria-hidden="true"></div>
@@ -1651,7 +1666,7 @@ function render(){
   document.querySelectorAll('nav.tabs a').forEach(a => { const on = a.dataset.v === (view === 'toepfe' && potTab === 'anl' ? 'anlegen' : view); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   $('sampleNote').hidden = !S.sample; $('obCta').hidden = !S.sample || view !== 'uebersicht';
   ({uebersicht:rOv, ausgaben:rExp, budgets:rBud, toepfe:rPots, schulden:rDebts})[view]();
-  rNotes(); rTip(view); if (view === 'budgets'){ rRec(); syncUI(); }
+  rNotes(); rTip(view); if (view === 'budgets'){ rRec(); rSrc(); syncUI(); }
 }
 
 function toadSVG(mood){ // Timmy, die Schildkröte (aus „Hummi ist weg!“)
@@ -3419,6 +3434,27 @@ $('rDel').onclick = () => { const r = S.rec.find(q => q.id === recId); if (!r) r
 // Fixkosten-Kategorien folgen ihren Daueraufträgen: Betrag geändert oder gelöscht, Budget zieht mit
 function recBudget(r, sign){ if (r.kind === 'in' || !r.cat) return; const c = catBy(r.cat); if (!c || !c.fix || c.per !== 'm' || c.months) return;
   c.budget = Math.max(0, Math.round(((c.budget || 0) + sign * r.amt / (r.every || 1)) * 100) / 100); }
+// Einkommensarten: umbenennen zieht Buchungen, Daueraufträge und Einrichtung mit; löschen lässt alte Buchungen stehen
+let srcEd = null;
+const srcUse = n => S.inc.filter(x => x.src === n).length;
+function rSrc(){ const l = srcList();
+  $('srcListUl').innerHTML = l.map(n => `<li class="exp tap" data-srcedit="${esc(n)}" role="button" tabindex="0" aria-label="${esc(n)} bearbeiten"><div class="nm">${icon(n, srcCol(n))}<div><div>${esc(n)}</div><div class="small">${srcUse(n) ? srcUse(n) + (srcUse(n) === 1 ? ' Einnahme' : ' Einnahmen') : 'noch nicht verwendet'}</div></div></div><span></span><span class="chev" aria-hidden="true">›</span></li>`).join('');
+  $('svSrc').textContent = l.length + ' Arten'; }
+function editSrc(n){ srcEd = n; $('sSrcT').textContent = n ? 'Einkommensart bearbeiten' : 'Neue Einkommensart'; $('srcName').value = n || '';
+  $('srcSave').textContent = n ? 'Änderungen speichern' : 'Hinzufügen'; $('srcDel').hidden = !n || n === 'Sonstiges'; $('srcName').disabled = n === 'Sonstiges';
+  $('srcInfo').textContent = n === 'Sonstiges' ? '„Sonstiges“ bleibt immer da.' : n && srcUse(n) ? 'Beim Umbenennen bekommen deine ' + srcUse(n) + ' Einnahmen den neuen Namen.' : ''; open('sSrc'); }
+$('addSrc').onclick = () => editSrc(null);
+$('srcListUl').onclick = e => { const b = e.target.closest('[data-srcedit]'); if (b) editSrc(b.dataset.srcedit); };
+$('fSrc').onsubmit = e => { e.preventDefault(); const n = $('srcName').value.trim(); if (!n || srcEd === 'Sonstiges'){ close('sSrc'); return; }
+  const l = srcList().filter(x => x !== 'Sonstiges');
+  if (n !== srcEd && l.some(x => x.toLowerCase() === n.toLowerCase())){ $('srcName').setCustomValidity('Diese Einkommensart gibt es schon'); $('srcName').reportValidity(); $('srcName').addEventListener('input', () => $('srcName').setCustomValidity(''), {once:true}); return; }
+  const old = snap();
+  if (srcEd){ S.srcs = l.map(x => x === srcEd ? n : x); S.inc.forEach(x => { if (x.src === srcEd) x.src = n; }); S.rec.forEach(r => { if (r.src === srcEd) r.src = n; }); (S.incPlan || []).forEach(x => { if (x.src === srcEd) x.src = n; }); }
+  else S.srcs = [...l, n];
+  S.srcs.push('Sonstiges'); close('sSrc'); commit(); toast(srcEd ? 'Umbenannt in „' + n + '“' : '„' + n + '“ hinzugefügt', undoTo(old)); };
+$('srcDel').onclick = () => { const n = srcEd; if (!n || n === 'Sonstiges') return; close('sSrc');
+  ask('„' + n + '“ löschen?', srcUse(n) ? 'Deine ' + srcUse(n) + ' Einnahmen bleiben erhalten. Beim Eintragen steht die Art nicht mehr zur Auswahl.' : 'Beim Eintragen steht die Art nicht mehr zur Auswahl.', 'Löschen', () => {
+    const old = snap(); S.srcs = srcList().filter(x => x !== n); commit(); toast('„' + n + '“ gelöscht', undoTo(old)); }); };
 function rRec(){
   const EV = {1:'monatlich', 3:'alle 3 Monate', 6:'halbjährlich', 12:'jährlich'};
   $('recList').innerHTML = S.rec.map(r => `<li class="exp tap" data-redit="${esc(r.id)}" role="button" tabindex="0"><div class="nm">${icon(recName(r), r.kind === 'in' ? srcCol(r.src) : catBy(r.cat) ? colC(catBy(r.cat)) : '#8a90a8')}<div><div>${esc(recName(r))}</div><div class="small">${r.day}. · ${EV[r.every || 1]} · ${r.mode === 'auto' ? 'automatisch' : 'mit Nachfrage'}${r.kind === 'in' ? ' · Einnahme' : ''}</div></div></div><span class="amt" style="${r.kind === 'in' ? 'color:var(--good)' : ''}">${r.kind === 'in' ? '+' : '−'}${fm(r.amt)}</span><span class="chev" aria-hidden="true">›</span></li>`).join('') || '<li class="empty">Noch keine Daueraufträge. Du kannst auch beim Eintragen „Jeden Monat wiederholen“ ankreuzen.</li>';
@@ -3596,7 +3632,7 @@ function wishRender(){
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
 const NEWS = {v:'2026-12-31l', date:'31. Dezember 2026', items:[
-  ['✏️','Alles änderbar','Jeder Eintrag lässt sich antippen und ändern oder löschen: Buchungen, Kategorien, Abos, Daueraufträge, Töpfe und Schulden. Abos kündigst du direkt im Abo-Fenster, schon Gebuchtes bleibt.'],
+  ['✏️','Alles änderbar','Jeder Eintrag lässt sich antippen und ändern oder löschen: Buchungen, Kategorien, Abos, Daueraufträge, Einkommensarten, Töpfe und Schulden. Abos kündigst du direkt im Abo-Fenster, schon Gebuchtes bleibt.'],
   ['⬆️','Vorab gebucht','Was Ende Dezember schon fürs Januar-Budget gebucht ist, steht im Januar ganz oben. Raten von Schulden sind am Tag des Eintrags geplant.'],
   ['↔️','Weiche Monatsgrenzen','Was du einträgst, zählt für den Monat, den du gerade ansiehst. Du kannst also schon im Dezember fürs Januar-Budget buchen. Gehalt, Fixkosten und Abos, die Ende Dezember kommen, zählen fürs Januar-Budget. Geplante Buchungen tippst du an, um sie zu ändern.'],
   ['📅','Mehr Termine','Abbuchung und Zahltag gehen jetzt bis zum 31. Fixkosten gibt es auch pro Quartal. Raten von Schulden stehen mit Datum unter Buchungen.'],
@@ -3803,7 +3839,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-52d6fcd487', STAND = '31.12.2026, 13:32 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-65c01d3a47', STAND = '31.12.2026, 13:38 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
