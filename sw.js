@@ -1,5 +1,5 @@
 /* Offline-Speicher der App. VERSION setzt der Build. */
-const VERSION = 'kroeten-65c01d3a47';
+const VERSION = 'kroeten-cf61463fe8';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, {cache:'reload'})))).then(() => self.skipWaiting())));
 // Nur eigene Caches löschen: andere Apps unter derselben Adresse teilen sich den Speicher.

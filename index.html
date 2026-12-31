@@ -1000,7 +1000,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="drop" id="drop">
       <span>Excel-, Numbers-Export-, ODS- oder CSV-Datei wählen oder hierher ziehen.</span>
       <input type="file" id="impFile" accept=".xlsx,.xlsm,.xls,.ods,.csv,.txt" aria-label="Datei wählen">
-      <span class="note">Erkannt werden Kopfzeile, Spaltennamen, Datentypen (Zahl, Währung, Datum, Text), Monatsspalten, Zeitraum-Angaben und Formeln. Summenzeilen und berechnete Spalten werden übersprungen.</span>
+      <span class="note">Auch der Export „Alle Buchungen“ aus Finanzguru wird erkannt. Erkannt werden Kopfzeile, Spaltennamen, Datentypen (Zahl, Währung, Datum, Text), Monatsspalten, Zeitraum-Angaben und Formeln. Summenzeilen und berechnete Spalten werden übersprungen.</span>
     </div>
     <div id="impBody" hidden>
       <div class="f2">
@@ -1016,6 +1016,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <label style="margin-top:12px">Vorhandene Daten<select id="impMode"><option value="merge">Ergänzen: gleiche Namen aktualisieren, neue hinzufügen</option><option value="replace">Ersetzen: vorhandene Einträge dieser Art vorher entfernen</option></select></label>
       <button class="pri" type="submit" id="impGo" style="margin-top:12px;width:100%">Importieren</button>
     </div>
+    <div id="fgBody" hidden>
+      <p class="info" id="fgInfo"></p>
+      <div>
+        <label>Zeitraum<select id="fgRange"></select></label>
+      </div>
+      <p class="small" id="fgSum"></p>
+      <h3 style="font-size:17px;margin:16px 0 2px">Kategorien zuordnen</h3>
+      <p class="edhint">Links die Kategorie aus Finanzguru, rechts wohin die Buchungen bei dir kommen.</p>
+      <div class="scroll"><table id="fgMap"><thead><tr><th>Finanzguru</th><th>Buchungen</th><th>Bei dir</th></tr></thead><tbody></tbody></table></div>
+      <div id="fgBud"></div>
+      <button class="pri" type="button" id="fgGo" style="margin-top:12px;width:100%">Übernehmen</button>
+    </div>
+    <div id="fgHist"></div>
   </form>
 </div>
 
@@ -2027,7 +2040,7 @@ function ktoEnd(ym){ const inR = x => x.date.slice(0,7) >= S.startYM && x.date.s
   return (+S.startBal || 0) + sum(S.inc.filter(inR), x => x.amt) - sum(S.exp.filter(e => inR(e) && !e.to), e => e.amt) + sum(S.pots.filter(p => !isAnl(p)).flatMap(p => p.moves.filter(x => x.amt < 0 && inR(x))), x => x.amt); }
 function trend(y, m){
   const end = ymOf(y, m), first = S.startYM && S.startYM <= end ? S.startYM : null;
-  const yms = []; for (let k = 5; k >= 0; k--){ const v = ymAdd(end, -k); if (!first || v >= first || k === 0) yms.push(v); }
+  const yms = [], has = v => S.exp.some(e => e.date.startsWith(v)) || S.inc.some(x => x.date.startsWith(v)); for (let k = 5; k >= 0; k--){ const v = ymAdd(end, -k); if (!first || v >= first || k === 0 || has(v)) yms.push(v); }
   const rows = yms.map(v => { const [yy, mm] = v.split('-').map(Number), b = balance(yy, mm - 1); return {v, mm:mm - 1, inc:b.income, out:b.spent, sav:b.toPots}; });
   const any = rows.some(r => r.inc || r.out);
   const lbl = mm => MONTHS[mm].slice(0, 3);
@@ -2730,13 +2743,15 @@ function loadXLSX(){
   const urls = ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
   return urls.reduce((p, u) => p.catch(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); })), Promise.reject());
 }
-$('openImp').onclick = () => { open('sImp'); loadXLSX().catch(() => {}); };
+$('openImp').onclick = () => { open('sImp'); fgHist(); loadXLSX().catch(() => {}); };
 async function impFile(f){
   if (!f) return;
   $('impInfo').textContent = 'Lese ' + f.name + ' …'; $('impBody').hidden = false;
   try {
     await loadXLSX();
-    const sheets = Importer.read(new Uint8Array(await f.arrayBuffer()), f.name);
+    const buf = new Uint8Array(await f.arrayBuffer());
+    $('fgBody').hidden = true; if (fgTry(buf, f.name)){ $('impBody').hidden = true; return; }
+    const sheets = Importer.read(buf, f.name);
     if (!sheets.length){ $('impInfo').textContent = 'In der Datei wurden keine Tabellen mit Daten gefunden.'; return; }
     IMP = {file:f.name, sheets, i:0};
     // bestes Blatt: Budgets bevorzugt
@@ -2745,6 +2760,104 @@ async function impFile(f){
     $('impSheet').value = IMP.i; pickSheet();
   } catch(err){ $('impInfo').textContent = 'Die Datei konnte nicht gelesen werden: ' + (err?.message || err); }
 }
+
+// ---------- Finanzguru-Import (Export „Alle Buchungen“) ----------
+// Spalten laut gemessenen Exporten: Buchungstag, Referenzkonto, Name Referenzkonto, Betrag, Waehrung, Beguenstigter/Auftraggeber,
+// Verwendungszweck, Analyse-Hauptkategorie, Analyse-Unterkategorie, Analyse-Umbuchung, Buchungs-ID, Split-Typ (Umlaute ausgeschrieben).
+let FG = null;
+const fgDe = t => String(t || '').replace(/Mobilitaet/g, 'Mobilität').replace(/gebuehren/gi, m => m[0] + 'ebühren').replace(/Kapitalertraege/g, 'Kapitalerträge').replace(/Buecher/g, 'Bücher')
+  .replace(/Aerztliche/g, 'Ärztliche').replace(/aerztliche/g, 'ärztliche').replace(/Foerderung/g, 'Förderung').replace(/gebaeude/gi, m => m[0] + 'ebäude').replace(/ fuer /g, ' für ').replace(/Kaeufe/g, 'Käufe');
+const FG_ALIAS = {'Essen & Trinken':['Lebensmittel','Essen','Einkaufen','Essen & Trinken'], 'Drogerie':['Drogerie','Haushalt'], 'Freizeit':['Freizeit','Fun','Hobbys'],
+  'Mobilitaet':['Mobilität','Auto','Tanken','Verkehr'], 'Wohnen':['Wohnen','Haushalt','Nebenkosten'], 'Lifestyle':['Shopping','Lifestyle','Kleidung','Fun'], 'Gesundheit':['Gesundheit'],
+  'Versicherungen':['Versicherungen','Versicherung'], 'Finanzen':['Finanzen','Gebühren'], 'Kinder':['Kinder'], 'Haustiere':['Haustiere','Tiere','Haustier'], 'Sonstiges':['Sonstiges']};
+const FG_SRC = {'Lohn / Gehalt':'Gehalt', 'Kindergeld':'Kindergeld', 'Kapitalertraege':'Zinsen', 'Rente/Pension':'Rente'};
+function fgDate(v){ if (typeof v === 'number' && window.XLSX){ const d = XLSX.SSF.parse_date_code(v); return d ? ymOf(d.y, d.m - 1) + '-' + String(d.d).padStart(2, '0') : ''; }
+  const m = String(v).match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  const i = String(v).match(/^(\d{4})-(\d{2})-(\d{2})/); return i ? i[0] : ''; }
+function fgNum(v){ if (typeof v === 'number') return v; const t = String(v).trim().replace(/\s|€/g, ''); return +(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t) || 0; }
+function fgTry(buf, name){
+  let wb; try { wb = XLSX.read(buf, {type:'array', cellDates:false}); } catch { return false; }
+  const ws = wb.Sheets[wb.SheetNames[0]]; if (!ws) return false;
+  const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:''});
+  const hi = rows.slice(0, 5).findIndex(r => r.includes('Buchungstag') && r.includes('Betrag') && r.includes('Analyse-Hauptkategorie')); if (hi < 0) return false;
+  const H = rows[hi].map(x => String(x).trim()), col = n => H.indexOf(n), C = {d:col('Buchungstag'), amt:col('Betrag'), cur:col('Waehrung'),
+    who:col('Beguenstigter/Auftraggeber'), why:col('Verwendungszweck'), main:col('Analyse-Hauptkategorie'), sub:col('Analyse-Unterkategorie'), tr:col('Analyse-Umbuchung'), id:col('Buchungs-ID'), split:col('Split-Typ')};
+  const yes = v => /^(ja|yes|true|1)$/i.test(String(v).trim()), list = [];
+  rows.slice(hi + 1).forEach((r, i) => { const date = fgDate(r[C.d]), amt = Math.round(fgNum(r[C.amt]) * 100) / 100; if (!date || !amt) return;
+    list.push({i, date, amt, cur: C.cur >= 0 ? String(r[C.cur] || 'EUR').trim().toUpperCase() : 'EUR', who:String(r[C.who] || '').trim(), why:String(r[C.why] || '').trim(),
+      main:String(r[C.main] || 'Sonstiges').trim(), sub:String(r[C.sub] || '').trim(), tr: C.tr >= 0 && yes(r[C.tr]), fid: C.id >= 0 ? String(r[C.id] || '').trim().slice(0, 16) : '', split: C.split >= 0 ? String(r[C.split] || '').trim() : ''}); });
+  if (!list.length){ $('impInfo').textContent = 'Finanzguru-Export erkannt, aber ohne Buchungen.'; return true; }
+  const ex = (wb.SheetNames[0].match(/^(\d{4})(\d{2})(\d{2})/) || []).slice(1).join('-');
+  FG = {file:'Finanzguru-Export', list, ex, map:{}, bud:{}};
+  const dates = list.map(x => x.date).sort(), last = ex || dates[dates.length - 1], years = [...new Set(dates.map(d => d.slice(0, 4)))].sort().reverse();
+  const before = S.startYM ? String(+S.startYM.slice(0, 4) - 1) : '';
+  const opts = [['12', 'Letzte 12 Monate'], ...years.map(y => ['y' + y, 'Nur ' + y]), ['all', 'Alles (' + years.length + (years.length === 1 ? ' Jahr)' : ' Jahre)')]];
+  $('fgRange').innerHTML = opts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
+  $('fgRange').value = before && years.includes(before) && (!S.startYM || S.startYM.endsWith('-01')) ? 'y' + before : '12'; FG.last = last;
+  $('fgInfo').textContent = 'Finanzguru-Export erkannt: ' + list.length + ' Buchungen von ' + dShort(dates[0]) + ' ' + dates[0].slice(0, 4) + ' bis ' + dShort(dates[dates.length - 1]) + ' ' + dates[dates.length - 1].slice(0, 4) + '. Alle Konten zählen zusammen, Umbuchungen zwischen ihnen fallen weg. Gespeichert werden nur Datum, Betrag, Empfänger und Kategorie, keine IBANs oder Kontonummern. Erst „Übernehmen“ speichert.';
+  $('fgBody').hidden = false; fgDraw(); return true;
+}
+// IBANs, Konto-, Karten-, Kunden- und Vertragsnummern nie übernehmen
+function fgScrub(t){ return String(t || '').replace(/\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]){10,30}\b/g, ' ').replace(/[A-Z]*\d[\dA-Z\s/.-]{3,}\d/g, ' ')
+  .replace(/\b(IBAN|BIC|Kto|Konto(nr|nummer)?|Karte(nnr)?|Kunden(nr|nummer)?|Vertrag(snr|snummer)?|Mandat\w*|Ref\w*|Nr)\b[.:]*/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); }
+function fgNorm(n){ return n.toLowerCase().replace(/[^a-zäöüß]/g, ''); }
+function fgGuess(main){ const al = FG_ALIAS[main] || [fgDe(main)];
+  for (const a of al){ const c = S.cats.find(q => fgNorm(q.name) === fgNorm(a)); if (c) return c.id; }
+  return main === 'Sparen' ? 'skip' : 'new'; }
+function fgRows(){ const r = $('fgRange').value, last = FG.last;
+  const from = r === '12' ? ymAdd(last.slice(0, 7), -11) : r.startsWith('y') ? r.slice(1) + '-01' : '0000-00', to = r.startsWith('y') ? r.slice(1) + '-12' : '9999-99';
+  const known = new Set([...S.exp, ...S.inc].map(x => x.fg).filter(Boolean));
+  const others = [...S.exp.filter(e => !e.fg && !e.to).map(e => ({d:e.date, a:-e.amt})), ...S.inc.filter(x => !x.fg).map(x => ({d:x.date, a:x.amt}))];
+  const near = (d, a) => others.some(o => Math.abs(o.a - a) < 0.005 && Math.abs((pDate(o.d) - pDate(d)) / 864e5) <= 3);
+  const st = {tr:0, dup:0, split:0, cur:0, take:[]};
+  FG.list.forEach(x => { const ym = x.date.slice(0, 7); if (ym < from || ym > to) return;
+    if (x.tr) st.tr++; else if (/^original$/i.test(x.split)) st.split++; else if (x.cur && x.cur !== 'EUR') st.cur++;
+    else if ((x.fid && known.has(x.fid)) || near(x.date, x.amt)) st.dup++; else st.take.push(x); });
+  return st; }
+function fgDraw(){ if (!FG) return; const st = fgRows(), mains = {};
+  st.take.forEach(x => { if (x.amt > 0 && x.main === 'Einnahmen') return; const k = x.amt > 0 ? '+' + x.main : x.main; (mains[x.main] = mains[x.main] || {n:0, out:0, back:0}); mains[x.main].n++; if (x.amt < 0) mains[x.main].out -= x.amt; else mains[x.main].back += x.amt; });
+  Object.keys(mains).forEach(m => { if (!(m in FG.map)) FG.map[m] = fgGuess(m); });
+  const opt = m => `<option value="new" ${FG.map[m] === 'new' ? 'selected' : ''}>Neu: ${esc(fgDe(m))}</option>` + S.cats.map(c => `<option value="${esc(c.id)}" ${FG.map[m] === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('') + `<option value="skip" ${FG.map[m] === 'skip' ? 'selected' : ''}>Nicht übernehmen</option>`;
+  const ins = st.take.filter(x => x.amt > 0 && x.main === 'Einnahmen');
+  $('fgMap').tBodies[0].innerHTML = Object.entries(mains).sort((a, b) => b[1].out - a[1].out).map(([m, v]) => `<tr><td><b style="font-weight:500">${esc(fgDe(m))}</b>${m === 'Sparen' ? '<span class="why">Sparen läuft bei dir über Töpfe</span>' : ''}</td><td class="small">${v.n} · −${fm0(v.out)}${v.back ? '<br>+' + fm0(v.back) + ' Erstattung' : ''}</td><td><select data-fgmap="${esc(m)}" aria-label="Ziel für ${esc(fgDe(m))}">${opt(m)}</select></td></tr>`).join('')
+    + (ins.length ? `<tr><td><b style="font-weight:500">Einnahmen</b></td><td class="small">${ins.length} · +${fm0(sum(ins, x => x.amt))}</td><td class="small">als Einnahmen (Gehalt, Kindergeld …)</td></tr>` : '');
+  const used = st.take.filter(x => x.main === 'Einnahmen' && x.amt > 0 || FG.map[x.main] !== 'skip'), skipCat = st.take.length - used.length;
+  FG.take = used;
+  $('fgSum').innerHTML = `<b>${used.length} Buchungen</b> werden übernommen. Nicht übernommen: ` + [[st.tr, 'Umbuchungen zwischen deinen Konten'], [st.dup, 'schon eingetragen'], [st.split, 'aufgeteilte Originale'], [st.cur, 'Fremdwährung'], [skipCat, 'auf „Nicht übernehmen“ gestellt (z. B. Sparen)']].filter(a => a[0]).map(a => a[0] + ' ' + a[1]).join(', ') + (st.tr + st.dup + st.split + st.cur + skipCat ? '.' : 'nichts.')
+    + (S.startYM && used.some(x => x.date.slice(0, 7) < S.startYM) ? ` Buchungen vor ${MONTHS[+S.startYM.slice(5, 7) - 1]} ${S.startYM.slice(0, 4)} zählen nur für Verlauf und Auswertungen, nicht für Budget, Kontostand und Übertrag.` : '');
+  // Budget-Vorschläge: Durchschnitt pro Monat je Ziel-Kategorie
+  const months = new Set(used.map(x => x.date.slice(0, 7))).size || 1, per = {};
+  used.forEach(x => { if (x.main === 'Einnahmen' && x.amt > 0) return; const t = FG.map[x.main]; if (!t || t === 'skip' || t === 'new') return; per[t] = (per[t] || 0) - x.amt; }); // Erstattungen mindern den Schnitt
+  const sug = Object.entries(per).map(([id, v]) => [catBy(id), Math.round(v / months / 5) * 5]).filter(([c, a]) => c && c.per === 'm' && !c.months && a > 0 && Math.abs(a - (c.budget || 0)) >= 5);
+  $('fgBud').innerHTML = sug.length ? `<h3 style="font-size:17px;margin:16px 0 2px">Budgets nach deinen echten Ausgaben</h3><p class="edhint">Durchschnitt aus ${months} ${months === 1 ? 'Monat' : 'Monaten'}. Haken setzen, um das Budget anzupassen.</p><ul class="list">${sug.map(([c, a]) => `<li class="exp"><label class="chk" style="margin:0;display:flex;gap:10px;align-items:center"><input type="checkbox" data-fgbud="${esc(c.id)}" data-v="${a}" ${FG.bud[c.id] ? 'checked' : ''}><span>${esc(c.name)}<span class="small" style="display:block">bisher ${fm0(c.budget || 0)}</span></span></label><span class="amt">Ø ${fm0(a)}</span><span></span></li>`).join('')}</ul>` : '';
+  $('fgGo').textContent = used.length ? used.length + ' Buchungen übernehmen' : 'Nichts zu übernehmen'; $('fgGo').disabled = !used.length;
+  fgHist(); }
+function fgHist(){ const L = (S.imports || []).slice().reverse();
+  $('fgHist').innerHTML = L.length ? `<h3 style="font-size:17px;margin:18px 0 2px">Frühere Importe</h3><ul class="list">${L.map(m => `<li class="exp"><div class="nm"><div><div>${esc(m.file || 'Import')}</div><div class="small">${esc(dShort(m.at.slice(0, 10)))} ${m.at.slice(0, 4)} · ${m.n} Buchungen</div></div></div><span></span><button type="button" class="ghost" data-fgundo="${esc(m.id)}">Rückgängig</button></li>`).join('')}</ul>` : ''; }
+$('fgRange').onchange = fgDraw;
+$('fgBody').addEventListener('change', e => { const m = e.target.dataset?.fgmap, b = e.target.dataset?.fgbud;
+  if (m){ FG.map[m] = e.target.value; fgDraw(); } else if (b){ FG.bud[b] = e.target.checked ? +e.target.dataset.v : 0; } });
+$('fgGo').onclick = () => { if (!FG?.take?.length) return;
+  const old = snap(), imp = uid(), made = {}, bud = {};
+  const catFor = m => { const t = FG.map[m]; if (t !== 'new') return t; if (made[m]) return made[m];
+    const n = fgDe(m), have = S.cats.find(c => fgNorm(c.name) === fgNorm(n)); if (have) return made[m] = have.id;
+    const c = {id:uid(), name:n, per:'m', budget:0, fix:false, roll:false, months:null, owner:defOwner(), color:PAL[S.cats.length % PAL.length], subs:[], imp}; S.cats.push(c); return made[m] = c.id; };
+  let ne = 0, ni = 0;
+  FG.take.forEach(x => { const note = fgScrub(x.who) || fgScrub(x.why) || fgDe(x.sub);
+    if (x.amt > 0){ ni++; S.inc.push({id:uid(), date:x.date, amt:x.amt, note, src: x.main === 'Einnahmen' ? (FG_SRC[x.sub] && srcList().includes(FG_SRC[x.sub]) ? FG_SRC[x.sub] : x.sub === 'Lohn / Gehalt' ? 'Gehalt' : 'Sonstiges') : 'Erstattung', by:S.people[0].id, ...(x.fid ? {fg:x.fid} : {}), imp}); return; }
+    const cid = catFor(x.main); if (!cid || cid === 'skip') return; const c = catBy(cid); ne++;
+    const sub = (c?.subs || []).find(q => fgNorm(q) === fgNorm(fgDe(x.sub)));
+    S.exp.push({id:uid(), date:x.date, amt:-x.amt, cat:cid, note, ...(sub ? {sub} : {}), ...(x.fid ? {fg:x.fid} : {}), imp}); });
+  if (ni && !srcList().includes('Erstattung') && S.inc.some(x => x.imp === imp && x.src === 'Erstattung')){ S.srcs = srcList().filter(q => q !== 'Sonstiges'); S.srcs.push('Erstattung', 'Sonstiges'); }
+  Object.entries(FG.bud).forEach(([id, v]) => { const c = catBy(id); if (c && v){ bud[id] = c.budget || 0; c.budget = v; } });
+  S.imports = [...(S.imports || []), {id:imp, file:FG.file, at:new Date().toISOString(), n:ne + ni, bud}];
+  commit(); FG.bud = {}; fgDraw(); toast(ne + ' Ausgaben und ' + ni + ' Einnahmen übernommen', undoTo(old)); };
+$('fgHist').addEventListener('click', e => { const b = e.target.closest('[data-fgundo]'); if (!b) return; const m = (S.imports || []).find(q => q.id === b.dataset.fgundo); if (!m) return;
+  ask('Import rückgängig machen?', 'Alle ' + m.n + ' Buchungen aus diesem Import werden entfernt. Was du selbst eingetragen hast, bleibt.', 'Rückgängig machen', () => {
+    const old = snap(); S.exp = S.exp.filter(x => x.imp !== m.id); S.inc = S.inc.filter(x => x.imp !== m.id);
+    S.cats = S.cats.filter(c => c.imp !== m.id || S.exp.some(x => x.cat === c.id));
+    Object.entries(m.bud || {}).forEach(([id, v]) => { const c = catBy(id); if (c) c.budget = v; });
+    S.imports = S.imports.filter(q => q.id !== m.id); commit(); if (FG) fgDraw(); else fgHist(); toast('Import entfernt', undoTo(old)); }); });
 function pickSheet(){
   const s = IMP.sheets[IMP.i]; IMP.kind = Importer.guessKind(s.a); $('impKind').value = IMP.kind;
   Object.assign(IMP, Importer.guessRoles(s.a, IMP.kind)); drawImp();
@@ -3631,7 +3744,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-31l', date:'31. Dezember 2026', items:[
+const NEWS = {v:'2026-12-31m', date:'31. Dezember 2026', items:[
+  ['📥','Finanzguru-Import','Unter Budgets → Excel lässt sich der Finanzguru-Export „Alle Buchungen“ einlesen, z. B. das letzte Jahr. Umbuchungen und Doppeltes fallen weg, Kategorien ordnest du vorher zu, und der ganze Import lässt sich rückgängig machen.'],
   ['✏️','Alles änderbar','Jeder Eintrag lässt sich antippen und ändern oder löschen: Buchungen, Kategorien, Abos, Daueraufträge, Einkommensarten, Töpfe und Schulden. Abos kündigst du direkt im Abo-Fenster, schon Gebuchtes bleibt.'],
   ['⬆️','Vorab gebucht','Was Ende Dezember schon fürs Januar-Budget gebucht ist, steht im Januar ganz oben. Raten von Schulden sind am Tag des Eintrags geplant.'],
   ['↔️','Weiche Monatsgrenzen','Was du einträgst, zählt für den Monat, den du gerade ansiehst. Du kannst also schon im Dezember fürs Januar-Budget buchen. Gehalt, Fixkosten und Abos, die Ende Dezember kommen, zählen fürs Januar-Budget. Geplante Buchungen tippst du an, um sie zu ändern.'],
@@ -3839,7 +3953,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-65c01d3a47', STAND = '31.12.2026, 13:38 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-cf61463fe8', STAND = '31.12.2026, 13:55 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
