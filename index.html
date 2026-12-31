@@ -319,6 +319,8 @@ details.inner[open]>summary{margin-bottom:10px}
 .nsbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--sh1)}
 .nsstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .morelist{display:grid;gap:8px;margin:4px 0}.morelist button{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:56px;box-shadow:none}.morelist span{grid-row:1/3;font-size:22px;text-align:center}.morelist b{font-size:15px}.morelist i{font-style:normal;font-size:12.5px;color:var(--mute)}
+#sKfz{z-index:40}#kfzTyp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.kfzres{display:grid;gap:2px;background:var(--bg);border-radius:12px;padding:10px 12px}.kfzres b{font-size:20px}
+.tlink{background:none;border:0;box-shadow:none;color:var(--ink);text-decoration:underline;padding:4px 0;min-height:0;font-weight:600}
 .kv{list-style:none;padding:0;margin:0}.kv li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.kv li b{font-weight:700;white-space:nowrap}
 #aboPick{margin:0 0 4px}
 .tarifs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;width:100%}.tarifs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}.tarifs button b{font-weight:700}.tarifs button.on{border-color:#f2b632;background:color-mix(in srgb,#f2b632 22%,var(--card))}.tarifs .small{flex-basis:100%;opacity:.7}
@@ -769,9 +771,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div class="row"><h2 id="sMoreT" style="margin:0">Nachtragen</h2><button type="button" class="ghost" data-close>Schließen</button></div>
   <p class="small" style="margin:0">Öffnet nur diesen Schritt der Einrichtung, mit deinen bisherigen Angaben. Buchungen und alles andere bleiben, wie sie sind.</p>
   <div class="morelist">
-    <button type="button" data-more="abo"><span>↻</span><b>Abos</b><i>Netflix, Spotify, Prime …</i></button>
-    <button type="button" data-more="fix"><span>🏠</span><b>Fixkosten</b><i>Miete, Versicherungen, Verträge</i></button>
-    <button type="button" data-more="inc"><span>💶</span><b>Einkommen</b><i>Gehalt, 13. Gehalt, Nebenjob</i></button>
+    <button type="button" data-more="abo"><span>↻</span><b>Abos</b><i>Netflix, Spotify, BahnCard, ADAC …</i></button>
+    <button type="button" data-more="fix"><span>🏠</span><b>Fixkosten</b><i>Miete, Rundfunkbeitrag, Versicherungen</i></button>
+    <button type="button" data-more="kfz"><span>🚗</span><b>Kfz-Steuer</b><i>Aus Hubraum und CO₂ ausrechnen</i></button>
+    <button type="button" data-more="inc"><span>💶</span><b>Einkommen</b><i>Gehalt, 13. Gehalt, Kindergeld</i></button>
     <button type="button" data-more="cats"><span>🛒</span><b>Ausgaben-Kategorien</b><i>Lebensmittel, Essen gehen …</i></button>
     <button type="button" data-more="pots"><span>🐷</span><b>Spartöpfe</b><i>Urlaub, Auto, Geschenke</i></button>
     <button type="button" data-more="invest"><span>📈</span><b>Geldanlagen</b><i>ETF, Tagesgeld, Altersvorsorge</i></button>
@@ -783,6 +786,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   </form>
 </div>
 
+<div class="sheet" id="sKfz" role="dialog" aria-modal="true" aria-labelledby="sKfzT">
+  <form id="fKfz">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="row"><h2 id="sKfzT" style="margin:0">Kfz-Steuer ausrechnen</h2><button type="button" class="ghost" data-close>Abbrechen</button></div>
+    <div class="typ" id="kfzTyp" role="radiogroup"><button type="button" data-kfz="b" class="on">Benzin</button><button type="button" data-kfz="d">Diesel</button><button type="button" data-kfz="e">Elektro</button></div>
+    <div class="f2" id="kfzIn"><label>Hubraum (cm³)<input id="kfzCcm" inputmode="numeric" placeholder="z. B. 1498" autocomplete="off"></label>
+    <label>CO₂ (g/km)<input id="kfzCo2" inputmode="numeric" placeholder="z. B. 130" autocomplete="off"></label></div>
+    <label class="chk" id="kfzOldL"><input type="checkbox" id="kfzOld"> Erstzulassung vor 2021</label>
+    <p class="small" style="margin:0">Beides steht im Fahrzeugschein: Hubraum in Feld P.1, CO₂ in Feld V.7.</p>
+    <div class="kfzres" id="kfzRes"></div>
+    <button class="pri" type="submit">Übernehmen</button>
+  </form>
+</div>
+
 <div class="sheet" id="sAbo" role="dialog" aria-modal="true" aria-labelledby="sAboT">
   <form id="fAbo">
     <div class="grab" aria-hidden="true"></div>
@@ -791,7 +808,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <label>Anbieter<input id="aboName" required autocomplete="off" placeholder="z. B. Netflix"></label>
     <div id="aboTarif"></div>
     <div class="f2"><label>Betrag (€)<input id="aboAmt" inputmode="decimal" required autocomplete="off"></label>
-    <label>Rhythmus<select id="aboPer"><option value="m">monatlich</option><option value="y">jährlich</option></select></label></div>
+    <label>Rhythmus<select id="aboPer"><option value="m">monatlich</option><option value="q">vierteljährlich</option><option value="y">jährlich</option></select></label></div>
     <label>Nächste Abbuchung<input id="aboDate" type="date" required></label>
     <p class="small" style="margin:0">Die App bucht das Abo dann automatisch. Liegt das Datum schon in diesem Monat, steht es sofort in deinen Buchungen.</p>
     <button class="pri" type="submit">Abo speichern</button>
@@ -2752,10 +2769,14 @@ const TARIFE = [
   [/microsoft|office|m365/, 'Microsoft 365', [['Single jährlich',99,'y'],['Single monatlich',10,'m']]],
   [/audible|hörbuch|hoerbuch/, 'Audible', [['Standard',6.99,'m'],['Premium',9.95,'m'],['Premium, 2 Guthaben',16.95,'m']]],
   [/deutschland ?ticket|d-ticket/, 'Deutschlandticket', [['ab Januar 2027',66.80,'m']]],
+  [/rundfunk|gez/, 'Rundfunkbeitrag', [['monatlich',18.36,'m'],['vierteljährlich',55.08,'q']]],
+  [/bahn ?card/, 'BahnCard', [['25, 2. Klasse',62.90,'y'],['25, 1. Klasse',125,'y'],['50, 2. Klasse',244,'y'],['50, 1. Klasse',492,'y'],['100, 2. Klasse',4899,'y'],['100, 1. Klasse',7999,'y']]],
+  [/adac/, 'ADAC', [['Basis',54,'y'],['Plus',94,'y'],['Premium',139,'y']]],
 ];
+const KNOWN = {rundfunk:18.36, kindergeld:259, stand:'Dezember 2026'}; // Rundfunkbeitrag: 18,64 € empfohlen, nicht beschlossen. Kindergeld: 267 € geplant, nicht beschlossen.
 const tarifFor = name => { const n = (name || '').toLowerCase(); if (n.length < 3) return null; const t = TARIFE.find(([re]) => re.test(n)); return t ? {name:t[1], list:t[2]} : null; };
-const tarifChips = (t, cur, attr) => t ? `<div class="tarifs">${t.list.map(([l, a, per], i) => `<button type="button" ${attr}="${i}" class="${cur === l ? 'on' : ''}">${esc(l)} <b>${fm(a)}</b>${per === 'y' ? ' im Jahr' : ''}</button>`).join('')}<span class="small">Preise ${esc(t.name)}, Stand ${TARIF_STAND}, ohne Gewähr</span></div>` : '';
-const OB_ABOS = [['Netflix','m'],['Spotify','m'],['Disney+','m'],['Amazon Prime','y'],['YouTube Premium','m'],['Apple One / iCloud','m'],['Google One','m'],['Zeitung / Magazin','m'],['Hörbücher','m'],['Gaming','m'],['Fitness-App','m'],['Software / Office','y'],['Deutschlandticket','m'],['Cloud-Speicher','m'],['Lieferdienst-Abo','m']];
+const tarifChips = (t, cur, attr) => t ? `<div class="tarifs">${t.list.map(([l, a, per], i) => `<button type="button" ${attr}="${i}" class="${cur === l ? 'on' : ''}">${esc(l)} <b>${fm(a)}</b>${per === 'y' ? ' im Jahr' : per === 'q' ? ' im Quartal' : ''}</button>`).join('')}<span class="small">Preise ${esc(t.name)}, Stand ${TARIF_STAND}, ohne Gewähr</span></div>` : '';
+const OB_ABOS = [['Netflix','m'],['Spotify','m'],['Disney+','m'],['Amazon Prime','y'],['YouTube Premium','m'],['Apple One / iCloud','m'],['Google One','m'],['Zeitung / Magazin','m'],['Hörbücher','m'],['Gaming','m'],['Fitness-App','m'],['Software / Office','y'],['Deutschlandticket','m'],['BahnCard','y'],['ADAC','y'],['Cloud-Speicher','m'],['Lieferdienst-Abo','m']];
 const OB_DEBTS = [['Familie oder Freunde','i_owe'],['Dispo','i_owe'],['Kreditkarte','i_owe'],['Steuernachzahlung','i_owe'],['Offene Rechnung','i_owe'],['Jemand schuldet mir Geld','owe_me']];
 const OB_STEPS = ['welcome','hh','start','inc','fix','abos','cats','pots','invest','debts','done'];
 let ob = null;
@@ -2815,7 +2836,8 @@ function obRender(){
       <p class="small" style="margin:0">Das gilt für Alltagskategorien wie Lebensmittel. Fixkosten starten immer neu. Pro Kategorie kannst du es später umstellen.</p>`;
   } else if (st === 'inc'){
     const names = [...OB_INC.filter(n => n !== 'Kindergeld' || obKids() > 0 || ob.inc[n]?.on), ...ob.incExtra];
-    if (obKids() > 0 && !ob.inc.Kindergeld) ob.inc.Kindergeld = {on:1, amt:['','']};
+    if (obKids() > 0){ const kg = fmIn(KNOWN.kindergeld * obKids()); if (!ob.inc.Kindergeld) ob.inc.Kindergeld = {on:1, amt:[kg,'']};
+      else { const v = ob.inc.Kindergeld.amt[0]; if (!v || [1,2,3,4,5,6].some(k => v === fmIn(KNOWN.kindergeld * k))) ob.inc.Kindergeld.amt[0] = kg; } } /* Kindergeld je Kind, Stand Dezember 2026 */
     const sel = names.filter(n => ob.inc[n]?.on);
     h = `<h2 id="obT">Welche Einkommen habt ihr?</h2><p class="lead">Tippe an, was regelmäßig reinkommt. Diese Auswahl erscheint später beim Eintragen. Beträge sind optional und helfen bei Planung und Hochrechnung.</p>
       <div class="chips">${names.map(n => `<button type="button" data-obtog="inc" data-n="${esc(n)}" class="${ob.inc[n]?.on?'on':''}" style="--c:${srcCol(n)}" aria-pressed="${!!ob.inc[n]?.on}"><i></i>${esc(n)}</button>`).join('')}<button type="button" class="add" data-obaddshow="inc">+ Eigene</button></div>
@@ -2829,7 +2851,7 @@ function obRender(){
       <div class="chips">${names.map(n => `<button type="button" data-obtog="fix" data-n="${esc(n)}" class="${ob.fix[n]?.on?'on':''}" style="--c:#ff6b5b" aria-pressed="${!!ob.fix[n]?.on}"><i></i>${esc(n)}</button>`).join('')}<button type="button" class="add" data-obaddshow="fix">+ Eigene</button></div>
       <div class="obadd" id="obAdd_fix" hidden><input placeholder="z. B. Musikschule" aria-label="Eigene Fixkosten" data-obaddin="fix"><button type="button" class="pri" data-obadd="fix">Hinzufügen</button></div>
       ${sel.length ? `<div class="obrows">${sel.map(n => { const f = ob.fix[n]; return `<div class="obr"><span class="nm">${esc(n)}</span><input data-obfix="${esc(n)}" data-k="amt" inputmode="decimal" value="${esc(f.amt || '')}" placeholder="€" aria-label="Betrag ${esc(n)}" autocomplete="off">
-        <div class="sub"><label>Zeitraum <select data-obfix="${esc(n)}" data-k="per"><option value="m" ${f.per==='m'?'selected':''}>pro Monat</option><option value="y" ${f.per==='y'?'selected':''}>pro Jahr</option></select></label>${obAd() > 1 ? `<label>Gehört zu ${ownSel(f.owner, `data-obfix="${esc(n)}" data-k="owner"`)}</label>` : ''}</div></div>`; }).join('')}</div>` : ''}`;
+        <div class="sub"><label>Zeitraum <select data-obfix="${esc(n)}" data-k="per"><option value="m" ${f.per==='m'?'selected':''}>pro Monat</option><option value="y" ${f.per==='y'?'selected':''}>pro Jahr</option></select></label>${obAd() > 1 ? `<label>Gehört zu ${ownSel(f.owner, `data-obfix="${esc(n)}" data-k="owner"`)}</label>` : ''}${n === 'Kfz-Steuer' ? `<button type="button" class="tlink" data-kfzcalc="ob">Ausrechnen</button>` : ''}${n === 'Rundfunkbeitrag' ? `<span class="small">18,36 € im Monat, Stand ${KNOWN.stand}</span>` : ''}</div></div>`; }).join('')}</div>` : ''}`;
     $('obAlt').hidden = false; $('obAlt').textContent = 'Überspringen';
   } else if (st === 'abos'){
     const names = [...OB_ABOS.map(a => a[0]), ...ob.aboExtra], sel = names.filter(n => ob.abos[n]?.on);
@@ -2939,8 +2961,8 @@ $('ob').addEventListener('click', e => {
   const st = t.closest('[data-obinc]'); if (st){ const k = st.dataset.obinc, lim = k === 'adults' ? [1,2] : [1,8]; ob[k] = Math.max(lim[0], Math.min(lim[1], ob[k] + +st.dataset.d)); return obReRender(); }
   const tg = t.closest('[data-obtog]'); if (tg){ const g = tg.dataset.obtog, n = tg.dataset.n, cur = ob[g][n];
     if (cur) cur.on = !cur.on;
-    else if (g === 'inc') ob.inc[n] = {on:1, amt:['','']};
-    else if (g === 'fix') ob.fix[n] = {on:1, amt:'', per:(OB_FIX.find(f => f[0] === n) || [0,'m'])[1], owner:'shared'};
+    else if (g === 'inc') ob.inc[n] = {on:1, amt: n === 'Kindergeld' && obKids() > 0 ? [fmIn(KNOWN.kindergeld * obKids()), ''] : ['','']};
+    else if (g === 'fix') ob.fix[n] = {on:1, amt: n === 'Rundfunkbeitrag' ? fmIn(KNOWN.rundfunk) : '', per:(OB_FIX.find(f => f[0] === n) || [0,'m'])[1], owner:'shared'};
     else if (g === 'abos') ob.abos[n] = {on:1, amt:'', per:(OB_ABOS.find(f => f[0] === n) || [0,'m'])[1]};
     else { const d = OB_POTS.find(q => q[0] === n) || [n, 'spar', 1000, 50]; ob.pots[n] = {on:1, kind:d[1], atype:d[4], goal:d[2] ? fmIn(d[2]) : '', rate:d[3] ? fmIn(d[3]) : ''}; }
     return obReRender(); }
@@ -3037,7 +3059,7 @@ function obFromState(st){
   const fixN = new Set(OB_FIX.map(f => f[0]));
   ob.fix = {}; st.cats.filter(c => c.name !== 'Abos' && (c.fix || (c.per === 'y' && fixN.has(c.name)))).forEach(c => ob.fix[c.name] = {on:1, amt: c.budget ? fmIn(c.budget) : '', per:c.per, owner:pi(c.owner)});
   ob.abos = {}; const ac = st.cats.find(c => c.name === 'Abos');
-  (ac?.subs || []).forEach(n => { const r = st.rec.find(q => q.kind === 'out' && q.cat === ac.id && q.note === n); ob.abos[n] = {on:1, amt: r ? fmIn(r.amt) : '', per: r ? (r.every === 12 ? 'y' : 'm') : (OB_ABOS.find(f => f[0] === n) || [0,'m'])[1]}; });
+  (ac?.subs || []).forEach(n => { const r = st.rec.find(q => q.kind === 'out' && q.cat === ac.id && q.note === n); ob.abos[n] = {on:1, amt: r ? fmIn(r.every === 3 ? Math.round(r.amt / 3 * 100) / 100 : r.amt) : '', per: r ? (r.every === 12 ? 'y' : 'm') : (OB_ABOS.find(f => f[0] === n) || [0,'m'])[1]}; });
   ob.cats = null; obCats(); Object.values(ob.cats).forEach(k => k.on = false);
   st.cats.filter(c => c.name !== 'Abos' && !ob.fix[c.name]).forEach(c => { const k = ob.cats[c.name]; const v = {on:true, subs:(c.subs || []).map(x => ({n:x, on:1})), bud: c.budget ? fmIn(c.budget) : '', owner:pi(c.owner), kids:false};
     if (k) Object.assign(k, v, {subs: k.subs.map(x => ({n:x.n, on: (c.subs || []).includes(x.n) ? 1 : 0})).concat((c.subs || []).filter(x => !k.subs.some(y => y.n === x)).map(x => ({n:x, on:1})))}); else { ob.catExtra.push(c.name); ob.cats[c.name] = v; }
@@ -3111,7 +3133,7 @@ function obApply(quick, msg, silent){
 }
 $('obCtaBtn').onclick = obOpen; $('obStart').onclick = obOpen; $('hSetup').onclick = e => { if (S.sample || S.fresh || !S.cats.length) return obOpen(e); open('sMore', true); };
 function obStep(name){ obAuto = false; obTouched = true; obInit(); try { obFromState(S); } catch(e){ return obOpen(true); } ob.step = OB_STEPS.indexOf(name); ob.only = name; obRender(); $('ob').hidden = false; document.body.style.overflow = 'hidden'; }
-document.addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; const k = b.dataset.more; close('sMore'); if (k === 'abo') return openAbo(); if (k === 'all') return obOpen(e); obStep(k); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; const k = b.dataset.more; close('sMore'); if (k === 'abo') return openAbo(); if (k === 'all') return obOpen(e); if (k === 'kfz'){ obStep('fix'); if (!ob.fix['Kfz-Steuer']?.on) ob.fix['Kfz-Steuer'] = {on:1, amt:'', per:'y', owner:'shared'}; obRender(); return openKfz('ob'); } obStep(k); });
 
 // ---------- Tour ----------
 const TOUR = [
@@ -3341,6 +3363,29 @@ function editVal(id){ valId = id; const p = potBy(id); if (!p) return;
 $('fVal').onsubmit = e => { e.preventDefault(); const p = potBy(valId), a = num($('valAmt').value); if (!p || !(a >= 0)) return; const old = snap(); p.value = {amt:a, date:$('valDate').value || today()}; close('sVal'); commit(); toast('Wert gespeichert', undoTo(old)); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-pval]'); if (b) editVal(b.dataset.pval); });
 
+
+// Kfz-Steuer für Pkw (Kraftfahrzeugsteuergesetz, Stand Dezember 2026)
+let kfzTyp = 'b', kfzTo = null;
+function kfzCalc(){
+  if (kfzTyp === 'e') return 0; // reine E-Autos: steuerfrei bei Erstzulassung bis Ende 2030, längstens bis Ende 2035
+  const ccm = +num($('kfzCcm').value) || 0, co2 = +num($('kfzCo2').value) || 0; if (!ccm) return null;
+  let t = Math.ceil(ccm / 100) * (kfzTyp === 'd' ? 9.5 : 2);
+  if ($('kfzOld').checked) t += Math.max(0, co2 - 95) * 2;
+  else [[95,115,2],[115,135,2.2],[135,155,2.5],[155,175,2.9],[175,195,3.4],[195,1e9,4]].forEach(([lo, hi, r]) => { if (co2 > lo) t += (Math.min(co2, hi) - lo) * r; });
+  return Math.floor(t);
+}
+function kfzDraw(){ const t = kfzCalc(), e = kfzTyp === 'e';
+  $('kfzIn').hidden = e; $('kfzOldL').hidden = e;
+  document.querySelectorAll('[data-kfz]').forEach(b => b.classList.toggle('on', b.dataset.kfz === kfzTyp));
+  $('kfzRes').innerHTML = e ? '<b>0 €</b><span class="small">Reine E-Autos sind steuerfrei, wenn sie bis Ende 2030 zugelassen wurden (längstens bis Ende 2035).</span>'
+    : t == null ? '<span class="small">Gib den Hubraum ein, dann rechnet die App.</span>' : `<b>${fm0(t)} im Jahr</b><span class="small">Ungefähr ${fm(t / 12)} im Monat. Ohne Gewähr, maßgeblich ist der Bescheid vom Zoll.</span>`; }
+function openKfz(to){ kfzTo = to; kfzDraw(); open('sKfz', true); }
+$('fKfz').addEventListener('click', e => { const b = e.target.closest('[data-kfz]'); if (b){ kfzTyp = b.dataset.kfz; kfzDraw(); } });
+$('fKfz').addEventListener('input', kfzDraw);
+$('fKfz').onsubmit = e => { e.preventDefault(); const t = kfzCalc(); if (t == null) return; close('sKfz');
+  if (kfzTo === 'ob'){ const f = ob.fix['Kfz-Steuer'] || (ob.fix['Kfz-Steuer'] = {on:1, amt:'', per:'y', owner:'shared'}); f.on = 1; f.amt = fmIn(t); f.per = 'y'; obReRender(); }
+  toast('Kfz-Steuer: ' + fm0(t) + ' im Jahr'); };
+document.addEventListener('click', e => { if (e.target.closest('[data-kfzcalc]')) openKfz('ob'); });
 // Abos schnell eintragen, wie in der Einrichtung
 const aboCat = () => S.cats.find(c => c.name === 'Abos');
 const aboRec = n => { const ac = aboCat(); return ac && S.rec.find(r => r.kind === 'out' && r.cat === ac.id && (r.note || '').toLowerCase() === n.toLowerCase()); };
@@ -3348,9 +3393,10 @@ const aboKey = n => n === 'Apple One / iCloud' ? 'apple one' : n === 'Hörbüche
 let aboT = null;
 function aboDraw(){
   const ac = aboCat(), have = (ac?.subs || []).map(x => x.toLowerCase()), n = $('aboName').value.trim();
-  $('aboPick').innerHTML = OB_ABOS.filter(([a]) => !have.includes(a.toLowerCase())).map(([a]) => `<button type="button" data-abopick="${esc(a)}" class="${a === n ? 'on' : ''}" style="--c:#8b5cf6"><i></i>${esc(a)}</button>`).join('');
+  const exists = a => have.includes(a.toLowerCase()) || S.cats.some(c => c.name.toLowerCase() === a.toLowerCase()) || S.rec.some(r => (r.note || '').toLowerCase() === a.toLowerCase());
+  $('aboPick').innerHTML = [...OB_ABOS, ['Rundfunkbeitrag','q']].filter(([a]) => !exists(a)).map(([a]) => `<button type="button" data-abopick="${esc(a)}" class="${a === n ? 'on' : ''}" style="--c:#8b5cf6"><i></i>${esc(a)}</button>`).join('');
   aboT = tarifFor(aboKey(n)); $('aboTarif').innerHTML = tarifChips(aboT, $('aboTarif').dataset.cur || '', 'data-abot');
-  const list = (ac?.subs || []).map(x => { const r = aboRec(x); return `<li><span>${esc(x)}</span><b>${r ? fm(r.amt) + (r.every === 12 ? ' im Jahr' : ' im Monat') : '–'}</b></li>`; }).join('');
+  const list = (ac?.subs || []).map(x => { const r = aboRec(x); return `<li><span>${esc(x)}</span><b>${r ? fm(r.amt) + (r.every === 12 ? ' im Jahr' : r.every === 3 ? ' im Quartal' : ' im Monat') : '–'}</b></li>`; }).join('');
   $('aboHave').innerHTML = list ? `<h3 style="margin:14px 0 6px">Deine Abos</h3><ul class="kv">${list}</ul>` : '';
 }
 function openAbo(){ if (S.sample){ toast('Lade zuerst deine eigenen Daten, z. B. über „Einrichten“.'); return; }
@@ -3359,7 +3405,7 @@ $('addAbo').onclick = openAbo;
 $('aboName').addEventListener('input', () => { $('aboTarif').dataset.cur = ''; aboDraw(); });
 $('fAbo').addEventListener('click', e => {
   const pk = e.target.closest('[data-abopick]'); if (pk){ const n = pk.dataset.abopick; $('aboName').value = n; $('aboPer').value = (OB_ABOS.find(f => f[0] === n) || [0,'m'])[1]; $('aboTarif').dataset.cur = ''; aboDraw(); return; }
-  const tb = e.target.closest('[data-abot]'); if (tb && aboT){ const [l, a, per] = aboT.list[+tb.dataset.abot]; $('aboAmt').value = fmIn(a); $('aboPer').value = per === 'y' ? 'y' : 'm'; $('aboTarif').dataset.cur = l; aboDraw(); }
+  const tb = e.target.closest('[data-abot]'); if (tb && aboT){ const [l, a, per] = aboT.list[+tb.dataset.abot]; $('aboAmt').value = fmIn(a); $('aboPer').value = per === 'y' || per === 'q' ? per : 'm'; $('aboTarif').dataset.cur = l; aboDraw(); }
   if (pk && !aboT) setTimeout(() => $('aboAmt').focus(), 0);
 });
 $('fAbo').onsubmit = e => { e.preventDefault();
@@ -3367,12 +3413,12 @@ $('fAbo').onsubmit = e => { e.preventDefault();
   if (!n || !(a > 0)) return;
   const old = snap(); let ac = aboCat();
   if (!ac){ ac = {id:uid(), name:'Abos', per:'m', budget:0, fix:true, roll:false, months:null, owner:'shared', color:'#8b5cf6', subs:[]}; S.cats.push(ac); }
-  ac.subs = ac.subs || []; const mon = v => per === 'y' ? v / 12 : v, r = aboRec(n);
-  if (r){ ac.budget = Math.max(0, Math.round(((ac.budget || 0) - (r.every === 12 ? r.amt / 12 : r.amt) + mon(a)) * 100) / 100); r.amt = a; r.every = per === 'y' ? 12 : 1; }
+  ac.subs = ac.subs || []; const ev = per === 'y' ? 12 : per === 'q' ? 3 : 1, mon = v => v / ev, r = aboRec(n);
+  if (r){ ac.budget = Math.max(0, Math.round(((ac.budget || 0) - r.amt / (r.every || 1) + mon(a)) * 100) / 100); r.amt = a; r.every = ev; }
   else {
     if (!ac.subs.some(x => x.toLowerCase() === n.toLowerCase())) ac.subs.push(n);
     ac.budget = Math.round(((ac.budget || 0) + mon(a)) * 100) / 100;
-    S.rec.push({id:uid(), kind:'out', amt:a, day:Math.min(28, +d.slice(8,10) || 1), every: per === 'y' ? 12 : 1, from:d.slice(0,7), mode:'auto', note:n, cat:ac.id, done:[]});
+    S.rec.push({id:uid(), kind:'out', amt:a, day:Math.min(28, +d.slice(8,10) || 1), every:ev, from:d.slice(0,7), mode:'auto', note:n, cat:ac.id, done:[]});
   }
   applyRec(); close('sAbo'); commit(); toast(n + (r ? ' aktualisiert' : ' eingetragen'), undoTo(old)); };
 const potGain = p => p.value ? {v:p.value.amt, g:p.value.amt - potBal(p), r: potBal(p) > 0 ? (p.value.amt - potBal(p)) / potBal(p) : 0} : null;
@@ -3399,7 +3445,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2026-12-31a', date:'31. Dezember 2026', items:[
+const NEWS = {v:'2026-12-31b', date:'31. Dezember 2026', items:[
+  ['🚗','Bekannte Beträge','Die App kennt jetzt Rundfunkbeitrag, Kindergeld, BahnCard und ADAC und rechnet die Kfz-Steuer aus Hubraum und CO₂ aus. Das geht in der Einrichtung und später über den Stern unter „Nachtragen“.'],
   ['➕','Bequem nachtragen','Abos trägst du jetzt unter Budgets mit „Abo“ ein: Anbieter antippen, Tarif wählen, fertig. Und über den Stern oben öffnest du einzelne Schritte der Einrichtung, z. B. Fixkosten oder Spartöpfe, ohne alles neu einzurichten.'],
   ['🐷','Sparschweinderl und mehr Hummi','Das Sparschweinderl passt jetzt auf deine Spartöpfe auf, und Hummi schaut bei Buchungen und Schulden vorbei. Antippen lohnt sich. Und bei roten Zahlen erinnert Hummi daran, wer hier rot sein darf. Rutscht dein Kontostand ins Minus, schmollt Timmy.'],
   ['🏷️','Abo-Tarife','Bei bekannten Abos wie Netflix, Spotify oder Prime schlägt die App die aktuellen Tarife mit Preis vor, in der Einrichtung und beim Eintragen. Ein Tipp genügt.'],
