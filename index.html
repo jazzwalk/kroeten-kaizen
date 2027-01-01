@@ -402,6 +402,15 @@ textarea{font-size:16px}
 .ppig.full svg{animation:pigFull 1.4s ease-in-out infinite;transform-origin:50% 90%}.ppig i{position:absolute;top:-8px;right:-8px;font-style:normal;font-size:16px;line-height:1}
 @keyframes pigFull{0%,100%{transform:scale(1,1)}50%{transform:scale(1.08,.94)}}
 @media(prefers-reduced-motion:reduce){.ppig.full svg{animation:none}}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.rrow b{overflow-wrap:anywhere}
+.taxw{display:grid;gap:6px}.taxt{justify-self:start;min-height:36px;padding:4px 12px;font-size:14px;border-radius:12px;background:transparent;border:1px dashed var(--line);color:var(--mute)}.taxt.on{border-style:solid;color:var(--ink);background:color-mix(in srgb,#f2b632 16%,var(--card))}
+.taxg{margin:10px 0 0}.taxg h3{display:flex;justify-content:space-between;margin:0 0 4px;font-size:16px}.taxg li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tag.tx{background:color-mix(in srgb,#f2b632 22%,transparent);color:inherit}
+.betcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 12px;box-shadow:var(--sh1);display:grid;gap:8px}
+.betcard .bh{display:flex;gap:10px;align-items:center}.betcard .bh .bm svg{width:26px;height:42px}.betcard .bh .bm.hm svg{width:34px;height:37px}
+.betcard .bb{display:flex;flex-wrap:wrap;gap:6px}.betcard .bb button{min-height:38px;padding:4px 12px;font-size:14px}
+.betcard.won .bm svg{animation:duoHop .8s ease-in-out infinite}.betcard.lost .bm svg{animation:wob 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.betcard .bm svg{animation:none!important}}
 @media(hover:hover){.exp.tap:hover,.qc:hover{background:light-dark(#f5f6fb,#1e2340)}button:hover{filter:brightness(1.04)}}
 .news{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .news li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
@@ -643,6 +652,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="forecast" id="forecast"></div>
     <div class="sweep" id="sweepBox"></div>
   </div>
+  <div class="betcard" id="betCard" hidden></div>
   <div class="quick" id="quickRow" hidden><div class="small">Schnell eintragen</div><div class="recent" id="quickBtns"></div></div>
   <div class="bal" id="bal"></div>
   <div class="bal" id="prog"></div>
@@ -703,6 +713,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <label class="chk" id="splitL" hidden><input type="checkbox" id="splitOn"> Gemeinsame Kosten untereinander abrechnen</label>
   <p class="small" id="splitInfo" hidden style="margin:0 0 10px">Aus: Ihr plant gemeinsam, niemand schuldet dem anderen etwas. An: Die App rechnet nach eurem Anteil aus, wer wem etwas schuldet, und zeigt es bei den Schulden.</p>
   <button id="addPerson" style="margin-bottom:12px">Person hinzufügen</button>
+  <label class="chk"><input type="checkbox" id="betOn"> Wochenwetten mit Ente auf der Übersicht</label>
+  </details>
+  <details class="sec" data-sec="b_rules"><summary><h2>Gelernte Händler</h2><span class="sv" id="svRules"></span></summary>
+  <p class="small" style="margin:0 0 8px">Änderst du bei einer Buchung die Kategorie, merkt sich die App den Händler. Das gilt dann beim Eintragen, beim Belegfoto und beim Import.</p>
+  <ul class="list" id="ruleList"></ul>
+  </details>
+  <details class="sec" data-sec="b_tax"><summary><h2>Steuer-Merker</h2><span class="sv" id="svTax"></span></summary>
+  <p class="small" style="margin:0 0 8px">Beim Eintragen auf „Für die Steuer merken“ tippen. Hier steht dann die Liste fürs Jahr, zum Kopieren oder Herunterladen. Das ist eine Sammelhilfe, keine Steuerberatung: Was absetzbar ist, prüft deine Steuersoftware oder Beratung.</p>
+  <div class="row" style="gap:8px"><select id="taxYear" aria-label="Jahr"></select><button type="button" id="taxCopy">Kopieren</button><button type="button" id="taxDl">Herunterladen</button></div>
+  <div id="taxList"></div>
   </details>
   <details class="sec" data-sec="b_data"><summary><h2>Daten und Backup</h2><span class="sv">lokal gespeichert</span></summary>
   <p class="small">Alles bleibt lokal in diesem Browser. Sichere ab und zu ein Backup.</p>
@@ -947,6 +967,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div class="ehum" id="eHum" hidden aria-live="polite"><span class="ehs"></span><span class="eht"></span></div>
     </div>
     <div id="eSubW" hidden><div class="small" style="margin-bottom:6px">Unterkategorie (optional)</div><div class="chips" id="eSub"></div></div>
+    <div class="taxw" id="eTaxW"><button type="button" class="taxt" id="eTaxT" aria-expanded="false">🧾 Für die Steuer merken</button><div class="chips" id="eTax" hidden></div><p class="small" id="eTaxH" hidden style="margin:4px 0 0"></p></div>
     <div class="newcat" id="eNew" hidden>
       <label><span id="eNewL">Neue Kategorie</span><input id="eNewName" autocomplete="off" placeholder="z. B. Haustier" enterkeyhint="done"></label>
       <div class="f2" id="eNewMore"><label>Budget pro Monat (€, optional)<input id="eNewBud" inputmode="decimal" autocomplete="off"></label><label class="chk" style="align-self:end"><input type="checkbox" id="eNewFix"> Fixkosten</label></div>
@@ -1820,7 +1841,7 @@ function rOv(){
     ? `<button class="pri" id="sweepBtn">Rest in einen Topf schieben</button>${swept ? `<span class="small">Bereits ${fm(swept)} verschoben.</span>` : ''}` : (swept ? `<span class="small">${fm(swept)} des Monats in Töpfe verschoben.</span>` : '');
   donut(y, m);
   noSpend(y, m);
-  trend(y, m); quickDraw();
+  trend(y, m); quickDraw(); rulesDraw(); taxDrawList(); betDraw();
   settleCard();
   rProg();
   const b = balance(y, m), base = Math.max(b.income, b.spent) || 1;
@@ -2461,8 +2482,14 @@ const GUESS = [
   [/futter|fressnapf|tierarzt/, 'Haustier', ''],
   [/buch|thalia|hugendubel|kurs/, 'Bildung', ''],
 ];
+const RK_STOP = new Set(['der','die','das','bei','und','gmbh','markt','filiale','sagt','danke','kartenzahlung','lastschrift','sepa','von','fuer','für','www','com','zahlung','ec','pos','gutschrift','ihr','einkauf']);
+function ruleKey(note){ const w = String(note || '').toLowerCase().replace(/[^a-z0-9äöüß]+/g, ' ').split(' ').filter(x => x.length >= 3 && !/^\d+$/.test(x) && !RK_STOP.has(x)); return w[0] || ''; }
+const ruleFor = note => { const k = ruleKey(note), r = k && S.rules?.[k]; return r && catBy(r.cat) ? r : null; };
+function learnRule(note, cat, sub){ const k = ruleKey(note); if (!k || !catBy(cat) || catBy(cat).fix) return null; const r = (S.rules = S.rules || {})[k];
+  if (r && r.cat === cat && (r.sub || '') === (sub || '')) return null; S.rules[k] = {cat, ...(sub ? {sub} : {}), at:today()}; return k; }
 function guessCat(note){
   const n = note.trim().toLowerCase(); if (n.length < 2) return null;
+  { const r = ruleFor(n); if (r) return {cat:r.cat, sub:r.sub || ''}; } // gelernte Händler-Regel zuerst
   const prev = S.exp.filter(e => e.cat && (e.note || '').trim().toLowerCase() === n && catBy(e.cat)).sort((a,b) => b.date.localeCompare(a.date))[0];
   if (prev) return {cat:prev.cat, sub:prev.sub || ''};
   { const c = S.cats.find(q => (q.subs || []).some(x => x.toLowerCase() === n || (n.length >= 4 && x.toLowerCase().startsWith(n)))); if (c) return {cat:c.id, sub:c.subs.find(x => x.toLowerCase() === n || x.toLowerCase().startsWith(n))}; }
@@ -2490,7 +2517,7 @@ function byChips(el, wrap){
 }
 ['eBy','mBy'].forEach(id => $(id).onclick = e => { const b = e.target.closest('[data-by]'); if (b){ byPick = b.dataset.by; byChips(id, id + 'W'); } });
 let typ = 'out', src = 'Gehalt', refund = false;
-function typSync(){ if (typ === 'in') refund = false; if ($("scanRow")) $("scanRow").hidden = !(SCAN && !editRef && typ === "out" && !refund);
+function typSync(){ if (typ === 'in') refund = false; setTimeout(taxDraw, 0); if ($("scanRow")) $("scanRow").hidden = !(SCAN && !editRef && typ === "out" && !refund);
   document.querySelectorAll('#eTyp [data-typ]').forEach(b => b.classList.toggle('on', b.dataset.typ === (refund ? 'ref' : typ)));
   $('eChipsL').textContent = typ === 'in' ? 'Art der Einnahme' : refund ? 'Zurück auf welche Kategorie?' : 'Kategorie oder Topf'; $('eRefH').hidden = !refund; if ($('eRepL') && !editRef) $('eRepL').hidden = refund;
   $('eNoteL').innerHTML = typ === 'in' ? 'Notiz <span class="small">(optional)</span>' : 'Wofür? <span class="small">(optional, die App erkennt die Kategorie)</span>'; $('eNote').placeholder = typ === 'in' ? 'z. B. Gehalt Dezember' : refund ? 'z. B. Rücksendung Zalando' : 'z. B. Rewe, Shell, Netflix'; if (typeof eTarifDraw === 'function') eTarifDraw();
@@ -2546,6 +2573,7 @@ function openEntry(ref){ setTimeout(eTarifDraw, 0);
   else typ = 'out';
   $('sExpT').textContent = ref ? (typ === 'in' ? 'Einnahme bearbeiten' : refund ? 'Erstattung bearbeiten' : 'Ausgabe bearbeiten') : 'Eintragen';
   $('eTyp').hidden = !!ref; $('eDel').hidden = !ref; $('eDel').textContent = ref?.kind === 'inc' ? 'Einnahme löschen' : refund ? 'Erstattung löschen' : 'Buchung löschen'; $('eNext').hidden = !!ref; $('eRepL').hidden = !!ref; $('eRep').checked = false; $('eSave').textContent = ref ? 'Änderungen speichern' : 'Speichern';
+  taxPick = ref?.kind === 'exp' ? S.exp.find(q => q.id === ref.id)?.tax || '' : ''; taxOpen = !!taxPick; taxDraw();
   typSync(); recentTpl(); open('sExp'); scanInit();
 }
 // ---- Rechnung scannen (über Claude, wenn verfügbar) ----
@@ -2663,8 +2691,12 @@ $('fExp').onsubmit = e => {
     const arr = editRef.kind === 'inc' ? S.inc : S.exp, x = arr.find(q => q.id === editRef.id), old = {...x};
     x.amt = editRef.kind === 'inc' ? amt : sAmt; x.date = $('eDate').value || x.date; x.note = $('eNote').value.trim(); setBm(x);
     if (editRef.kind === 'inc'){ x.src = src; if (personBy(byPick)) x.by = byPick; }
-    else { delete x.cat; delete x.pot; delete x.sub; if (pick?.startsWith('p:')) x.pot = pick.slice(2); else if (pick){ x.cat = pick.slice(2); if (subPick && catBy(x.cat)?.subs?.includes(subPick)) x.sub = subPick; } }
+    else { delete x.cat; delete x.pot; delete x.sub; if (pick?.startsWith('p:')) x.pot = pick.slice(2); else if (pick){ x.cat = pick.slice(2); if (subPick && catBy(x.cat)?.subs?.includes(subPick)) x.sub = subPick; } if (taxPick) x.tax = taxPick; else delete x.tax; }
+    const lk = editRef.kind !== 'inc' && x.cat && x.note && old.cat !== x.cat && x.amt > 0 ? learnRule(x.note, x.cat, x.sub) : null;
     close('sExp'); commit(); toast('Geändert', () => { Object.keys(x).forEach(k => delete x[k]); Object.assign(x, old); commit(); });
+    if (lk){ const others = S.exp.filter(e => e !== x && e.cat && e.cat !== x.cat && e.amt > 0 && ruleKey(e.note) === lk);
+      if (others.length) setTimeout(() => ask('Auch die anderen umsortieren?', others.length + ' weitere Buchung' + (others.length > 1 ? 'en' : '') + ' von „' + lk + '“ stehen in einer anderen Kategorie. Sollen sie auch nach „' + catBy(x.cat).name + '“?', 'Umsortieren', () => { const o2 = snap(); others.forEach(e => { e.cat = x.cat; if (x.sub) e.sub = x.sub; else delete e.sub; }); commit(); toast(others.length + ' Buchungen umsortiert', undoTo(o2)); }), 400);
+      else setTimeout(() => toast('Gemerkt: „' + lk + '“ kommt künftig in „' + catBy(x.cat).name + '“'), 1800); }
     return;
   }
   if (typ === 'in'){
@@ -2679,7 +2711,8 @@ $('fExp').onsubmit = e => {
   S.lastPick = pick;
   if ($('eRep').checked && x.amt > 0) recFromEntry(x, 'out');
   { const fc = catBy(x.cat); if (x.amt > 0 && fc && fc.fix && !(fc.budget > 0) && !fc.months){ fc.budget = amt; fc._auto = 1; } }
-  x.own = 1; S.exp.push(x); commit(); close('sExp');
+  if (taxPick && typ === 'out' && !refund) x.tax = taxPick;
+  x.own = 1; S.exp.push(x); const learned = x.cat && x.note && pickManual && !refund ? learnRule(x.note, x.cat, x.sub) : null; commit(); close('sExp'); if (learned) setTimeout(() => toast('Gemerkt: „' + learned + '“ kommt künftig in „' + catBy(x.cat).name + '“'), 1800);
   if (S.sample){ quickStart('Dein eigenes Budget ist angelegt, die Demo ist weg.'); return; }
   const undo = () => { S.exp = S.exp.filter(y => y.id !== x.id); commit(); };
   const c = catBy(x.cat), d = pDate(x.date);
@@ -3011,8 +3044,8 @@ $('fgGo').onclick = () => { if (!FG?.take?.length) return;
   let ne = 0, ni = 0;
   FG.take.forEach(x => { const note = fgScrub(x.who) || fgScrub(x.why) || fgDe(x.sub);
     if (x.amt > 0 && x.main === 'Einnahmen'){ ni++; S.inc.push({id:uid(), date:x.date, amt:x.amt, note, src: x.main === 'Einnahmen' ? (FG_SRC[x.sub] && srcList().includes(FG_SRC[x.sub]) ? FG_SRC[x.sub] : x.sub === 'Lohn / Gehalt' ? 'Gehalt' : 'Sonstiges') : 'Erstattung', by:S.people[0].id, ...(x.fid ? {fg:x.fid} : {}), imp}); return; }
-    const cid = catFor(x.main); if (!cid || cid === 'skip') return; const c = catBy(cid); ne++;
-    const sub = (c?.subs || []).find(q => fgNorm(q) === fgNorm(fgDe(x.sub)));
+    const rl = x.amt < 0 ? ruleFor(note) : null, cid = rl ? rl.cat : catFor(x.main); if (!cid || cid === 'skip') return; const c = catBy(cid); ne++;
+    const sub = rl ? rl.sub || '' : (c?.subs || []).find(q => fgNorm(q) === fgNorm(fgDe(x.sub)));
     S.exp.push({id:uid(), date:x.date, amt:-x.amt, cat:cid, note, ...(sub ? {sub} : {}), ...(x.fid ? {fg:x.fid} : {}), imp}); }); // positive Beträge sind Erstattungen und entlasten die Kategorie
   if (ni && !srcList().includes('Erstattung') && S.inc.some(x => x.imp === imp && x.src === 'Erstattung')){ S.srcs = srcList().filter(q => q !== 'Sonstiges'); S.srcs.push('Erstattung', 'Sonstiges'); }
   Object.entries(FG.bud).forEach(([id, v]) => { const c = catBy(id); if (c && v){ bud[id] = c.budget || 0; c.budget = v; } });
@@ -3802,6 +3835,82 @@ document.addEventListener('click', e => {
   const cl = t.closest('[data-nclose]'); if (cl){ close('sNotes'); closeOpen(cl.dataset.nclose); }
 });
 
+// ---------- Steuer-Merker (Sammelhilfe, keine Steuerberatung) ----------
+const TAX = [['hw','Handwerker','Absetzbar ist meist nur der Arbeitslohn samt Fahrt- und Maschinenkosten, nicht das Material, und nur bei Zahlung aufs Konto. Rechnung aufheben.'],
+  ['hd','Haushaltsnahe Dienste','Zum Beispiel Reinigung, Gartenpflege, Hausmeister. Rechnung und Zahlung aufs Konto aufheben.'],
+  ['kb','Kinderbetreuung','Zum Beispiel Kita, Tagesmutter, Babysitter. Zahlung aufs Konto, Rechnung aufheben.'],
+  ['sp','Spenden','Spendenquittung aufheben. Bei kleineren Beträgen reicht oft der Kontoauszug.'],
+  ['ar','Arbeit und Beruf','Zum Beispiel Arbeitsmittel, Fachbücher, Fortbildung.'],
+  ['ge','Gesundheit','Zum Beispiel Zuzahlungen, Brille, Zahnersatz. Zählt oft erst über einer zumutbaren Belastung.'],
+  ['so','Sonstiges','']];
+const taxL = k => TAX.find(t => t[0] === k)?.[1] || k;
+let taxPick = '', taxOpen = false;
+function taxDraw(){ const show = typ === 'out' && !refund; $('eTaxW').hidden = !show; $('eTax').hidden = !taxOpen; $('eTaxT').classList.toggle('on', !!taxPick); $('eTaxT').setAttribute('aria-expanded', taxOpen);
+  $('eTaxT').textContent = taxPick ? '🧾 Steuer: ' + taxL(taxPick) : '🧾 Für die Steuer merken';
+  $('eTax').innerHTML = [['', 'Nicht merken'], ...TAX.map(t => [t[0], t[1]])].map(([k, l]) => `<button type="button" data-tax="${k}" class="${taxPick === k ? 'on' : ''}" style="--c:#a87400"><i></i>${l}</button>`).join('');
+  const h = TAX.find(t => t[0] === taxPick)?.[2]; $('eTaxH').hidden = !taxOpen || !h; $('eTaxH').textContent = h || ''; }
+$('eTaxT').onclick = () => { taxOpen = !taxOpen; taxDraw(); };
+$('eTax').onclick = e => { const b = e.target.closest('[data-tax]'); if (!b) return; taxPick = b.dataset.tax; if (!taxPick) taxOpen = false; taxDraw(); };
+function taxRows(y){ return S.exp.filter(x => x.tax && x.date.slice(0, 4) === String(y) && x.amt > 0).sort((a, b) => a.date.localeCompare(b.date)); }
+function taxDrawList(){ const ys = [...new Set(S.exp.filter(x => x.tax).map(x => x.date.slice(0, 4)))].sort().reverse(), now = String(new Date().getFullYear()), prev = String(new Date().getFullYear() - 1);
+  if (!ys.includes(now)) ys.unshift(now); const sel = $('taxYear'), v = sel.value || (ys.includes(prev) && new Date().getMonth() < 5 ? prev : now);
+  sel.innerHTML = ys.map(y => `<option${y === v ? ' selected' : ''}>${y}</option>`).join(''); const L = taxRows(sel.value || v);
+  $('svTax').textContent = L.length ? L.length + ' gemerkt' : '';
+  $('taxList').innerHTML = L.length ? TAX.map(([k, l]) => { const g = L.filter(x => x.tax === k); return g.length ? `<div class="taxg"><h3><span>${l}</span><span>${fm(sum(g, x => x.amt))}</span></h3><ul class="list">${g.map(x => `<li class="tap" data-eedit="${esc(x.id)}" role="button" tabindex="0"><span>${esc(dShort(x.date))} · ${esc(x.note || catBy(x.cat)?.name || 'Ausgabe')}</span><b>${fm(x.amt)}</b></li>`).join('')}</ul></div>` : ''; }).join('') : '<p class="empty">Für dieses Jahr ist noch nichts gemerkt.</p>'; }
+function taxText(y){ const L = taxRows(y); return 'Steuer-Merker ' + y + '\n' + TAX.map(([k, l]) => { const g = L.filter(x => x.tax === k); return g.length ? '\n' + l + ': ' + fm(sum(g, x => x.amt)) + '\n' + g.map(x => '  ' + x.date.split('-').reverse().join('.') + '  ' + (x.note || catBy(x.cat)?.name || 'Ausgabe') + '  ' + fm(x.amt)).join('\n') : ''; }).join('') + '\n\nSammelhilfe aus Kröten-Kaizen, keine Steuerberatung.'; }
+$('taxYear').onchange = taxDrawList;
+$('taxCopy').onclick = async () => { try { await navigator.clipboard.writeText(taxText($('taxYear').value)); toast('Liste kopiert'); } catch { toast('Kopieren ging nicht, nimm „Herunterladen“'); } };
+$('taxDl').onclick = async () => { const y = $('taxYear').value, L = taxRows(y), csv = '\ufeffDatum;Art;Wofür;Betrag\n' + L.map(x => [x.date.split('-').reverse().join('.'), taxL(x.tax), '"' + String(x.note || catBy(x.cat)?.name || '').replace(/"/g, '""') + '"', fmIn(x.amt)].join(';')).join('\n');
+  const fn = 'steuer-merker-' + y + '.csv'; let dl = null; try { dl = window.claude?.use ? await window.claude.use('downloads') : null; } catch {}
+  if (dl){ try { await dl.save({filename:fn, data:csv}); } catch { toast('Nicht gespeichert. „Kopieren“ geht immer.'); } return; }
+  if (window.claude?.use){ toast('Herunterladen geht hier nicht, nimm „Kopieren“'); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+$('taxList').addEventListener('click', e => { const r = e.target.closest('[data-eedit]'); if (r) openEntry({kind:'exp', id:r.dataset.eedit}); });
+
+// ---------- Wetten mit Ente ----------
+const wkStart = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+function betSpent(b){ const end = ymd(new Date(pDate(b.wk).getTime() + 6 * 864e5)); return sum(S.exp.filter(x => x.cat === b.cat && x.date >= b.wk && x.date <= end && x.amt > 0), x => x.amt); }
+function betCount(b){ const end = ymd(new Date(pDate(b.wk).getTime() + 6 * 864e5)); return S.exp.filter(x => x.cat === b.cat && x.date >= b.wk && x.date <= end && x.amt > 0).length; }
+function betOffer(){ // Vorschlag aus den eigenen Kategorien der letzten vier Wochen
+  const from = ymd(new Date(Date.now() - 28 * 864e5)), L = S.exp.filter(x => x.date >= from && x.cat && x.amt > 0 && !x.imp && !catBy(x.cat)?.fix);
+  const g = {}; L.forEach(x => { (g[x.cat] = g[x.cat] || {n:0, s:0}); g[x.cat].n++; g[x.cat].s += x.amt; });
+  const E = Object.entries(g).filter(([c, v]) => v.n >= 2).sort((a, b) => b[1].n - a[1].n); if (!E.length) return null;
+  const skip = (S.bet?.skip || []), pickE = E.find(([c]) => !skip.includes(c)) || E[0], [cat, v] = pickE, wkAvg = v.s / 4;
+  return v.n <= 6 ? {kind:'none', cat} : {kind:'under', cat, lim: Math.max(5, Math.round(wkAvg * .75 / 5) * 5)};
+}
+const betText = b => b.kind === 'none' ? `Schaffst du diese Woche ohne „${esc(catBy(b.cat)?.name || '')}“?` : `Bleibst du diese Woche bei „${esc(catBy(b.cat)?.name || '')}“ unter ${fm0(b.lim)}?`;
+const betWon = b => b.kind === 'none' ? betCount(b) === 0 : betSpent(b) <= b.lim;
+function betDraw(){ const B = S.bet = S.bet || {on:true}, el = $('betCard'); $('betOn').checked = B.on !== false;
+  if (B.on === false || S.sample || !S.startYM || !catBy(B.cur?.cat || '') && B.cur){ if (B.cur && !catBy(B.cur.cat)) B.cur = null; }
+  if (B.on === false || S.sample){ el.hidden = true; return; }
+  const wk = ymd(wkStart(new Date())), c = B.cur;
+  if (c && c.wk < wk){ const won = betWon(c); el.className = 'betcard ' + (won ? 'won' : 'lost'); el.hidden = false;
+    el.innerHTML = `<div class="bh"><span class="bm${won ? '' : ' hm'}">${won ? ENTE : HUMMI}</span><span><b>${won ? 'Gewonnen! Ente tanzt.' : 'Knapp daneben. Hummi lacht, aber ganz freundlich.'}</b><br><span class="small">Letzte Woche ${c.kind === 'none' ? 'ohne „' + esc(catBy(c.cat)?.name || '') + '“' : 'bei „' + esc(catBy(c.cat)?.name || '') + '“ unter ' + fm0(c.lim)}: ${c.kind === 'none' ? (won ? 'Ja, kein einziges Mal.' : betCount(c) + '× doch.') : 'Es waren ' + fm(betSpent(c)) + '.'}</span></span></div><div class="bb"><button type="button" data-bet="ok">Weiter</button></div>`; return; }
+  if (c){ const sp = betSpent(c), n = betCount(c), left = 7 - ((new Date().getDay() + 6) % 7) - 1, ok = betWon(c); el.className = 'betcard'; el.hidden = false;
+    el.innerHTML = `<div class="bh"><span class="bm">${ENTE}</span><span><b>Wette läuft</b><br><span class="small">${betText(c)} ${c.kind === 'none' ? (n ? 'Schon ' + n + '× gebucht, die Wette ist verloren.' : 'Bisher gut!') : 'Bisher ' + fm(sp) + ' von ' + fm0(c.lim) + '.'} ${left > 0 ? 'Noch ' + left + (left === 1 ? ' Tag' : ' Tage') + '.' : 'Heute ist der letzte Tag.'}</span></span></div>${ok ? '' : '<div class="bb"><button type="button" data-bet="ok">Wette beenden</button></div>'}`; return; }
+  if ((B.skipWk || '') === wk){ el.hidden = true; return; }
+  const o = betOffer(); if (!o){ el.hidden = true; return; } B.offer = o;
+  el.className = 'betcard'; el.hidden = false;
+  el.innerHTML = `<div class="bh"><span class="bm">${ENTE}</span><span><b>Wette mit Ente</b><br><span class="small">${betText(o)}</span></span></div><div class="bb"><button type="button" class="pri" data-bet="take">Wette gilt</button><button type="button" data-bet="other">Andere Wette</button><button type="button" data-bet="skip">Diese Woche nicht</button><button type="button" class="ghost" data-bet="off">Wetten aus</button></div>`; }
+$('betCard').addEventListener('click', e => { const b = e.target.closest('[data-bet]'); if (!b) return; const B = S.bet, k = b.dataset.bet, wk = ymd(wkStart(new Date()));
+  if (k === 'take' && B.offer){ B.cur = {...B.offer, wk}; B.skip = []; save(); betDraw(); toast('Die Wette gilt bis Sonntag. Ente drückt die Daumen 🦆'); }
+  else if (k === 'other'){ (B.skip = B.skip || []).push(B.offer?.cat); betDraw(); }
+  else if (k === 'skip'){ B.skipWk = wk; B.skip = []; save(); betDraw(); }
+  else if (k === 'off'){ B.on = false; save(); betDraw(); toast('Wetten ausgeschaltet. Einschalten unter Budgets → Haushalt', () => { B.on = true; save(); betDraw(); }); }
+  else if (k === 'ok'){ (B.hist = B.hist || []).push({...B.cur, won: betWon(B.cur)}); B.hist = B.hist.slice(-20); B.cur = null; if (B.hist[B.hist.length - 1].wk === wk) B.skipWk = wk; save(); betDraw(); } });
+$('betOn').onchange = () => { S.bet = S.bet || {}; S.bet.on = $('betOn').checked; save(); betDraw(); };
+
+// ---------- Gelernte Händler ----------
+function rulesDraw(){ const L = Object.entries(S.rules || {}).filter(([k, r]) => catBy(r.cat)).sort((a, b) => a[0].localeCompare(b[0], 'de'));
+  $('svRules').textContent = L.length ? L.length + ' gemerkt' : 'noch keine';
+  const opts = cur => S.cats.filter(c => !c.fix).map(c => `<option value="${esc(c.id)}"${c.id === cur ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+  $('ruleList').innerHTML = L.map(([k, r]) => `<li class="rrow"><b>${esc(k)}</b><select data-rcat="${esc(k)}" aria-label="Kategorie für ${esc(k)}">${opts(r.cat)}</select><button type="button" class="ghost" data-rdel="${esc(k)}" aria-label="Regel für ${esc(k)} löschen">Löschen</button></li>`).join('') || '<p class="empty">Noch nichts gelernt.</p>'; }
+$('ruleList').addEventListener('change', e => { const k = e.target.dataset?.rcat; if (!k) return; const old = snap(); S.rules[k] = {cat:e.target.value, at:today()}; delete S.rules[k].sub;
+  const others = S.exp.filter(x => x.cat && x.cat !== e.target.value && x.amt > 0 && ruleKey(x.note) === k); commit();
+  if (others.length) ask('Schon Gebuchtes umsortieren?', others.length + ' Buchung' + (others.length > 1 ? 'en' : '') + ' von „' + k + '“ stehen woanders. Sollen sie nach „' + catBy(e.target.value).name + '“?', 'Umsortieren', () => { const o2 = snap(); others.forEach(x => { x.cat = e.target.value; delete x.sub; }); commit(); toast(others.length + ' Buchungen umsortiert', undoTo(o2)); });
+  else toast('Regel geändert', undoTo(old)); });
+$('ruleList').addEventListener('click', e => { const d = e.target.closest('[data-rdel]'); if (!d) return; const old = snap(); delete S.rules[d.dataset.rdel]; commit(); toast('Regel gelöscht, Buchungen bleiben', undoTo(old)); });
+
 // ---------- Monatsabschluss ----------
 let closeYM = null;
 function closeOpen(ym){
@@ -3940,7 +4049,10 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2027-01-01b', date:'1. Januar 2027', items:[
+const NEWS = {v:'2027-01-01c', date:'1. Januar 2027', items:[
+  ['🛒','Die App lernt deine Händler','Änderst du bei einer Buchung die Kategorie, merkt sich die App den Händler, beim Eintragen, beim Belegfoto und beim Import. Ansehen und ändern unter Budgets → Gelernte Händler.'],
+  ['🧾','Steuer-Merker','Beim Eintragen „Für die Steuer merken“ antippen, z. B. für Handwerker oder Spenden. Die Jahresliste steht unter Budgets, zum Kopieren oder Herunterladen.'],
+  ['🦆','Wetten mit Ente','Auf der Übersicht schlägt Ente eine kleine Wochenwette vor. Gewinnst du, tanzt Ente. Abschaltbar unter Budgets → Haushalt.'],
   ['👉','Wischen','Links und rechts wischen wechselt den Bereich unten, auf der Monatsleiste und der großen Karte den Monat.'],
   ['🤝','Ausgleich mit dem Partner nur auf Wunsch','Die App rechnet nur noch aus, wer wem etwas schuldet, wenn ihr das wollt. Umstellen unter Budgets → Haushalt.'],
   ['📱','Fold-Handys','Aufgeklappt zeigt die Übersicht zwei Spalten.'],
@@ -4164,7 +4276,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-873eef75d1', STAND = '01.01.2027, 21:32 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-d67104a614', STAND = '01.01.2027, 21:44 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
