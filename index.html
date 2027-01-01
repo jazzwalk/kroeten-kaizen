@@ -397,6 +397,11 @@ textarea{font-size:16px}
 @keyframes duoHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-7px) rotate(-6deg)}}
 @media(prefers-reduced-motion:reduce){.duo.party .dh,.duo.party .de{animation:none}}
 .ehum{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.3;color:var(--mute);margin:4px 0 0}.ehum .ehs svg{width:22px;height:24px;display:block}.ehum .neg{color:var(--bad)}
+.pamt{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.ppig{position:relative;flex:none;line-height:0}.ppig svg{width:var(--s);height:var(--s);transition:width .4s,height .4s}
+.ppig.full svg{animation:pigFull 1.4s ease-in-out infinite;transform-origin:50% 90%}.ppig i{position:absolute;top:-8px;right:-8px;font-style:normal;font-size:16px;line-height:1}
+@keyframes pigFull{0%,100%{transform:scale(1,1)}50%{transform:scale(1.08,.94)}}
+@media(prefers-reduced-motion:reduce){.ppig.full svg{animation:none}}
 @media(hover:hover){.exp.tap:hover,.qc:hover{background:light-dark(#f5f6fb,#1e2340)}button:hover{filter:brightness(1.04)}}
 .news{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .news li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
@@ -525,6 +530,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .htoad .hente{pointer-events:auto;cursor:pointer;display:inline-flex;align-self:flex-end;margin-right:-6px}.htoad .hente svg{width:30px;height:48px;filter:drop-shadow(0 3px 6px #0005);animation:none}.htoad .hente .duck{animation:wob 3.2s ease-in-out infinite}
 @media (max-width:360px){.htoad .hente svg{width:22px;height:35px}}
 @media (max-width:360px){.htoad .hummi svg{width:26px;height:26px}}
+/* Figuren sitzen auf der Oberkante der Kopfkarte, der Betrag bleibt frei */
+.hero{margin-top:62px}
+#heroToad{top:auto;bottom:calc(100% - 14px);right:12px;align-items:flex-end}
+#heroToad>svg{width:64px;height:64px}
+#heroToad .tbub{align-self:center;margin-bottom:14px}
+.hero #heroLbl{padding-right:0}
+@media(max-width:360px){#heroToad>svg{width:56px;height:56px}#heroToad .tbub{display:none}}
 /* ---- Quartale ---- */
 .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .qc{display:grid;gap:3px;text-align:left;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;min-height:0;box-shadow:none}
@@ -649,7 +661,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <section class="view" id="v-ausgaben">
   <div class="ktip" id="tip-ausgaben" hidden></div>
   <div class="tools">
-    <input id="q" type="search" placeholder="Suchen (Notiz, Kategorie)" aria-label="Buchungen durchsuchen">
+    <input id="q" type="search" placeholder="Suchen in allen Monaten (Notiz, Kategorie, Betrag)" aria-label="Buchungen durchsuchen">
     <select id="fCat" aria-label="Nach Kategorie filtern"></select>
   </div>
   <div class="filterchip" id="filterChip" hidden><span id="filterChipT"></span><button type="button" id="filterClear" aria-label="Filter entfernen">×</button></div>
@@ -1790,7 +1802,8 @@ function rOv(){
   $('heroIdeal').style.left = pct(isCur ? pace : isPast ? 1 : 0);
   $('heroBar').className = t.left < 0 ? 'x' : (isCur && r > pace + .05) ? 'w' : '';
   { const ktoNeg = !!S.startYM && who === 'all' && ymOf(y,m) >= S.startYM && ktoEnd(ymOf(y,m)) < 0;
-    const mood = ktoNeg ? ['grumpy','Hmpf. Minus!'] : noBud ? ['zen','Ommm'] : t.left < 0 ? ['grumpy','Nur Hummi darf rot sein!'] : (isCur && r > pace + .05) ? ['wide','Langsam, langsam …'] : !t.budget ? ['zen','Ommm'] : isPast ? ['happy', t.left >= 0 ? 'Gut gemacht!' : 'Abgehakt'] : ['zen','Alles im Fluss'];
+    const near = isPast || noBud ? null : S.cats.filter(c => c.per === 'm' && !c.fix && inScope(c)).map(c => { const a = avail(c, y, m); return {c, q: a > 0 ? spentCat(c, y, m) / a : 0}; }).filter(x => x.q >= .8 && x.q <= 1).sort((a, b) => b.q - a.q)[0];
+    const mood = ktoNeg ? ['grumpy','Hmpf. Minus!'] : noBud ? ['zen','Ommm'] : t.left < 0 ? ['grumpy','Nur Hummi darf rot sein!'] : near ? ['grumpy', esc(near.c.name) + ' fast leer!'] : (isCur && r > pace + .05) ? ['wide','Langsam, langsam …'] : !t.budget ? ['zen','Ommm'] : isPast ? ['happy', t.left >= 0 ? 'Gut gemacht!' : 'Abgehakt'] : ['zen','Alles im Fluss'];
     $('heroToad').innerHTML = `<span class="tbub">${mood[1]}</span><span class="hente" data-ente role="button" aria-label="Ente">${ENTE}</span><span class="hummi" data-hummi role="button" aria-label="Hummi">${HUMMI}</span>${toadSVG(mood[0])}`; }
   const fc = $('forecast');
   if (isCur && t.budget){
@@ -2201,17 +2214,17 @@ function rExp(){
   const sel = $('fCat'), v = sel.value;
   sel.innerHTML = '<option value="">Alle Buchungen</option><option value="t:out">Nur Ausgaben</option><option value="t:in">Nur Einnahmen</option>' + S.cats.map(c => `<option value="c:${esc(c.id)}">${esc(c.name)}</option>`).join('') + S.pots.map(p => `<option value="p:${esc(p.id)}">Topf: ${esc(p.name)}</option>`).join('');
   sel.value = sel.dataset.want || v; if (sel.dataset.want){ delete sel.dataset.want; return rExp(); }
-  const q = $('q').value.trim().toLowerCase();
-  const list = (v === 't:in' ? [] : S.exp).filter(e => inMonth(e) && expIn(e)).filter(e => !v || v === 't:out' || (v.startsWith('c:') ? e.cat === v.slice(2) : (e.pot === v.slice(2) || e.to === v.slice(2))))
-    .filter(e => !q || ((e.note||'') + ' ' + (catBy(e.cat)?.name||'') + ' ' + (e.sub||'') + ' ' + (potBy(e.pot||e.to)?.name||'')).toLowerCase().includes(q))
+  const q = $('q').value.trim().toLowerCase(), qa = q.length >= 2, inM = x => qa || inMonth(x); // Suche läuft über alle Monate
+  const list = (v === 't:in' ? [] : S.exp).filter(e => inM(e) && expIn(e)).filter(e => !v || v === 't:out' || (v.startsWith('c:') ? e.cat === v.slice(2) : (e.pot === v.slice(2) || e.to === v.slice(2))))
+    .filter(e => !q || ((e.note||'') + ' ' + (catBy(e.cat)?.name||'') + ' ' + (e.sub||'') + ' ' + (potBy(e.pot||e.to)?.name||'') + ' ' + fmIn(Math.abs(e.amt))).toLowerCase().includes(q))
     .sort((a,b) => b.date.localeCompare(a.date));
-  const incs = (!v || v === 't:in') ? S.inc.filter(x => inMonth(x) && incIn(x)).filter(x => !q || ((x.note||'') + ' ' + (x.src||'')).toLowerCase().includes(q)) : [];
+  const incs = (!v || v === 't:in') ? S.inc.filter(x => inM(x) && incIn(x)).filter(x => !q || ((x.note||'') + ' ' + (x.src||'') + ' ' + fmIn(x.amt)).toLowerCase().includes(q)) : [];
   const out = sum(list.filter(e => !e.to && !e.pot), e => e.amt), inn = sum(incs, x => x.amt);
   const plA = q ? [] : recPlanned(ymOf(Y(), M())).filter(({r}) => (multi() && who !== 'all' ? (r.kind === 'in' ? r.by === who : (catBy(r.cat)?.owner || 'shared') === who || who === 'shared' && !catBy(r.cat)?.owner) : true) && (!v || (v === 't:in' ? r.kind === 'in' : v === 't:out' ? r.kind !== 'in' : r.kind !== 'in' && v === 'c:' + r.cat)));
   const plO = sum(plA.filter(x => x.r.kind !== 'in'), x => x.r.amt), plI = sum(plA.filter(x => x.r.kind === 'in'), x => x.r.amt);
   const pxS = q || (v && v !== 't:out' && !v.startsWith('p:')) ? [] : planExtra(ymOf(Y(), M())), pxInv = sum(pxS.filter(x => x.k === 'inv'), x => x.amt), pxSave = sum(pxS.filter(x => x.k === 'save'), x => x.amt), pxDebt = sum(pxS.filter(x => x.k === 'debt'), x => x.amt);
   $('expSum').textContent = `Einnahmen ${fm(inn + plI)} · Ausgaben ${fm(out + plO)} · Saldo ${fm(inn + plI - out - plO)}` + (pxInv ? ` · Investiert ${fm(pxInv)}` : '') + (pxSave ? ` · Zurückgelegt ${fm(pxSave)}` : '') + (pxDebt ? ` · Raten ${fm(pxDebt)}` : '') + (plO || plI || pxS.length ? ' · inkl. Geplantem' : '');
-  const mvs = (!v || (v.startsWith('p:'))) ? S.pots.filter(p => inScope(p) && (!v || v === 'p:' + p.id)).flatMap(p => p.moves.filter(m => inMonth(m) && m.amt).map(m => ({p, m}))).filter(({p, m}) => !q || ((m.note || '') + ' ' + p.name).toLowerCase().includes(q)) : [];
+  const mvs = (!v || (v.startsWith('p:'))) ? S.pots.filter(p => inScope(p) && (!v || v === 'p:' + p.id)).flatMap(p => p.moves.filter(m => inM(m) && m.amt).map(m => ({p, m}))).filter(({p, m}) => !q || ((m.note || '') + ' ' + p.name).toLowerCase().includes(q)) : [];
   const saved = sum(mvs, x => x.m.amt);
   if (saved) $('expSum').textContent += ` · ${saved > 0 ? 'Gespart' : 'Aus Töpfen'} ${fm(Math.abs(saved))}`;
   const mvRow = ({p, m}) => `<li class="exp tap" data-gopot="${isAnl(p) ? 'anl' : 'spar'}" role="button" tabindex="0"><div class="nm">${icon(p.name, colP(p))}<div><div>${esc(m.note || (m.amt > 0 ? 'Eingezahlt' : 'Entnommen'))}</div><div class="small">${esc(dShort(m.date))} · ${m.amt > 0 ? 'In ' : 'Aus '}${isAnl(p) ? 'Anlage' : 'Topf'}: ${esc(p.name)}</div></div></div><span class="amt" style="color:${m.amt > 0 ? 'var(--good,#0f9d74)' : ''}">${m.amt > 0 ? '+' : '−'}${fm(Math.abs(m.amt))}</span></li>`;
@@ -2219,11 +2232,12 @@ function rExp(){
   const dpRow = ({d, x}) => `<li class="exp tap" data-dedit="${esc(d.id)}" role="button" tabindex="0"><div class="nm">${icon(d.name, d.dir === 'owe_me' ? '#0f9d74' : '#d62839')}<div><div>${esc(d.name)}</div><div class="small">${esc(dShort(x.date))}${x.bm ? ' · zählt für ' + MONTHS[+x.bm.slice(5,7) - 1] : ''} · ${d.dir === 'owe_me' ? 'Rate erhalten' : 'Rate, Schulden'}</div></div></div><span class="amt${d.dir === 'owe_me' ? ' pos' : ''}">${d.dir === 'owe_me' ? '+' : '−'}${fm(x.amt)}</span><span class="chev" aria-hidden="true">›</span></li>`;
   { const rp = sum(dps.filter(y => y.d.dir !== 'owe_me'), y => y.x.amt); if (rp) $('expSum').textContent += ` · Raten bezahlt ${fm(rp)}`; }
   const all = [...list.map(e => ({d:e.date, h:expRow(e)})), ...incs.map(x => ({d:x.date, h:incRow(x)})), ...mvs.map(x => ({d:x.m.date, h:mvRow(x)})), ...dps.map(y => ({d:y.x.date, h:dpRow(y)}))].sort((a,b) => b.d.localeCompare(a.d));
-  { const v0 = ymOf(Y(), M()) + '-01', pre = all.filter(x => x.d < v0); if (pre.length){ all.splice(0, all.length, ...pre, ...all.filter(x => x.d >= v0)); all.preN = pre.length; } } // aus dem Vormonat gebucht, steht am Anfang
+  if (qa){ $('expSum').textContent = `Suche in allen Monaten: ${all.length} Treffer · Ausgaben ${fm(out)}` + (inn ? ` · Einnahmen ${fm(inn)}` : ''); if (all.length > 300) all.length = 300; }
+  else { const v0 = ymOf(Y(), M()) + '-01', pre = all.filter(x => x.d < v0); if (pre.length){ all.splice(0, all.length, ...pre, ...all.filter(x => x.d >= v0)); all.preN = pre.length; } } // aus dem Vormonat gebucht, steht am Anfang
   const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
   let last = '', html = all.preN ? `<li class="day"><span>Vorab gebucht, zählt für ${MONTHS[M()]}</span><span></span></li>` : '';
   all.forEach((x, i) => { if (all.preN && i === all.preN) html += `<li class="day"><span>Im ${MONTHS[M()]}</span><span></span></li>`; if (x.d !== last){ last = x.d; const dd = pDate(x.d), daySum = sum(list.filter(e => e.date === x.d && !e.to && !e.pot), e => e.amt);
-    html += `<li class="day"><span>${x.d === today() ? 'Heute' : WD[dd.getDay()] + ', ' + esc(dShort(x.d))}</span><span>${daySum ? '−' + fm(daySum) : ''}</span></li>`; } html += x.h; });
+    html += `<li class="day"><span>${x.d === today() ? 'Heute' : WD[dd.getDay()] + ', ' + esc(dShort(x.d)) + (qa ? ' ' + dd.getFullYear() : '')}</span><span>${daySum ? '−' + fm(daySum) : ''}</span></li>`; } html += x.h; });
   { const ym = ymOf(Y(), M()), pl = plA, px = q || (v && v !== 't:out' && !v.startsWith('p:')) ? [] : planExtra(ym);
     const KL = {inv:'Sparplan, investiert', save:'Sparrate, zurückgelegt', debt:'Rate, Schulden', debtin:'Rate, bekommst du'};
     const pxRows = px.map(x => `<li class="exp planned tap" role="button" tabindex="0" ${x.did ? `data-dedit="${esc(x.did)}"` : `data-gopot="${x.k === 'inv' ? 'anl' : 'spar'}"`}><div class="nm">${icon(x.name, x.col || (x.k === 'debtin' ? '#0f9d74' : '#d62839'))}<div><div>${esc(x.name)}</div><div class="small">${KL[x.k]} · ${esc(dShort(x.date))}</div></div></div><span class="amt${x.k === 'debtin' ? ' pos' : ''}">${x.k === 'debtin' ? '+' : '−'}${fm(x.amt)}</span></li>`).join('');
@@ -2342,7 +2356,7 @@ function potCard(p){
     const due = !eta?.paidNow && rate > 0 && rest > 0;
     const spent = sum(S.exp.filter(e => e.pot === p.id), e => e.amt);
     return `<div class="pot" style="--c:${colP(p)}"><div class="row tap" data-pedit="${esc(p.id)}"><h3 style="font-size:19px">${esc(p.name)}<span class="tag ${kind === 'reise' ? 'y' : kind === 'anlage' ? 'v' : 'r'}">${kind === 'anlage' ? esc(aLabel(p)) : KIND_L[kind]}</span>${ownerTag(p)}</h3><button class="ghost" data-pedit="${esc(p.id)}" aria-label="${esc(p.name)} bearbeiten">Bearbeiten ›</button></div>
-      <div class="amt" style="font-size:34px;font-weight:700;margin:6px 0 0">${fm(b)}</div>
+      <div class="pamt"><div class="amt" style="font-size:34px;font-weight:700;margin:6px 0 0">${fm(b)}</div>${kind !== 'anlage' && p.goal > 0 ? `<span class="ppig${rr >= 1 ? ' full' : ''}" style="--s:${Math.round(26 + 30 * Math.min(1, Math.max(0, rr)))}px" title="Sparschweinderl wächst mit dem Topf">${PIG}${rr >= 1 ? '<i>🎉</i>' : ''}</span>` : ''}</div>
       <div class="small">${p.goal > 0 ? `von ${fm0(p.goal)} · ${Math.round(rr*100)} %` : kind === 'anlage' ? 'eingezahlt, ohne festes Ziel' : ''}${spent ? ' · ' + fm0(spent) + ' ausgegeben' : ''}${rate ? ' · ' + fm0(rate) + ' pro Monat' + (p.auto ? ' automatisch' : '') : ''}</div>
       ${kind === 'anlage' ? (() => { const g = potGain(p); return g ? `<div class="small" style="margin-top:4px">Aktueller Wert <b style="font-size:15px;color:var(--ink)">${fm(g.v)}</b> · <span class="gain ${g.g >= 0 ? 'up' : 'down'}">${g.g >= 0 ? '+' : '−'}${fm(Math.abs(g.g))} (${g.r >= 0 ? '+' : '−'}${Math.abs(Math.round(g.r * 1000) / 10).toLocaleString('de-DE')} %)</span> · Stand ${esc(dShort(p.value.date))}</div>` : ''; })() : ''}
       ${p.goal > 0 ? `<div class="bar"><i style="width:${pct(rr)}"></i></div>` : ''}
@@ -3931,6 +3945,10 @@ const NEWS = {v:'2027-01-01b', date:'1. Januar 2027', items:[
   ['🤝','Ausgleich mit dem Partner nur auf Wunsch','Die App rechnet nur noch aus, wer wem etwas schuldet, wenn ihr das wollt. Umstellen unter Budgets → Haushalt.'],
   ['📱','Fold-Handys','Aufgeklappt zeigt die Übersicht zwei Spalten.'],
   ['🎉','Monatsabschluss mit Hummi und Ente','Bleibt der Monat im Budget, feiern die beiden.'],
+  ['🐢','Timmy warnt früh','Ist eine Kategorie zu 80 % aufgebraucht, schaut Timmy grummelig und sagt, welche.'],
+  ['🔎','Suche über alle Monate','Die Suche unter Buchungen findet jetzt alles, auch die importierten Buchungen aus 2026, auch nach Betrag.'],
+  ['🐷','Sparschweinderl wächst mit','Bei jedem Spartopf mit Ziel wird das Sparschweinderl dicker und feiert, wenn das Ziel erreicht ist.'],
+  ['🪑','Figuren sitzen auf der Karte','Timmy, Hummi und Ente sitzen jetzt oben auf der Kopfkarte, der Betrag bleibt frei.'],
   ['🦞','Hummi hilft beim Eintragen','Unter den Kategorien sagt Hummi, wie viel danach noch im Budget übrig ist.'],
   ['↩️','Erstattungen','Beim Eintragen gibt es jetzt „Erstattung“: Geld zurück für eine Rücksendung geht zurück ins Budget der Kategorie, statt als Einnahme zu zählen.'],
   ['🏦','Kontostand abgleichen','In der Monatsbilanz neben dem Kontostand: echten Stand eintippen, die App zeigt die Differenz. Dann fehlende Buchung nachtragen oder als Korrektur übernehmen. Ente hilft mit.'],
@@ -4146,7 +4164,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-758da7f10d', STAND = '01.01.2027, 21:20 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-1456e5839c', STAND = '01.01.2027, 21:25 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
