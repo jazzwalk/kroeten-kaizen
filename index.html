@@ -413,6 +413,8 @@ textarea{font-size:16px}
 @media(prefers-reduced-motion:reduce){.betcard .bm svg{animation:none!important}}
 #paneBody>details{display:none;border:0;margin:0;padding:0;background:none;box-shadow:none}#paneBody>details.show{display:block}#paneBody>details>summary{display:none}
 #hTour{display:none!important}#hSetup .ic-more{display:none}#hSetup.more .ic-more{display:block}#hSetup.more .ic-star{display:none}
+.bkrem{display:flex;gap:8px;align-items:center;padding:10px 12px;font-size:.9rem}.bkrem span{flex:1}.bkrem button{flex:none}
+.bkprev{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;font-size:.9rem;margin:8px 0}.bkprev b{font-weight:600}.bkprev .h{opacity:.7;font-size:.8rem}
 @media(hover:hover){.exp.tap:hover,.qc:hover{background:light-dark(#f5f6fb,#1e2340)}button:hover{filter:brightness(1.04)}}
 .news{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .news li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
@@ -667,6 +669,7 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
     <div class="sweep" id="sweepBox"></div>
   </div>
   <div class="quick" id="quickRow" hidden><div class="small">Schnell eintragen</div><div class="recent" id="quickBtns"></div></div>
+  <div id="bkRemind" class="card bkrem" hidden></div>
   <button type="button" class="pkvcard" id="recdCard" hidden></button>
   <div class="betcard" id="betCard" hidden></div>
   <div class="bal" id="bal"></div>
@@ -832,7 +835,10 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
   <div id="taxList"></div>
   </details>
   <details class="sec" data-sec="b_data"><summary><h2>Daten und Backup</h2><span class="sv">lokal gespeichert</span></summary>
-  <p class="small">Alles bleibt lokal in diesem Browser. Sichere ab und zu ein Backup.</p>
+  <p class="small" id="bkLead">Alles bleibt lokal in diesem Browser. Sichere ab und zu ein Backup.</p>
+  <button type="button" class="pri" id="bkSave" style="width:100%;margin:4px 0 6px">Backup als Datei sichern</button>
+  <p class="small" id="bkLast" style="margin:0 0 6px"></p>
+  <p class="small" style="margin:0 0 10px">Die Datei enthält alle deine Finanzdaten lesbar. Speichere sie nur an einem Ort, dem du vertraust.</p>
   <div class="tools">
     <button id="bkCopy">Backup kopieren</button>
     <button id="csvCopy">Buchungen als CSV kopieren</button>
@@ -1184,7 +1190,7 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
 <div class="sheet" id="sAsk" role="dialog" aria-modal="true" aria-labelledby="askT">
   <form id="fAsk">
     <h2 id="askT" style="margin:0"></h2>
-    <p class="small" id="askP" style="margin:0"></p>
+    <div class="small" id="askP" style="margin:0"></div>
     <div class="f2"><button type="button" data-close>Abbrechen</button><button class="pri" type="submit" id="askOk">Ja</button></div>
   </form>
 </div>
@@ -1884,7 +1890,7 @@ function rOv(){
     ? `<button class="pri" id="sweepBtn">Rest in einen Topf schieben</button>${swept ? `<span class="small">Bereits ${fm(swept)} verschoben.</span>` : ''}` : (swept ? `<span class="small">${fm(swept)} des Monats in Töpfe verschoben.</span>` : '');
   donut(y, m);
   noSpend(y, m);
-  trend(y, m); quickDraw(); rulesDraw(); taxDrawList(); betDraw(); hSetupDraw(); recdCardDraw();
+  trend(y, m); quickDraw(); rulesDraw(); taxDrawList(); betDraw(); hSetupDraw(); recdCardDraw(); bkLastDraw();
   settleCard();
   rProg();
   const b = balance(y, m), base = Math.max(b.income, b.spent) || 1;
@@ -2444,7 +2450,7 @@ function toast(t, undo){
 }
 $('toastU').onclick = () => { undoFn?.(); $('toast').classList.remove('on'); };
 let askFn;
-function ask(t, p, ok, fn){ $('askT').textContent = t; $('askP').textContent = p; $('askOk').textContent = ok; askFn = fn; open('sAsk'); }
+function ask(t, p, ok, fn, isHtml){ $('askT').textContent = t; if (isHtml) $('askP').innerHTML = p; else $('askP').textContent = p; $('askOk').textContent = ok; askFn = fn; open('sAsk'); }
 $('fAsk').onsubmit = e => { e.preventDefault(); close('sAsk'); askFn?.(); };
 const commit = () => { save(); render(); };
 const snap = () => JSON.parse(JSON.stringify(S));
@@ -3174,16 +3180,66 @@ async function copy(text, msg){
   try { await navigator.clipboard.writeText(text); toast(msg); }
   catch(e){ $('bkText').value = text; $('bkText').select(); toast('Kopieren nicht erlaubt. Der Text steht im Feld unten.'); }
 }
-$('bkCopy').onclick = () => copy(JSON.stringify(S), 'Backup in die Zwischenablage kopiert');
+$('bkCopy').onclick = () => copy(bkPack(), 'Backup in die Zwischenablage kopiert');
 $('csvCopy').onclick = () => {
   const q = s => '"' + String(s).replace(/"/g,'""') + '"';
   const rows = [['Datum','Typ','Betrag','Kategorie','Topf','Notiz'].join(';'), ...[...S.exp.map(e => [e.date, e.to ? 'Umbuchung' : 'Ausgabe', String(-e.amt).replace('.', ','), q(catBy(e.cat)?.name||''), q(potBy(e.pot||e.to)?.name||''), q(e.note||'')]), ...S.inc.map(x => [x.date, 'Einnahme', String(x.amt).replace('.', ','), q(x.src||''), '', q(x.note||'')])].sort((a,b) => a[0].localeCompare(b[0])).map(r => r.join(';'))];
   copy(rows.join('\n'), 'CSV kopiert. In Excel oder Numbers einfügen.');
 };
+// ---------- Backup als Datei ----------
+const BK_APP = 'kroeten-kaizen';
+function bkName(){ const d = new Date(); return `kroeten-kaizen-backup-${ymd(d)}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.json`; }
+function bkPack(){ return JSON.stringify({app:BK_APP, kind:'backup', format:1, savedAt:new Date().toISOString(), data:S}); }
+function bkUnpack(d){ return d && d.app === BK_APP && d.kind === 'backup' && d.data ? d.data : d; }
+function bkStats(d){
+  const all = [...(d.exp || []), ...(d.inc || [])], ys = [...new Set(all.map(x => String(x.date || '').slice(0,4)).filter(Boolean))].sort();
+  return {exp:(d.exp || []).length, inc:(d.inc || []).length, years:ys, cats:(d.cats || []).length, pots:(d.pots || []).length, rec:(d.rec || []).length,
+    debts:(d.debts || []).length, rules:Object.keys(d.rules || {}).length, tax:(d.exp || []).filter(x => x.tax).length, adj:(d.adj || []).length};
+}
+async function bkSaveFile(){
+  const fn = bkName(), txt = bkPack(); let ok = false;
+  try {
+    if (window.KK && typeof window.KK.saveFile === 'function'){ ok = !!window.KK.saveFile(fn, txt); }
+    else if (window.claude?.use){ const dl = await window.claude.use('downloads').catch(() => null); if (dl){ await dl.save({filename:fn, data:txt}); ok = true; } }
+    else if (!window.KK){
+      const f = typeof File === 'function' ? new File([txt], fn, {type:'application/json'}) : null;
+      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+      if (ios && f && navigator.canShare && navigator.canShare({files:[f]})){
+        try { await navigator.share({files:[f], title:'Kröten-Kaizen Backup'}); ok = true; } catch(e){ if (e && e.name === 'AbortError') return; }
+      }
+      if (!ok){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type:'application/json'})); a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); ok = true; }
+    }
+  } catch(e){ ok = false; }
+  if (!ok){
+    if (window.KK && typeof window.KK.copy === 'function' && window.KK.copy(txt)) toast('Als Datei ging es hier nicht. Das Backup ist kopiert, füge es z. B. in eine Notiz ein.');
+    else toast('Speichern ging nicht. Nimm „Backup kopieren“.');
+    return;
+  }
+  S.bkAt = Date.now(); save(); bkLastDraw(); toast('Backup gesichert');
+}
+function bkLastDraw(){
+  const el = $('bkLast'); if (el) el.textContent = S.bkAt ? 'Zuletzt als Datei gesichert am ' + new Date(S.bkAt).toLocaleDateString('de-DE') + '.' : 'Noch kein Backup als Datei gesichert.';
+  const lead = $('bkLead'); if (lead) lead.textContent = SYNC.state === 'cloud' ? 'Deine Daten liegen in deinem Claude-Konto. Eine Datei ist zusätzliche Sicherheit.' : 'Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig als Datei.';
+  const r = $('bkRemind'); if (!r) return;
+  const n = (S.exp || []).length + (S.inc || []).length, last = Math.max(S.bkAt || 0, S.bkSnooze || 0);
+  const show = !S.sample && !S.fresh && SYNC.state === 'local' && n >= 15 && Date.now() - last > 30 * 864e5;
+  r.hidden = !show;
+  if (show) r.innerHTML = `<span>${S.bkAt ? 'Dein letztes Backup ist über einen Monat alt.' : 'Deine Daten liegen nur auf diesem Gerät.'} Sichere sie kurz als Datei.</span><button type="button" class="pri" data-bk="save">Sichern</button><button type="button" class="ghost" data-bk="later">Später</button>`;
+}
+$('bkSave').onclick = bkSaveFile;
+$('bkRemind').addEventListener('click', e => { const b = e.target.closest('[data-bk]'); if (!b) return; if (b.dataset.bk === 'save') bkSaveFile(); else { S.bkSnooze = Date.now(); save(); bkLastDraw(); } });
 function importText(t){
-  let d; try { d = JSON.parse(t); } catch(e){ toast('Das ist kein gültiges Backup.'); return; }
-  if (!valid(d)){ toast('Das ist kein gültiges Backup.'); return; }
-  ask('Backup einspielen?', 'Deine aktuellen Daten werden durch das Backup ersetzt.', 'Einspielen', () => { const old = S; S = migrate(d); commit(); toast('Backup eingespielt', undoTo(old)); });
+  let d; try { d = JSON.parse(String(t || '').replace(/^\ufeff/, '').trim()); } catch(e){ toast('Das ist keine Backup-Datei von Kröten-Kaizen.'); return; }
+  if (d && d.app && d.app !== BK_APP){ toast('Das Backup stammt aus einer anderen App.'); return; }
+  const meta = d && d.app === BK_APP ? d : null; d = bkUnpack(d);
+  if (!valid(d)){ toast('Das ist keine Backup-Datei von Kröten-Kaizen.'); return; }
+  const a = bkStats(d), b = bkStats(S), yr = x => x.years.length ? (x.years.length > 1 ? x.years[0] + '–' + x.years[x.years.length - 1] : x.years[0]) : '–';
+  const row = (l, x, y) => `<span>${l}</span><b>${x}</b><span>${y}</span>`;
+  const when = meta?.savedAt ? ' vom ' + new Date(meta.savedAt).toLocaleString('de-DE', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+  const html = `<p style="margin:0 0 6px">Das Backup${when} ersetzt alle Daten auf diesem Gerät${SYNC.state === 'cloud' ? ' und in deinem Claude-Konto' : ''}. Direkt danach kannst du es rückgängig machen.</p>
+    <div class="bkprev"><span class="h"></span><span class="h">Backup</span><span class="h">jetzt</span>
+    ${row('Jahre', yr(a), yr(b))}${row('Ausgaben', a.exp, b.exp)}${row('Einnahmen', a.inc, b.inc)}${row('Kategorien', a.cats, b.cats)}${row('Töpfe', a.pots, b.pots)}${row('Daueraufträge', a.rec, b.rec)}${row('Schulden', a.debts, b.debts)}${row('Gelernte Händler', a.rules, b.rules)}${row('Steuer-Merker', a.tax, b.tax)}${row('Korrekturen', a.adj, b.adj)}</div>`;
+  ask('Backup einspielen?', html, 'Einspielen', () => { const old = S; S = migrate(d); commit(); bkLastDraw(); toast('Backup eingespielt', undoTo(old)); }, true);
 }
 $('bkImport').onclick = () => importText($('bkText').value);
 $('bkFile').onchange = async e => { const f = e.target.files[0]; if (f) importText(await f.text()); e.target.value = ''; };
@@ -3701,7 +3757,7 @@ function splitState(st){ const meta = {...st}; delete meta.exp; delete meta.inc;
   return docs; }
 function joinState(docs){ const d = JSON.parse(docs.meta); d.exp = []; d.inc = [];
   Object.keys(docs).filter(k => /^y\d{4}(-\d+)?$/.test(k)).sort().forEach(k => { const y = JSON.parse(docs[k]); d.exp.push(...(y.exp || [])); d.inc.push(...(y.inc || [])); }); return d; }
-function syncSet(st, msg){ SYNC.state = st; SYNC.msg = msg || ''; syncUI(); }
+function syncSet(st, msg){ SYNC.state = st; SYNC.msg = msg || ''; syncUI(); try { bkLastDraw(); } catch {} }
 function syncUI(){
   const t = {cloud:'Im Claude-Konto gespeichert, privat und auf allen deinen Geräten', connecting:'Verbinde mit deinem Claude-Konto …', error:SYNC.msg || 'Speichern im Konto gerade nicht möglich. Deine Daten sind lokal gesichert.', local:SYNC.msg || 'Nur lokal in diesem Browser gespeichert'}[SYNC.state];
   const el = $('storeInfo'); if (el) el.innerHTML = `<span class="syncdot ${SYNC.state}"></span>${esc(t)}${SYNC.state === 'cloud' && SYNC.last ? ' · zuletzt ' + SYNC.last.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}) : ''}`;
@@ -4142,7 +4198,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2027-01-01d', date:'1. Januar 2027', items:[
+const NEWS = {v:'2027-01-01e', date:'1. Januar 2027', items:[
+  ['💾','Backup als Datei','Unter „Mehr“ → Daten und Backup sicherst du alles mit einem Tipp als Datei, auf dem iPhone über „In Dateien sichern“. Beim Einspielen zeigt die App vorher, was drin ist, und du kannst es rückgängig machen.'],
   ['☰','Alles unter „Mehr“','Oben rechts gibt es jetzt „Mehr“ statt Stern und Fragezeichen: Importieren, Kontostand abgleichen, Steuer-Merker, Gelernte Händler, Haushalt und Einstellungen, Daten und Backup, Tour und das Nachtragen einzelner Einrichtungsschritte. Unter Budgets stehen nur noch Budgets und regelmäßige Zahlungen.'],
   ['⚡','Eintragen ohne Scrollen','Beim Eintragen stehen deine sechs häufigsten Kategorien vorn, der Rest unter „Alle“. Hummis Hinweis und „Speichern“ sind gleich zu sehen.'],
   ['🔁','Regelmäßige Zahlungen erkennen','Kommt eine Zahlung jeden Monat mit gleichem Betrag, schlägt die App auf der Übersicht vor, sie als Dauerauftrag weiterzuführen. Du wählst aus, nichts passiert ohne dein Ja.'],
@@ -4372,7 +4429,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-88276b572b', STAND = '01.01.2027, 22:05 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-104cd2fc89', STAND = '01.01.2027, 22:18 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
