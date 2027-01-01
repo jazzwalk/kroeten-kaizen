@@ -429,6 +429,18 @@ details.sec>#prog .ptop{justify-content:flex-start}
 .betcard.mini .bh .bm svg{width:20px;height:32px}
 .betcard.mini .bh .small{display:none}
 .bkrem button{min-height:34px;padding:4px 10px;font-size:13px}
+.soft{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh1);font-weight:600}
+.soft>span[aria-hidden]{color:light-dark(#2c3c73,#f2b632);font-weight:700}
+#hSetup.more{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh1)}
+.brand{margin:10px 0 8px}
+header.top .month{margin-top:10px}
+.fab{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:56px;transition:padding .2s ease,border-radius .2s ease}
+.fab .fp{font-size:22px;line-height:1;font-weight:700;margin-top:-2px}
+.fab .fl{max-width:140px;overflow:hidden;white-space:nowrap;transition:max-width .2s ease,opacity .2s ease}
+.fab.mini{padding:0;width:56px;border-radius:50%}
+.fab.mini .fl{max-width:0;opacity:0}
+.fab.mini .fp{font-size:28px}
+main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 @media(hover:hover){.exp.tap:hover,.qc:hover{background:light-dark(#f5f6fb,#1e2340)}button:hover{filter:brightness(1.04)}}
 .news{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .news li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
@@ -714,8 +726,8 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
 <section class="view" id="v-budgets">
   <div class="ktip" id="tip-budgets" hidden></div>
   <div class="qa">
-    <button type="button" class="pri" id="addCat"><span aria-hidden="true">+</span>Kategorie</button>
-    <button type="button" class="pri" id="addAbo"><span aria-hidden="true">↻</span>Abo</button>
+    <button type="button" class="soft" id="addCat"><span aria-hidden="true">+</span>Kategorie</button>
+    <button type="button" class="soft" id="addAbo"><span aria-hidden="true">↻</span>Abo</button>
     <button type="button" class="yel" id="openImp" hidden><span aria-hidden="true">⤓</span>Import</button>
   </div>
   <p class="edhint">Zum Ändern oder Löschen einfach einen Eintrag antippen.</p>
@@ -723,12 +735,12 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
   <details class="sec" data-sec="b_rec"><summary><h2>Daueraufträge</h2><span class="sv" id="svRec"></span></summary>
     <p class="small">Regelmäßige Buchungen wie Miete, Abos oder Gehalt. Zum Ändern oder Löschen antippen. Am Fälligkeitstag bucht die App sie automatisch oder fragt dich vorher, je nach Einstellung.</p>
     <ul class="list" id="recList"></ul>
-    <button class="pri" id="addRec" style="margin-bottom:12px">Dauerauftrag hinzufügen</button>
+    <button class="soft" id="addRec" style="margin-bottom:12px">Dauerauftrag hinzufügen</button>
   </details>
   <details class="sec" data-sec="b_src"><summary><h2>Einkommensarten</h2><span class="sv" id="svSrc"></span></summary>
     <p class="small">Die Auswahl beim Eintragen von Einnahmen. Zum Umbenennen oder Löschen antippen.</p>
     <ul class="list" id="srcListUl"></ul>
-    <button class="pri" id="addSrc" style="margin-bottom:12px">Einkommensart hinzufügen</button>
+    <button class="soft" id="addSrc" style="margin-bottom:12px">Einkommensart hinzufügen</button>
   </details>
   <div class="env">
     <h2>Jeder Euro bekommt eine Aufgabe</h2>
@@ -747,7 +759,7 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
   <div class="typ" id="potTab" hidden role="tablist" style="margin:4px 0 14px"><button type="button" data-ptab="spar" style="--c:#a87400">Spartöpfe</button><button type="button" data-ptab="anl" style="--c:#8b5cf6">Anlegen und investieren</button></div>
   <div class="potsum" id="potSum"></div>
   <p class="small" id="potIntro"></p>
-  <div class="pigrow"><button class="pri" id="addPot">Spartopf anlegen</button><span class="pigside" id="pigSide" title="Sparschweinderl"></span></div>
+  <div class="pigrow"><button class="soft" id="addPot">Spartopf anlegen</button><span class="pigside" id="pigSide" title="Sparschweinderl"></span></div>
   <div class="grid2" id="potGrid"></div>
 </section>
 
@@ -756,13 +768,13 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
   <p class="small">Hier trägst du ein, was du anderen geliehen oder vorgestreckt hast und was du selbst noch zurückzahlen musst. Rechnet ihr im Haushalt untereinander ab, zeigt die App hier auch den Anteil deines Partners an gemeinsamen Kosten.</p>
   <div class="dsum" id="dSum"></div>
   <div class="settle" id="dAuto" hidden></div>
-  <div class="row"><h2>Offen <span class="mascot in" id="dHum" data-hummi role="button" aria-label="Hummi"></span></h2><button class="pri" id="addDebt">Eintrag hinzufügen</button></div>
+  <div class="row"><h2>Offen <span class="mascot in" id="dHum" data-hummi role="button" aria-label="Hummi"></span></h2><button class="soft" id="addDebt">Eintrag hinzufügen</button></div>
   <ul class="list" id="dOpen" style="margin-top:12px"></ul>
   <details id="dDoneW"><summary id="dDoneS">Erledigt</summary><ul class="list" id="dDone"></ul></details>
 </section>
 </main>
 
-<button class="fab yel" id="fab">+ Eintragen</button>
+<button class="fab yel" id="fab" aria-label="Eintragen"><span class="fp" aria-hidden="true">+</span><span class="fl">Eintragen</span></button>
 
 <nav class="tabs" aria-label="Bereiche">
   <a href="#uebersicht" data-v="uebersicht"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><rect x="3" y="3" width="8" height="10" rx="1"/><rect x="13" y="3" width="8" height="6" rx="1"/><rect x="13" y="11" width="8" height="10" rx="1"/><rect x="3" y="15" width="8" height="6" rx="1"/></svg>Übersicht</a>
@@ -850,7 +862,7 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
   </details>
   <details class="sec" data-sec="b_data"><summary><h2>Daten und Backup</h2><span class="sv">lokal gespeichert</span></summary>
   <p class="small" id="bkLead">Alles bleibt lokal in diesem Browser. Sichere ab und zu ein Backup.</p>
-  <button type="button" class="pri" id="bkSave" style="width:100%;margin:4px 0 6px">Backup als Datei sichern</button>
+  <button type="button" class="soft" id="bkSave" style="width:100%;margin:4px 0 6px">Backup als Datei sichern</button>
   <p class="small" id="bkLast" style="margin:0 0 6px"></p>
   <p class="small" style="margin:0 0 10px">Die Datei enthält alle deine Finanzdaten lesbar. Speichere sie nur an einem Ort, dem du vertraust.</p>
   <div class="tools">
@@ -1901,7 +1913,7 @@ function rOv(){
   else fc.hidden = true;
   const swept = sum(S.exp.filter(e => e.to && inYM(e,y,m) && expIn(e)), e => e.amt);
   $('sweepBox').innerHTML = (t.left > 0.5 && (isCur || isPast) && S.pots.some(inScope))
-    ? `<button class="pri" id="sweepBtn">Rest in einen Topf schieben</button>${swept ? `<span class="small">Bereits ${fm(swept)} verschoben.</span>` : ''}` : (swept ? `<span class="small">${fm(swept)} des Monats in Töpfe verschoben.</span>` : '');
+    ? `<button class="soft" id="sweepBtn">Rest in einen Topf schieben</button>${swept ? `<span class="small">Bereits ${fm(swept)} verschoben.</span>` : ''}` : (swept ? `<span class="small">${fm(swept)} des Monats in Töpfe verschoben.</span>` : '');
   donut(y, m);
   noSpend(y, m);
   trend(y, m); quickDraw(); rulesDraw(); taxDrawList(); betDraw(); hSetupDraw(); recdCardDraw(); bkLastDraw();
@@ -2451,7 +2463,7 @@ function potCard(p){
       <p class="small" style="margin:10px 0 0">${txt}</p>
       ${kind === 'anlage' ? `<button type="button" class="ghost" data-pval="${esc(p.id)}" style="padding-left:0">${p.value ? 'Wert aktualisieren' : 'Aktuellen Wert eintragen'}</button>` : ''}
       ${due || (kind === 'anlage' && !(p.goal > 0) && rate > 0 && !p.moves.some(x => x.amt > 0 && x.date.startsWith(ymOf(new Date().getFullYear(), new Date().getMonth())))) ? `<button class="yel" data-prate="${esc(p.id)}" style="width:100%;margin-top:12px">${fm0(rate)} für ${MONTHS[new Date().getMonth()]} zurücklegen</button>` : ''}
-      <div class="acts"><button class="pri" data-pin="${esc(p.id)}">Einzahlen</button><button data-pout="${esc(p.id)}">${kind === 'reise' ? 'Reiseausgabe' : 'Entnehmen'}</button></div></div>`;
+      <div class="acts"><button class="soft" data-pin="${esc(p.id)}">Einzahlen</button><button data-pout="${esc(p.id)}">${kind === 'reise' ? 'Reiseausgabe' : 'Entnehmen'}</button></div></div>`;
   }
 }
 
@@ -2721,6 +2733,8 @@ $('eDel').onclick = () => {
   const L = arr === 'inc' ? 'Einnahme' : 'Buchung', x0 = S[arr][i]; close('sExp');
   ask(L + ' löschen?', (x0.note ? '„' + x0.note + '“, ' : '') + fm(x0.amt) + ' am ' + dShort(x0.date) + '.', 'Löschen', () => { const j = S[arr].indexOf(x0); if (j < 0) return; S[arr].splice(j, 1); commit(); toast(L + ' gelöscht', () => { S[arr].push(x0); commit(); }); });
 };
+{ let lastY = scrollY, fabT; addEventListener('scroll', () => { const y = scrollY, f = $('fab'); if (Math.abs(y - lastY) < 6) return;
+    f.classList.toggle('mini', y > 140 && y > lastY); lastY = y; clearTimeout(fabT); fabT = setTimeout(() => { if (scrollY < 140) f.classList.remove('mini'); }, 250); }, {passive:true}); }
 $('fab').onclick = () => { openEntry(null); try { $('eAmt').focus({preventScroll:true}); } catch {} }; // direkt im Tipp, damit das iPhone die Tastatur öffnet
 $('fExp').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#eAmt,#eNote')){ e.preventDefault(); if (e.target.id === 'eAmt' && !$('eNote').value) { $('eNote').focus(); return; } $('fExp').requestSubmit($('eSave')); } });
 $('eDate').addEventListener('change', () => humHint());
@@ -3242,7 +3256,7 @@ function bkLastDraw(){
   const n = (S.exp || []).length + (S.inc || []).length, last = Math.max(S.bkAt || 0, S.bkSnooze || 0);
   const show = !S.sample && !S.fresh && SYNC.state === 'local' && n >= 15 && Date.now() - last > 30 * 864e5;
   r.hidden = !show;
-  if (show) r.innerHTML = `<span>${S.bkAt ? 'Dein letztes Backup ist über einen Monat alt.' : 'Deine Daten liegen nur auf diesem Gerät.'} Sichere sie kurz als Datei.</span><button type="button" class="pri" data-bk="save">Sichern</button><button type="button" class="ghost" data-bk="later">Später</button>`;
+  if (show) r.innerHTML = `<span>${S.bkAt ? 'Dein letztes Backup ist über einen Monat alt.' : 'Deine Daten liegen nur auf diesem Gerät.'} Sichere sie kurz als Datei.</span><button type="button" class="soft" data-bk="save">Sichern</button><button type="button" class="ghost" data-bk="later">Später</button>`;
 }
 $('bkSave').onclick = bkSaveFile;
 $('bkRemind').addEventListener('click', e => { const b = e.target.closest('[data-bk]'); if (!b) return; if (b.dataset.bk === 'save') bkSaveFile(); else { S.bkSnooze = Date.now(); save(); bkLastDraw(); } });
@@ -3419,7 +3433,7 @@ function obRender(){
     const sel = names.filter(n => ob.inc[n]?.on);
     h = `<h2 id="obT">${obAd() > 1 ? 'Welche Einkommen habt ihr?' : 'Welche Einkommen hast du?'} <span class="mascot in ment" data-ente role="button" aria-label="Ente">${ENTE}</span></h2><p class="lead">Tippe an, was regelmäßig reinkommt. Diese Auswahl erscheint später beim Eintragen. Beträge sind optional und helfen bei Planung und Hochrechnung.</p>
       <div class="chips">${names.map(n => `<button type="button" data-obtog="inc" data-n="${esc(n)}" class="${ob.inc[n]?.on?'on':''}" style="--c:${srcCol(n)}" aria-pressed="${!!ob.inc[n]?.on}"><i></i>${esc(n)}</button>`).join('')}<button type="button" class="add" data-obaddshow="inc">+ Eigene</button></div>
-      <div class="obadd" id="obAdd_inc" hidden><input placeholder="z. B. Kleinanzeigen" aria-label="Eigene Einnahmeart" data-obaddin="inc"><button type="button" class="pri" data-obadd="inc">Hinzufügen</button></div>
+      <div class="obadd" id="obAdd_inc" hidden><input placeholder="z. B. Kleinanzeigen" aria-label="Eigene Einnahmeart" data-obaddin="inc"><button type="button" class="soft" data-obadd="inc">Hinzufügen</button></div>
       ${sel.length ? `<h3>Wie viel pro Monat? (netto, optional)</h3><div class="obrows">${sel.map(n => [...Array(KID_INC.includes(n) ? 1 : obAd()).keys()].map(i => `<div class="obr"><span class="nm">${esc(n)}${obAd() > 1 && n !== 'Kindergeld' ? ` · ${esc(obName(i))}` : ''}</span><input data-obincamt="${esc(n)}" data-i="${i}" inputmode="decimal" value="${esc(ob.inc[n].amt[i] || '')}" placeholder="€" aria-label="${esc(n)} pro Monat" autocomplete="off"></div>`).join('') + `<div class="obr"><div class="sub">${shiftSel(`data-obincnext="${esc(n)}"`, ob.inc[n].next, esc(n))}<label>Kommt am ${daySel(`data-obincday="${esc(n)}"`, ob.inc[n].day, 'Zahltag ' + esc(n))}</label></div></div>`).join('')}</div>` : ''}
       ${ob.inc.Gehalt?.on ? `<h3>13. Gehalt</h3><p class="small" style="margin:-4px 0 0">Bekommst du ein 13. Monatsgehalt oder Weihnachtsgeld? Die App rechnet es in die Jahres-Hochrechnung ein und erinnert dich im Monat der Auszahlung.</p><div class="obrows">${[...Array(obAd()).keys()].map(i => { const t = (ob.inc13 = ob.inc13 || [])[i] || (ob.inc13[i] = {on:0, m:10, amt:''}); return `<div class="obr o13"><label class="chk"><input type="checkbox" data-ob13="${i}" data-k="on" ${t.on ? 'checked' : ''}> ${obAd() > 1 ? esc(obName(i)) : 'Ja, ich bekomme eins'}</label>${t.on ? `<div class="sub"><label>im <select data-ob13="${i}" data-k="m">${MONTHS.map((mn, k) => `<option value="${k}" ${+t.m === k ? 'selected' : ''}>${mn}</option>`).join('')}</select></label><label>Betrag <input data-ob13="${i}" data-k="amt" inputmode="decimal" value="${esc(t.amt)}" placeholder="${esc(ob.inc.Gehalt.amt[i] || '€')}" aria-label="Betrag 13. Gehalt" autocomplete="off"></label></div>` : ''}</div>`; }).join('')}</div>` : ''}`;
   } else if (st === 'fix'){
@@ -3427,7 +3441,7 @@ function obRender(){
     const sel = names.filter(n => ob.fix[n]?.on);
     h = `<h2 id="obT">Welche Fixkosten hast du?</h2><p class="lead">Feste Abbuchungen wie Miete oder Strom. Kennst du einen Betrag nicht, lass ihn leer: Beim ersten Eintragen übernimmt die App den Betrag als Budget.</p>
       <div class="chips">${names.map(n => `<button type="button" data-obtog="fix" data-n="${esc(n)}" class="${ob.fix[n]?.on?'on':''}" style="--c:#ff6b5b" aria-pressed="${!!ob.fix[n]?.on}"><i></i>${esc(n)}</button>`).join('')}<button type="button" class="add" data-obaddshow="fix">+ Eigene</button></div>
-      <div class="obadd" id="obAdd_fix" hidden><input placeholder="z. B. Musikschule" aria-label="Eigene Fixkosten" data-obaddin="fix"><button type="button" class="pri" data-obadd="fix">Hinzufügen</button></div>
+      <div class="obadd" id="obAdd_fix" hidden><input placeholder="z. B. Musikschule" aria-label="Eigene Fixkosten" data-obaddin="fix"><button type="button" class="soft" data-obadd="fix">Hinzufügen</button></div>
       ${sel.length ? `<div class="obrows">${sel.map(n => { const f = ob.fix[n]; return `<div class="obr"><span class="nm">${esc(n)}</span><input data-obfix="${esc(n)}" data-k="amt" inputmode="decimal" value="${esc(f.amt || '')}" placeholder="€" aria-label="Betrag ${esc(n)}" autocomplete="off">
         <div class="sub"><label>Zeitraum <select data-obfix="${esc(n)}" data-k="per"><option value="m" ${f.per==='m'?'selected':''}>pro Monat</option><option value="q" ${f.per==='q'?'selected':''}>pro Quartal</option><option value="y" ${f.per==='y'?'selected':''}>pro Jahr</option></select></label>${f.per !== 'y' && f.per !== 'q' ? shiftSel(`data-obfix="${esc(n)}" data-k="next"`, f.next, esc(n)) : ''}<label>Abbuchung am <select data-obfix="${esc(n)}" data-k="day" aria-label="Abbuchungstag ${esc(n)}">${[...Array(31).keys()].map(i => `<option value="${i+1}" ${(+f.day || 1) === i+1 ? 'selected' : ''}>${i+1}.</option>`).join('')}</select>${f.per === 'y' || f.per === 'q' ? ` <select data-obfix="${esc(n)}" data-k="mon" aria-label="Abbuchungsmonat ${esc(n)}"><option value="">${f.per === 'q' ? 'erstmals im …' : 'Monat?'}</option>${OB_MON.map((m, i) => `<option value="${i+1}" ${+f.mon === i+1 ? 'selected' : ''}>${m}</option>`).join('')}</select>` : ''}</label>${obAd() > 1 ? `<label>Gehört zu ${ownSel(f.owner, `data-obfix="${esc(n)}" data-k="owner"`)}</label>` : ''}${n === 'Kfz-Steuer' ? `<button type="button" class="tlink" data-kfzcalc="ob">Ausrechnen</button>` : ''}${n === 'Rundfunkbeitrag' ? `<span class="small">18,36 € im Monat, Stand ${KNOWN.stand}</span>` : ''}</div></div>`; }).join('')}</div>` : ''}`;
     h += obForgot(); $('obAlt').hidden = false; $('obAlt').textContent = 'Überspringen';
@@ -3436,7 +3450,7 @@ function obRender(){
     const tot = sum(sel, n => (+num(ob.abos[n].amt) || 0) / (ob.abos[n].per === 'y' ? 12 : 1));
     h = `<h2 id="obT">Was sind deine Abos?</h2><p class="lead">Streaming, Musik, Cloud und Co. Die App fasst sie in der Kategorie „Abos“ zusammen, jedes Abo wird eine Unterkategorie. So siehst du jeden Monat, was die Abos zusammen kosten.</p>
       <div class="chips">${names.map(n => `<button type="button" data-obtog="abos" data-n="${esc(n)}" class="${ob.abos[n]?.on?'on':''}" style="--c:#8b5cf6" aria-pressed="${!!ob.abos[n]?.on}"><i></i>${esc(n)}</button>`).join('')}<button type="button" class="add" data-obaddshow="abo">+ Eigenes</button></div>
-      <div class="obadd" id="obAdd_abo" hidden><input placeholder="z. B. Sprachkurs-App" aria-label="Eigenes Abo" data-obaddin="abo"><button type="button" class="pri" data-obadd="abo">Hinzufügen</button></div>
+      <div class="obadd" id="obAdd_abo" hidden><input placeholder="z. B. Sprachkurs-App" aria-label="Eigenes Abo" data-obaddin="abo"><button type="button" class="soft" data-obadd="abo">Hinzufügen</button></div>
       ${sel.length ? `<div class="obrows">${sel.map(n => { const f = ob.abos[n]; return `<div class="obr"><span class="nm">${esc(n)}</span><input data-obabo="${esc(n)}" data-k="amt" inputmode="decimal" value="${esc(f.amt || '')}" placeholder="€" aria-label="Preis ${esc(n)}" autocomplete="off">
         ${tarifChips(tarifFor(n === 'Apple One / iCloud' ? (f.tarifN || 'apple one') : n === 'Hörbücher' ? 'audible' : n === 'Software / Office' ? 'microsoft' : n), f.tarif, 'data-obtarif="' + esc(n) + '" data-i')}${n === 'Apple One / iCloud' ? `<div class="tarifs"><button type="button" data-obtarn="${esc(n)}" data-v="apple one" class="${(f.tarifN || 'apple one') === 'apple one' ? 'on' : ''}">Apple One</button><button type="button" data-obtarn="${esc(n)}" data-v="icloud" class="${f.tarifN === 'icloud' ? 'on' : ''}">nur iCloud+</button></div>` : ''}
         <div class="sub"><label>Abrechnung <select data-obabo="${esc(n)}" data-k="per"><option value="m" ${f.per==='m'?'selected':''}>monatlich</option><option value="y" ${f.per==='y'?'selected':''}>jährlich</option></select></label>${f.per !== 'y' ? shiftSel(`data-obabo="${esc(n)}" data-k="next"`, f.next, esc(n)) : ''}<label>Abbuchung am ${daySel(`data-obabo="${esc(n)}" data-k="day"`, f.day, 'Abbuchungstag ' + esc(n))}</label></div></div>`; }).join('')}</div>
@@ -3450,14 +3464,14 @@ function obRender(){
         ${k.on ? `<div class="chips">${k.subs.map((x,j) => `<button type="button" data-obsub="${esc(n)}" data-j="${j}" class="${x.on?'on':''}" style="--c:${col}" aria-pressed="${!!x.on}"><i></i>${esc(x.n)}</button>`).join('')}<button type="button" class="add" data-obsubadd="${esc(n)}">+ Unterkategorie</button></div>
         <div class="bud"><span>Budget pro Monat (€)</span><input data-obbud="${esc(n)}" inputmode="decimal" value="${esc(k.bud)}" placeholder="0" aria-label="Budget ${esc(n)}" autocomplete="off"></div>
         ${obAd() > 1 ? `<div class="bud"><span>Gehört zu</span>${ownSel(k.owner, `data-obcown="${esc(n)}"`)}</div>` : ''}` : ''}</div>`; }).join('')}
-      <div class="obadd"><input placeholder="Eigene Kategorie, z. B. Hobby" aria-label="Eigene Kategorie" data-obaddin="cat"><button type="button" class="pri" data-obadd="cat">Hinzufügen</button></div>`;
+      <div class="obadd"><input placeholder="Eigene Kategorie, z. B. Hobby" aria-label="Eigene Kategorie" data-obaddin="cat"><button type="button" class="soft" data-obadd="cat">Hinzufügen</button></div>`;
   } else if (st === 'pots' || st === 'invest'){
     const kindOf = n => ob.pots[n]?.kind || (OB_POTS.find(q => q[0] === n) || [0,'spar'])[1];
     const names = [...OB_POTS.map(q => q[0]), ...Object.keys(ob.pots).filter(n => !OB_POTS.some(q => q[0] === n))];
     const block = (inv, title, lead, col) => { const ns = names.filter(n => (kindOf(n) === 'anlage') === inv), sel = ns.filter(n => ob.pots[n]?.on);
       return `<h3>${title}</h3><p class="small" style="margin:-8px 0 0">${lead}</p>
       <div class="chips">${ns.map(n => `<button type="button" data-obtog="pots" data-n="${esc(n)}" class="${ob.pots[n]?.on?'on':''}" style="--c:${col}" aria-pressed="${!!ob.pots[n]?.on}"><i></i>${esc(n)}</button>`).join('')}<button type="button" class="add" data-obaddshow="pot${inv ? 'v' : ''}">+ Eigenes</button></div>
-      <div class="obadd" id="obAdd_pot${inv ? 'v' : ''}" hidden><input placeholder="${inv ? 'z. B. Bausparvertrag' : 'z. B. Hochzeit, Fahrrad, Umzug'}" aria-label="Eigenes Ziel" data-obaddin="pot${inv ? 'v' : ''}"><button type="button" class="pri" data-obadd="pot${inv ? 'v' : ''}">Hinzufügen</button></div>
+      <div class="obadd" id="obAdd_pot${inv ? 'v' : ''}" hidden><input placeholder="${inv ? 'z. B. Bausparvertrag' : 'z. B. Hochzeit, Fahrrad, Umzug'}" aria-label="Eigenes Ziel" data-obaddin="pot${inv ? 'v' : ''}"><button type="button" class="soft" data-obadd="pot${inv ? 'v' : ''}">Hinzufügen</button></div>
       ${sel.length ? `<div class="obrows">${sel.map(n => { const q = ob.pots[n]; return `<div class="obr three"><span class="nm">${esc(n)}</span><label class="small">${inv ? 'Ziel € (optional)' : 'Ziel €'}<input data-obpot="${esc(n)}" data-k="goal" inputmode="decimal" value="${esc(q.goal)}" autocomplete="off"></label><label class="small">pro Monat €<input data-obpot="${esc(n)}" data-k="rate" inputmode="decimal" value="${esc(q.rate)}" autocomplete="off"></label><div class="sub"><label>${inv ? 'Einzahlen' : 'Zurücklegen'} am <select data-obpot="${esc(n)}" data-k="day" aria-label="Spartag ${esc(n)}">${[...Array(31).keys()].map(i => `<option value="${i+1}" ${(+q.day || 1) === i+1 ? 'selected' : ''}>${i+1}.</option>`).join('')}</select></label></div></div>`; }).join('')}</div>` : ''}`; };
     if (st === 'invest') h = `<h2 id="obT">Legst du Geld an oder investierst du?</h2><p class="lead">Zum Beispiel ein ETF-Sparplan, Tagesgeld oder Altersvorsorge. Das ist getrennt von den Spartöpfen: Dieses Geld willst du nicht ausgeben, es soll wachsen oder als Reserve bleiben.</p>
       <details class="obinfo inv" open><summary>So funktioniert „Anlegen und investieren“</summary>
@@ -3484,7 +3498,7 @@ function obRender(){
   } else if (st === 'debts'){
     h = `<h2 id="obT">Hast du besondere Schulden?</h2><p class="lead">Gemeint sind Schulden ohne feste monatliche Rate, z. B. Geld von der Familie, Dispo oder eine Steuernachzahlung. Feste Raten wie Hauskredit oder Leasing gehören zu den Fixkosten.</p>
       <div class="chips">${OB_DEBTS.map(([n, dir]) => `<button type="button" data-obdebt="${esc(n)}" data-dir="${dir}" style="--c:${dir === 'owe_me' ? '#0f9d74' : '#e5579a'}"><i></i>${esc(n)}</button>`).join('')}<button type="button" class="add" data-obaddshow="debt">+ Eigene</button></div>
-      <div class="obadd" id="obAdd_debt" hidden><input placeholder="z. B. Autoreparatur bei Werkstatt" aria-label="Eigene Schuld" data-obaddin="debt"><button type="button" class="pri" data-obadd="debt">Hinzufügen</button></div>
+      <div class="obadd" id="obAdd_debt" hidden><input placeholder="z. B. Autoreparatur bei Werkstatt" aria-label="Eigene Schuld" data-obaddin="debt"><button type="button" class="soft" data-obadd="debt">Hinzufügen</button></div>
       ${ob.debts.length ? `<div class="obrows">${ob.debts.map((d, i) => `<div class="obr"><input data-obdeb="${i}" data-k="note" value="${esc(d.note)}" aria-label="Wofür" placeholder="Wofür" autocomplete="off"><input data-obdeb="${i}" data-k="amt" inputmode="decimal" value="${esc(d.amt)}" placeholder="€" aria-label="Betrag" autocomplete="off">
         <div class="sub"><label><select data-obdeb="${i}" data-k="dir"><option value="i_owe" ${d.dir==='i_owe'?'selected':''}>Ich schulde</option><option value="owe_me" ${d.dir==='owe_me'?'selected':''}>Mir schuldet</option></select></label><input data-obdeb="${i}" data-k="name" value="${esc(d.name)}" placeholder="${d.dir === 'owe_me' ? 'Wer?' : 'Wem? z. B. Bank, Eltern'}" aria-label="Person oder Stelle" autocomplete="off" style="flex:1;min-width:120px;width:auto"><button type="button" class="ghost" data-obdebrm="${i}" aria-label="Eintrag entfernen">Entfernen</button></div></div>`).join('')}</div>
         <p class="small" style="margin:0">${(() => { const io = sum(ob.debts.filter(d => d.dir === 'i_owe'), d => +num(d.amt) || 0), om = sum(ob.debts.filter(d => d.dir === 'owe_me'), d => +num(d.amt) || 0); return [io ? 'Du schuldest ' + fm0(io) : '', om ? 'Dir wird ' + fm0(om) + ' geschuldet' : ''].filter(Boolean).join(' · ') || 'Beträge eintragen, wenn du sie kennst.'; })()}</p>` : ''}`;
@@ -3724,7 +3738,7 @@ function obApply(quick, msg, silent){
 function paneOpen(k){ document.querySelectorAll('#paneBody>details').forEach(d => { const on = d.dataset.sec === k; d.classList.toggle('show', on); if (on) d.open = true; });
   $('sPaneT').textContent = document.querySelector('#paneBody>details[data-sec="' + k + '"] summary h2')?.textContent || ''; open('sPane', true); render(); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pane]'); if (!b) return; close('sMore'); paneOpen(b.dataset.pane); });
-function hSetupDraw(){ const setup = S.sample || S.fresh || !S.cats.length, b = $('hSetup'); b.classList.toggle('more', !setup); b.setAttribute('aria-label', setup ? 'Einrichten' : 'Mehr'); b.querySelector('.hbl').textContent = setup ? 'Einrichten' : 'Mehr'; }
+function hSetupDraw(){ const setup = S.sample || S.fresh || !S.cats.length, b = $('hSetup'); b.classList.toggle('more', !setup); b.classList.toggle('pri', setup); b.setAttribute('aria-label', setup ? 'Einrichten' : 'Mehr'); b.querySelector('.hbl').textContent = setup ? 'Einrichten' : 'Mehr'; }
 $('obCtaBtn').onclick = obOpen; $('obStart').onclick = obOpen; $('hSetup').onclick = e => { if (S.sample || S.fresh || !S.cats.length) return obOpen(e); $('moreKto').hidden = !(S.startYM && today() >= S.startYM + '-01'); open('sMore', true); };
 function obStep(name){ obAuto = false; obTouched = true; obInit(); try { obFromState(S); } catch(e){ return obOpen(true); } ob.step = OB_STEPS.indexOf(name); ob.only = name; obRender(); $('ob').hidden = false; document.body.style.overflow = 'hidden'; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; const k = b.dataset.more; close('sMore'); if (k === 'abo') return openAbo(); if (k === 'kto') return ktoOpen(); if (k === 'recd') return recdOpen(); if (k === 'imp') return $('openImp').click(); if (k === 'all') return obOpen(e); if (k === 'kfz'){ obStep('fix'); if (!ob.fix['Kfz-Steuer']?.on) ob.fix['Kfz-Steuer'] = {on:1, amt:'', per:'y', owner:'shared'}; obRender(); return openKfz('ob'); } obStep(k); });
@@ -4450,7 +4464,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-d68f97189a', STAND = '01.01.2027, 22:38 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-cba3dd25ef', STAND = '01.01.2027, 22:42 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
