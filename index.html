@@ -392,6 +392,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 @media(min-width:700px){#v-uebersicht.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}#v-uebersicht>.ncard,#v-uebersicht>.ktip,#v-uebersicht>.notes,#v-uebersicht>.hero,#v-uebersicht>.quick,#v-uebersicht>h1,#v-uebersicht>.row{grid-column:1/-1}}
 textarea{font-size:16px}
 #ktoBtn{min-height:34px!important;padding:6px 12px!important}
+.duo{display:flex;align-items:flex-end;gap:6px;margin:2px 0 4px}.duo .dh svg{width:34px;height:37px}.duo .de svg{width:26px;height:42px}.duo p{margin:0 0 4px 6px;flex:1}
+.duo.party .dh,.duo.party .de{animation:duoHop 1s ease-in-out infinite}.duo.party .de{animation-delay:.25s}
+@keyframes duoHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-7px) rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.duo.party .dh,.duo.party .de{animation:none}}
+.ehum{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.3;color:var(--mute);margin:4px 0 0}.ehum .ehs svg{width:22px;height:24px;display:block}.ehum .neg{color:var(--bad)}
 @media(hover:hover){.exp.tap:hover,.qc:hover{background:light-dark(#f5f6fb,#1e2340)}button:hover{filter:brightness(1.04)}}
 .news{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .news li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
@@ -927,6 +932,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div>
       <div class="small" style="margin-bottom:6px" id="eChipsL">Kategorie oder Topf</div>
       <div class="chips" id="eChips"></div>
+      <div class="ehum" id="eHum" hidden aria-live="polite"><span class="ehs"></span><span class="eht"></span></div>
     </div>
     <div id="eSubW" hidden><div class="small" style="margin-bottom:6px">Unterkategorie (optional)</div><div class="chips" id="eSub"></div></div>
     <div class="newcat" id="eNew" hidden>
@@ -2378,7 +2384,19 @@ function chips(){
   $('eChips').innerHTML = cs.map(c => `<button type="button" data-pick="c:${esc(c.id)}" class="${pick==='c:'+c.id?'on':''}" style="--c:${colC(c)}"><i></i>${esc(c.name)}</button>`).join('')
     + S.pots.filter(p => !isAnl(p)).map(p => `<button type="button" data-pick="p:${esc(p.id)}" class="${pick==='p:'+p.id?'on':''}" style="--c:${colP(p)}"><i></i>Aus Topf: ${esc(p.name)}</button>`).join('')
     + '<button type="button" class="add" data-new="cat">+ Neu</button>';
-  subChips();
+  subChips(); humHint();
+}
+function humHint(){ // Hummi hilft beim Eintragen: Restbudget der gewählten Kategorie
+  const w = $('eHum'), c = pick?.startsWith('c:') ? catBy(pick.slice(2)) : null;
+  if (!c || typ !== 'out' || editRef){ w.hidden = true; return; }
+  const d = ($('eDate')?.value || today()), y = +d.slice(0,4), m = +d.slice(5,7) - 1, amt = +num($('eAmt').value) || 0;
+  let t;
+  if (refund) t = amt ? `Hummi bucht ${fm(amt)} zurück ins Budget „${esc(c.name)}“.` : `Hummi bucht das zurück ins Budget „${esc(c.name)}“.`;
+  else { const a = avail(c, y, m); if (!(a > 0)){ w.hidden = true; return; }
+    const r = Math.round((a - spentCat(c, y, m) - amt) * 100) / 100;
+    t = r >= 0 ? `Danach noch <b>${fm(r)}</b> in „${esc(c.name)}“ für ${MONTHS[m]}.` : `Damit <b class="neg">${fm(-r)}</b> über Budget in „${esc(c.name)}“. Rote Zahlen überlässt du lieber Hummi.`; }
+  if (!w.firstChild.innerHTML) w.firstChild.innerHTML = HUMMI;
+  w.lastChild.innerHTML = t; w.hidden = false;
 }
 let subPick = '';
 function subChips(){
@@ -2590,6 +2608,7 @@ $('eDel').onclick = () => {
 };
 $('fab').onclick = () => { openEntry(null); try { $('eAmt').focus({preventScroll:true}); } catch {} }; // direkt im Tipp, damit das iPhone die Tastatur öffnet
 $('fExp').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#eAmt,#eNote')){ e.preventDefault(); if (e.target.id === 'eAmt' && !$('eNote').value) { $('eNote').focus(); return; } $('fExp').requestSubmit($('eSave')); } });
+$('eDate').addEventListener('change', () => humHint());
 let amtT; $('eAmt').oninput = () => { $('eAmt').setCustomValidity(''); clearTimeout(amtT); amtT = setTimeout(() => { if (typ === 'out' && !editRef) chips(); }, 250); };
 let bmPick = null;
 function bmDraw(){ const v = $('eDate').value; if (!v){ $('eBmW').hidden = true; return; } const ym = v.slice(0,7), d = +v.slice(8,10), opts = [ym];
@@ -3780,7 +3799,9 @@ function closeOpen(ym){
   const sp = S.pots.filter(p => !isAnl(p)), iv = S.pots.filter(isAnl);
   const chg = pb.spent ? Math.round((b.spent - pb.spent) / pb.spent * 100) : null;
   $('sCloseT').textContent = MONTHS[m] + ' ' + y + ' abschließen';
-  $('closeBody').innerHTML = `<h3 style="margin:0">Rückblick</h3>
+  const good = !over.length && t.left >= 0;
+  $('closeBody').innerHTML = `<div class="duo${good ? ' party' : ''}" role="img" aria-label="Hummi und Ente"><span class="dh">${HUMMI}</span><span class="de">${ENTE}</span><p class="small">${good ? 'Hummi und Ente feiern: Der Monat ist im Budget geblieben! 🎉' : 'Hummi und Ente drücken die Daumen: Nächsten Monat klappt es.'}</p></div>
+  <h3 style="margin:0">Rückblick</h3>
     <div class="crev"><div><span class="small">Einnahmen</span><b style="color:var(--good)">${fm0(b.income)}</b></div><div><span class="small">Ausgaben</span><b style="color:var(--bad)">${fm0(b.spent)}</b>${chg !== null ? `<span class="small">${chg >= 0 ? '+' : '−'}${Math.abs(chg)} % zum Vormonat</span>` : ''}</div>
       <div><span class="small">Gespart und investiert</span><b>${fm0(b.toPots)}</b>${b.income ? `<span class="small">Sparquote ${Math.round(b.rest / b.income * 100)} %</span>` : ''}</div><div><span class="small">Budget</span><b>${t.left >= 0 ? fm0(t.left) + ' übrig' : fm0(-t.left) + ' drüber'}</b><span class="small">${free} Tage ohne Ausgaben</span></div></div>
     ${over.length ? `<p class="small" style="margin:0">Über Budget: ${over.map(x => esc(x.c.name) + ' +' + fm0(x.d)).join(' · ')}</p>` : '<p class="small" style="margin:0">Alle Kategorien im Budget. Gut gemacht!</p>'}
@@ -3905,7 +3926,12 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2027-01-01a', date:'1. Januar 2027', items:[
+const NEWS = {v:'2027-01-01b', date:'1. Januar 2027', items:[
+  ['👉','Wischen','Links und rechts wischen wechselt den Bereich unten, auf der Monatsleiste und der großen Karte den Monat.'],
+  ['🤝','Ausgleich mit dem Partner nur auf Wunsch','Die App rechnet nur noch aus, wer wem etwas schuldet, wenn ihr das wollt. Umstellen unter Budgets → Haushalt.'],
+  ['📱','Fold-Handys','Aufgeklappt zeigt die Übersicht zwei Spalten.'],
+  ['🎉','Monatsabschluss mit Hummi und Ente','Bleibt der Monat im Budget, feiern die beiden.'],
+  ['🦞','Hummi hilft beim Eintragen','Unter den Kategorien sagt Hummi, wie viel danach noch im Budget übrig ist.'],
   ['↩️','Erstattungen','Beim Eintragen gibt es jetzt „Erstattung“: Geld zurück für eine Rücksendung geht zurück ins Budget der Kategorie, statt als Einnahme zu zählen.'],
   ['🏦','Kontostand abgleichen','In der Monatsbilanz neben dem Kontostand: echten Stand eintippen, die App zeigt die Differenz. Dann fehlende Buchung nachtragen oder als Korrektur übernehmen. Ente hilft mit.'],
   ['🐢','Timmy, Hummi und das Sparschweinderl in neu','Alle drei sehen jetzt aus wie ihre Plüsch-Vorbilder, und Ente ist neu dabei.'],
@@ -4120,7 +4146,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-5a79a2770e', STAND = '01.01.2027, 21:15 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-758da7f10d', STAND = '01.01.2027, 21:20 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
