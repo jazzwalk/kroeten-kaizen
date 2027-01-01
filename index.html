@@ -441,6 +441,8 @@ header.top .month{margin-top:10px}
 .fab.mini .fl{max-width:0;opacity:0}
 .fab.mini .fp{font-size:28px}
 main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+.ovlist{margin:10px 0}.ovitem{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}.ovitem .row b{display:flex;align-items:center;gap:8px}.ovitem .row b::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c)}
+.ovch{display:grid;gap:6px;margin-top:4px}.ovch label{display:flex;align-items:center;gap:8px;margin:0;font-size:15px}.ovch label{justify-content:flex-start;flex-wrap:nowrap}#overList .ovch input[type=radio]{appearance:auto;-webkit-appearance:radio;width:20px;height:20px;min-height:0;flex:none;margin:0;padding:0;box-shadow:none;border:0;background:none;accent-color:#2c3c73}#overList .ovch input[type=number]{width:100px;flex:none;min-height:40px;padding:4px 10px;margin:0}
 @media(hover:hover){.exp.tap:hover,.qc:hover{background:light-dark(#f5f6fb,#1e2340)}button:hover{filter:brightness(1.04)}}
 .news{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .news li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
@@ -697,6 +699,7 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
   <div class="quick" id="quickRow" hidden><div class="small">Schnell eintragen</div><div class="recent" id="quickBtns"></div></div>
   <div id="bkRemind" class="card bkrem" hidden></div>
   <button type="button" class="pkvcard" id="recdCard" hidden></button>
+  <button type="button" class="pkvcard" id="overCard" hidden></button>
   <div class="betcard" id="betCard" hidden></div>
   <details class="sec" data-sec="bal"><summary><h2>Monatsbilanz</h2><span class="sv" id="svBal"></span></summary><div class="bal" id="bal"></div></details>
   <details class="sec" data-sec="prog"><summary><h2>Hochrechnung</h2><span class="sv" id="svProg"></span></summary><div class="bal" id="prog"></div></details>
@@ -881,6 +884,16 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
   <p class="small" id="storeInfo"></p>
   </details>
   </div>
+  </form>
+</div>
+<div class="sheet" id="sOver" role="dialog" aria-modal="true" aria-labelledby="sOverT">
+  <form id="fOver">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="row"><h2 id="sOverT" style="margin:0">Budgets neu einstellen?</h2><button type="button" class="ghost" data-close>Schließen</button></div>
+  <p class="small" style="margin:0">Das passiert fast allen: Manche Beträge sind im Alltag einfach höher als geplant. Hier kannst du sie an dein echtes Leben anpassen oder bewusst so lassen. Alles lässt sich rückgängig machen.</p>
+  <ul class="list ovlist" id="overList"></ul>
+  <button class="pri" type="submit">Übernehmen</button>
+  <button type="button" class="ghost" id="overLater">Später</button>
   </form>
 </div>
 <div class="sheet" id="sRecd" role="dialog" aria-modal="true" aria-labelledby="sRecdT">
@@ -1916,7 +1929,7 @@ function rOv(){
     ? `<button class="soft" id="sweepBtn">Rest in einen Topf schieben</button>${swept ? `<span class="small">Bereits ${fm(swept)} verschoben.</span>` : ''}` : (swept ? `<span class="small">${fm(swept)} des Monats in Töpfe verschoben.</span>` : '');
   donut(y, m);
   noSpend(y, m);
-  trend(y, m); quickDraw(); rulesDraw(); taxDrawList(); betDraw(); hSetupDraw(); recdCardDraw(); bkLastDraw();
+  trend(y, m); quickDraw(); rulesDraw(); taxDrawList(); betDraw(); hSetupDraw(); recdCardDraw(); overCardDraw(); bkLastDraw();
   settleCard();
   rProg();
   const b = balance(y, m), base = Math.max(b.income, b.spent) || 1;
@@ -4081,6 +4094,49 @@ $('fRecd').onsubmit = e => { e.preventDefault(); const sel = [...document.queryS
   applyRec(); commit(); close('sRecd'); toast(sel.length ? sel.length + ' Daueraufträge angelegt. Am Fälligkeitstag fragt die App nach.' : 'Alles klar, die nicht mehr vorschlagen', undoTo(old)); };
 $('recdNo').onclick = () => { const old = snap(); S.recdSeen = [...new Set([...(S.recdSeen || []), ...RECD.map(x => x.key)])]; commit(); close('sRecd'); toast('Werden nicht mehr vorgeschlagen', undoTo(old)); };
 
+// ---------- Nachfrage bei Dauer-Überzug ----------
+let OVER = [];
+function overDetect(){
+  const out = [], n = new Date(), cur = ymOf(n.getFullYear(), n.getMonth()), seen = S.over || {};
+  if (!S.startYM || S.sample) return out;
+  const last3 = [ymAdd(cur, -3), ymAdd(cur, -2), ymAdd(cur, -1)];
+  if (last3[0] < S.startYM) return out; // nur Monate, in denen die App schon Budgets hatte
+  S.cats.filter(c => c.per === 'm' && !c.fix && +c.budget > 0).forEach(c => {
+    if (seen[c.id] && last3[0] <= seen[c.id]) return; // nach „behalten“ erst wieder nach drei neuen Monaten
+    const L = last3.map(ym => { const [y, m] = ym.split('-').map(Number); return {ym, u:spentCat(c, y, m - 1), a:avail(c, y, m - 1), b:bud(c, m - 1)}; });
+    if (!L.every(x => x.u > x.a + .5)) return;
+    const avg = sum(L, x => x.u) / 3;
+    out.push({k:c.id, kind:'cat', name:c.name, col:colC(c), L, avg, now:+c.budget, sugg:Math.ceil(avg / 10) * 10});
+  });
+  S.pots.filter(p => !isAnl(p) && p.goal > 0 && p.due && p.rate != null && p.rate !== '').forEach(p => {
+    const key = 'p:' + p.id, tag = p.rate + '|' + p.due + '|' + p.goal; if (seen[key] === tag) return;
+    const e = potEta(p); if (!e || e.done || !e.late) return;
+    const d = pDate(p.due), months = Math.max(1, (d.getFullYear() - n.getFullYear()) * 12 + d.getMonth() - n.getMonth()), rest = p.goal - potBal(p);
+    out.push({k:key, kind:'pot', name:p.name, col:colP(p), now:+p.rate, sugg:Math.ceil(rest / months / 5) * 5, due:p.due, eta:e.date, tag});
+  });
+  return out;
+}
+function overCardDraw(){ const el = $('overCard'); if (!el) return; OVER = S.sample || S.fresh ? [] : overDetect();
+  const show = OVER.length && !(S.overSnooze && Date.now() < S.overSnooze); el.hidden = !show; if (!show) return;
+  el.innerHTML = `<span class="pki" aria-hidden="true">🧮</span><span><b>${OVER.length === 1 ? (OVER[0].kind === 'cat' ? esc(OVER[0].name) + ' war drei Monate drüber' : esc(OVER[0].name) + ' wird nicht rechtzeitig voll') : OVER.length + ' Budgets passen nicht mehr ganz'}</b><span class="small">Kurz ansehen und neu einstellen?</span></span><span class="pkc">›</span>`; }
+function overOpen(){ OVER = overDetect(); const mn = ym => MONTHS[+ym.slice(5) - 1].slice(0, 3);
+  $('overList').innerHTML = OVER.map((x, i) => `<li class="ovitem" style="--c:${x.col}"><div class="row"><b>${esc(x.name)}</b><span class="small">${x.kind === 'cat' ? 'Budget ' + fm0(x.now) : 'Sparrate ' + fm0(x.now)}</span></div>
+    <div class="small">${x.kind === 'cat' ? `${x.L.map(y => mn(y.ym) + ' ' + fm0(y.u)).join(' · ')}. Das sind drei Monate in Folge über dem Budget, im Schnitt ${fm0(x.avg)}.` : `Mit ${fm0(x.now)} im Monat wird der Topf erst im ${monthYear(x.eta)} voll, geplant war ${esc(dShort(x.due))} ${pDate(x.due).getFullYear()}.`}</div>
+    <div class="ovch" role="radiogroup"><label><input type="radio" name="ov${i}" value="set" checked> ${x.kind === 'cat' ? 'Budget auf' : 'Sparrate auf'} <input type="number" inputmode="decimal" min="0" step="1" data-ovamt="${i}" value="${x.sugg}" aria-label="Neuer Betrag"> €</label><label><input type="radio" name="ov${i}" value="keep"> ${x.kind === 'cat' ? 'Budget so lassen' : 'Sparrate so lassen'}</label></div></li>`).join('');
+  open('sOver', true); }
+$('overCard').onclick = overOpen;
+document.addEventListener('click', e => { if (e.target.closest('#closeOver')){ close('sClose'); overOpen(); } });
+$('overList').addEventListener('focusin', e => { const a = e.target.closest('[data-ovamt]'); if (a) document.querySelector(`[name=ov${a.dataset.ovamt}][value=set]`).checked = true; });
+$('fOver').onsubmit = e => { e.preventDefault(); const old = snap(), n = new Date(), last = ymAdd(ymOf(n.getFullYear(), n.getMonth()), -1); let ch = 0;
+  S.over = S.over || {};
+  OVER.forEach((x, i) => { const v = document.querySelector(`[name=ov${i}]:checked`)?.value, amt = Math.max(0, +String(document.querySelector(`[data-ovamt="${i}"]`)?.value || '').replace(',', '.') || 0);
+    if (x.kind === 'cat'){ const c = catBy(x.k); if (!c) return; S.over[c.id] = last;
+      if (v === 'set' && amt > 0){ if (c.months){ for (let m = n.getMonth(); m < 12; m++) c.months[m] = amt; } c.budget = amt; ch++; } }
+    else { const p = potBy(x.k.slice(2)); if (!p) return;
+      if (v === 'set' && amt > 0){ p.rate = amt; ch++; } S.over[x.k] = p.rate + '|' + p.due + '|' + p.goal; } });
+  S.overSnooze = 0; commit(); close('sOver'); toast(ch ? (ch === 1 ? 'Ein Betrag angepasst' : ch + ' Beträge angepasst') + '. Gilt ab diesem Monat.' : 'Alles bleibt, wie es ist. Die App fragt erst nach drei weiteren Monaten wieder.', undoTo(old)); };
+$('overLater').onclick = () => { S.overSnooze = Date.now() + 7 * 864e5; save(); close('sOver'); overCardDraw(); toast('Die App fragt in einer Woche noch mal.'); };
+
 // ---------- Gelernte Händler ----------
 function rulesDraw(){ const L = Object.entries(S.rules || {}).filter(([k, r]) => catBy(r.cat)).sort((a, b) => a[0].localeCompare(b[0], 'de'));
   $('svRules').textContent = L.length ? L.length + ' gemerkt' : 'noch keine';
@@ -4115,6 +4171,7 @@ function closeOpen(ym){
     ${iv.length ? `<div class="cline"><label>Investieren in<select id="clInv">${iv.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label><label>Betrag (€)<input id="clInvA" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>` : ''}
     ${!sp.length && !iv.length ? '<p class="small" style="margin:0">Lege unter „Sparen“ einen Spartopf oder eine Geldanlage an, um Reste dort hinzulegen.</p>' : ''}
     ${rest > 0 && (sp.length || iv.length) ? `<div class="tools"><button type="button" data-clsplit="pot">Alles in Spartopf</button>${iv.length ? '<button type="button" data-clsplit="inv">Alles investieren</button>' : ''}${sp.length && iv.length ? '<button type="button" data-clsplit="half">Halb und halb</button>' : ''}</div>` : ''}`;
+  { const ov = overDetect(); if (ov.length) $('closeBody').insertAdjacentHTML('beforeend', `<button type="button" class="soft" id="closeOver" style="width:100%;margin-top:10px">🧮 ${ov.length === 1 ? (ov[0].kind === 'cat' ? esc(ov[0].name) + ' war drei Monate drüber' : esc(ov[0].name) + ' wird nicht rechtzeitig voll') : ov.length + ' Budgets passen nicht mehr ganz'} ›</button>`); }
   $('closeBody').dataset.rest = rest; open('sClose');
 }
 $('closeBody').addEventListener('click', e => { const b = e.target.closest('[data-clsplit]'); if (!b) return; const r = +$('closeBody').dataset.rest || 0, k = b.dataset.clsplit;
@@ -4230,7 +4287,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2027-01-01e', date:'1. Januar 2027', items:[
+const NEWS = {v:'2027-01-01f', date:'1. Januar 2027', items:[
+  ['🧮','Budgets, die nicht mehr passen','War eine Kategorie drei Monate in Folge über Budget oder wird ein Spartopf nicht rechtzeitig voll, fragt die App einmal freundlich nach: anpassen oder so lassen. Auch im Monatsabschluss.'],
   ['💾','Backup als Datei','Unter „Mehr“ → Daten und Backup sicherst du alles mit einem Tipp als Datei, auf dem iPhone über „In Dateien sichern“. Beim Einspielen zeigt die App vorher, was drin ist, und du kannst es rückgängig machen.'],
   ['☰','Alles unter „Mehr“','Oben rechts gibt es jetzt „Mehr“ statt Stern und Fragezeichen: Importieren, Kontostand abgleichen, Steuer-Merker, Gelernte Händler, Haushalt und Einstellungen, Daten und Backup, Tour und das Nachtragen einzelner Einrichtungsschritte. Unter Budgets stehen nur noch Budgets und regelmäßige Zahlungen.'],
   ['⚡','Eintragen ohne Scrollen','Beim Eintragen stehen deine sechs häufigsten Kategorien vorn, der Rest unter „Alle“. Hummis Hinweis und „Speichern“ sind gleich zu sehen.'],
@@ -4464,7 +4522,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-cba3dd25ef', STAND = '01.01.2027, 22:42 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-d5f9e1ac57', STAND = '01.01.2027, 23:05 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
