@@ -411,6 +411,8 @@ textarea{font-size:16px}
 .betcard .bb{display:flex;flex-wrap:wrap;gap:6px}.betcard .bb button{min-height:38px;padding:4px 12px;font-size:14px}
 .betcard.won .bm svg{animation:duoHop .8s ease-in-out infinite}.betcard.lost .bm svg{animation:wob 1.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.betcard .bm svg{animation:none!important}}
+#paneBody>details{display:none;border:0;margin:0;padding:0;background:none;box-shadow:none}#paneBody>details.show{display:block}#paneBody>details>summary{display:none}
+#hTour{display:none!important}#hSetup .ic-more{display:none}#hSetup.more .ic-more{display:block}#hSetup.more .ic-star{display:none}
 @media(hover:hover){.exp.tap:hover,.qc:hover{background:light-dark(#f5f6fb,#1e2340)}button:hover{filter:brightness(1.04)}}
 .news{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .news li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
@@ -599,6 +601,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .obcat .bud{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center}
 .obcat .bud span{font-size:14px;color:var(--mute)}
 .obcat .bud input{min-height:44px}
+.chips button.more{background:none;box-shadow:none;font-weight:700;color:var(--plane)}@media(prefers-color-scheme:dark){.chips button.more{color:#aab8ee}}
 .chips button.add{border-style:dashed;background:none;box-shadow:none;color:var(--plane);font-weight:600}
 @media(prefers-color-scheme:dark){.chips button.add{color:#aab8ee}}
 .obadd{display:flex;gap:8px}.obadd input{flex:1;min-height:44px}.obadd button{min-height:44px}
@@ -622,13 +625,24 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .coach .bub .row{align-items:center}
 .coach .bub button{min-height:44px}
 #sAsk{z-index:40}.toast{z-index:45}
+/* Usability-Runde 1.1.2027 */
+.ttlrow h1{padding-top:.16em;margin-top:-.08em}
+details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0;white-space:normal}
+#eTyp{grid-template-columns:repeat(3,minmax(0,1fr))}#eTyp button{padding-left:4px;padding-right:4px}
+@media(min-width:700px) and (max-width:1099px){.bal .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.quick{margin:0 2px 18px}
+@media(min-width:700px){#v-uebersicht>.betcard{grid-column:1/-1}}
+.ncx{min-width:44px;min-height:44px;margin:-8px -10px -8px 0}.nclink{min-height:44px}#ktoBtn{min-height:44px!important}
+.list li.more:has(>a){padding:0}.list li.more>a{display:block;padding:13px 12px}
+#reset{grid-column:1/-1;color:var(--bad);margin-top:14px}
+@media(prefers-color-scheme:dark){#eTyp button.on{color:color-mix(in srgb,var(--c) 55%,#fff)}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><span class="bico"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="37" rx="27" ry="24" fill="#8ea23a"/><ellipse cx="32" cy="37" rx="24.5" ry="21.5" fill="#9bb044"/><ellipse cx="11.5" cy="38" rx="3.6" ry="6.5" transform="rotate(18 11.5 38)" fill="#c8b89c"/><ellipse cx="52.5" cy="38" rx="3.6" ry="6.5" transform="rotate(-18 52.5 38)" fill="#c8b89c"/><ellipse cx="32" cy="42" rx="19" ry="17.5" fill="#c8b89c"/><path d="M19 37 q13 3 26 0 M18 44 q14 3.5 28 0 M20 51 q12 3 24 0" stroke="#ad9c80" stroke-width="1" fill="none" stroke-linecap="round" stroke-dasharray="2 1.2"/><ellipse cx="17" cy="57.5" rx="7.5" ry="5" fill="#c3b295"/><ellipse cx="47" cy="57.5" rx="7.5" ry="5" fill="#c3b295"/><ellipse cx="32" cy="19" rx="11.5" ry="10.5" fill="#cdbea5"/><circle cx="30.6" cy="21.6" r=".55" fill="#2a2530"/><circle cx="33.4" cy="21.6" r=".55" fill="#2a2530"/><path d="M25.2 17.4 q1.6 1.2 3.2 0 M35.6 17.4 q1.6 1.2 3.2 0" stroke="#2a2530" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M29.5 25 h5" stroke="#2a2530" stroke-width="1" stroke-linecap="round"/><circle cx="53" cy="10" r="5" fill="#e0a100"/><circle cx="53" cy="10" r="3.9" fill="#ffcf3f"/><text x="53" y="12.2" font-size="6" text-anchor="middle" font-weight="800" fill="#a87400" font-family="Arial,sans-serif">€</text></svg>
 </span><span>Kröten-Kaizen</span></div>
-  <div class="ttlrow"><h1 id="ttl">Übersicht</h1><div class="hbtns"><button type="button" id="hBell" class="hb bell" hidden aria-label="Hinweise"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="bdg" id="hBellN"></span></button><button type="button" id="hIdeas" class="hb bell" aria-label="Ideen für die App"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span class="bdg" id="hIdeasN" hidden></span></button><button type="button" id="hTour" class="hb" aria-label="Tour durch die App"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>Tour</button><button type="button" id="hSetup" class="hb pri" aria-label="Einrichten"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7z"/></svg><span class="hbl">Einrichten</span></button></div></div>
+  <div class="ttlrow"><h1 id="ttl">Übersicht</h1><div class="hbtns"><button type="button" id="hBell" class="hb bell" hidden aria-label="Hinweise"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="bdg" id="hBellN"></span></button><button type="button" id="hIdeas" class="hb bell" aria-label="Ideen für die App"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span class="bdg" id="hIdeasN" hidden></span></button><button type="button" id="hTour" class="hb" aria-label="Tour durch die App"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>Tour</button><button type="button" id="hSetup" class="hb pri" aria-label="Einrichten"><svg class="ic-star" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.4 7.5 16.8l.9-5L4.8 8.3l5-.7z"/></svg><svg class="ic-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span class="hbl">Einrichten</span></button></div></div>
   <div class="obcta" id="obCta" hidden><div><b>Das sind Demo-Daten</b><span>Richte in 2 Minuten dein eigenes Budget ein, mit kurzer Tour.</span></div><button type="button" id="obCtaBtn">Einrichten</button></div>
   <div class="seg" id="seg" role="tablist" aria-label="Wessen Budget"></div>
   <div class="month" id="monthNav">
@@ -652,8 +666,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="forecast" id="forecast"></div>
     <div class="sweep" id="sweepBox"></div>
   </div>
-  <div class="betcard" id="betCard" hidden></div>
   <div class="quick" id="quickRow" hidden><div class="small">Schnell eintragen</div><div class="recent" id="quickBtns"></div></div>
+  <button type="button" class="pkvcard" id="recdCard" hidden></button>
+  <div class="betcard" id="betCard" hidden></div>
   <div class="bal" id="bal"></div>
   <div class="bal" id="prog"></div>
   <div class="settle" id="settle" hidden style="padding:14px 18px;margin-bottom:24px"></div>
@@ -684,7 +699,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div class="qa">
     <button type="button" class="pri" id="addCat"><span aria-hidden="true">+</span>Kategorie</button>
     <button type="button" class="pri" id="addAbo"><span aria-hidden="true">↻</span>Abo</button>
-    <button type="button" class="yel" id="openImp"><span aria-hidden="true">⤓</span>Excel</button>
+    <button type="button" class="yel" id="openImp" hidden><span aria-hidden="true">⤓</span>Import</button>
   </div>
   <p class="edhint">Zum Ändern oder Löschen einfach einen Eintrag antippen.</p>
   <div id="catList"></div>
@@ -707,40 +722,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="stack" id="envStack" aria-hidden="true"></div>
     <ul class="legend" id="envLegend"></ul>
   </div>
-  <details class="sec" data-sec="b_hh"><summary><h2>Haushalt</h2><span class="sv" id="svHH"></span></summary>
-  <p class="small" id="hhInfo">Lebst du zu zweit? Füge deinen Partner hinzu. Dann gehört jede Kategorie und jeder Topf entweder euch gemeinsam oder einer Person allein. Wenn ihr untereinander abrechnet, teilt die App gemeinsame Kosten nach eurem Anteil auf und rechnet aus, wer wem etwas schuldet.</p>
-  <div class="ppl" id="ppl"></div>
-  <label class="chk" id="splitL" hidden><input type="checkbox" id="splitOn"> Gemeinsame Kosten untereinander abrechnen</label>
-  <p class="small" id="splitInfo" hidden style="margin:0 0 10px">Aus: Ihr plant gemeinsam, niemand schuldet dem anderen etwas. An: Die App rechnet nach eurem Anteil aus, wer wem etwas schuldet, und zeigt es bei den Schulden.</p>
-  <button id="addPerson" style="margin-bottom:12px">Person hinzufügen</button>
-  <label class="chk"><input type="checkbox" id="betOn"> Wochenwetten mit Ente auf der Übersicht</label>
-  </details>
-  <details class="sec" data-sec="b_rules"><summary><h2>Gelernte Händler</h2><span class="sv" id="svRules"></span></summary>
-  <p class="small" style="margin:0 0 8px">Änderst du bei einer Buchung die Kategorie, merkt sich die App den Händler. Das gilt dann beim Eintragen, beim Belegfoto und beim Import.</p>
-  <ul class="list" id="ruleList"></ul>
-  </details>
-  <details class="sec" data-sec="b_tax"><summary><h2>Steuer-Merker</h2><span class="sv" id="svTax"></span></summary>
-  <p class="small" style="margin:0 0 8px">Beim Eintragen auf „Für die Steuer merken“ tippen. Hier steht dann die Liste fürs Jahr, zum Kopieren oder Herunterladen. Das ist eine Sammelhilfe, keine Steuerberatung: Was absetzbar ist, prüft deine Steuersoftware oder Beratung.</p>
-  <div class="row" style="gap:8px"><select id="taxYear" aria-label="Jahr"></select><button type="button" id="taxCopy">Kopieren</button><button type="button" id="taxDl">Herunterladen</button></div>
-  <div id="taxList"></div>
-  </details>
-  <details class="sec" data-sec="b_data"><summary><h2>Daten und Backup</h2><span class="sv">lokal gespeichert</span></summary>
-  <p class="small">Alles bleibt lokal in diesem Browser. Sichere ab und zu ein Backup.</p>
-  <div class="tools">
-    <button id="bkCopy">Backup kopieren</button>
-    <button id="csvCopy">Buchungen als CSV kopieren</button>
-    <label style="flex:1 1 150px"><span class="small">Backup-Datei laden</span><input type="file" id="bkFile" accept=".json,application/json,text/plain"></label>
-  </div>
-  <label>Backup einfügen<textarea id="bkText" placeholder="Hier ein kopiertes Backup einfügen"></textarea></label>
-  <div class="tools" style="margin-top:8px">
-    <button id="bkImport">Backup einspielen</button>
-    <button id="obStart">Einrichtung neu starten</button>
-    <button id="tourStart">Tour durch die App</button><button type="button" id="newsOpen">Was ist neu und Wünsche</button>
-    <button id="demo">Demo-Daten laden</button>
-    <button id="reset">Alles löschen</button>
-  </div>
-  <p class="small" id="storeInfo"></p>
-  </details>
   <p class="small" style="margin-top:4px">Mit Übertrag wandert ein Rest (oder ein Minus) in den nächsten Monat. Jahresposten werden für den Plan auf 12 Monate verteilt.</p>
 </section>
 
@@ -828,10 +809,72 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   </form>
 </div>
 
+<div class="sheet" id="sPane" role="dialog" aria-modal="true" aria-labelledby="sPaneT">
+  <form onsubmit="return false">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="row"><h2 id="sPaneT" style="margin:0"></h2><button type="button" class="ghost" data-close>Fertig</button></div>
+  <div id="paneBody">
+  <details class="sec" data-sec="b_hh"><summary><h2>Haushalt</h2><span class="sv" id="svHH"></span></summary>
+  <p class="small" id="hhInfo">Lebst du zu zweit? Füge deinen Partner hinzu. Dann gehört jede Kategorie und jeder Topf entweder euch gemeinsam oder einer Person allein. Wenn ihr untereinander abrechnet, teilt die App gemeinsame Kosten nach eurem Anteil auf und rechnet aus, wer wem etwas schuldet.</p>
+  <div class="ppl" id="ppl"></div>
+  <label class="chk" id="splitL" hidden><input type="checkbox" id="splitOn"> Gemeinsame Kosten untereinander abrechnen</label>
+  <p class="small" id="splitInfo" hidden style="margin:0 0 10px">Aus: Ihr plant gemeinsam, niemand schuldet dem anderen etwas. An: Die App rechnet nach eurem Anteil aus, wer wem etwas schuldet, und zeigt es bei den Schulden.</p>
+  <button id="addPerson" style="margin-bottom:12px">Person hinzufügen</button>
+  <label class="chk"><input type="checkbox" id="betOn"> Wochenwetten mit Ente auf der Übersicht</label>
+  </details>
+  <details class="sec" data-sec="b_rules"><summary><h2>Gelernte Händler</h2><span class="sv" id="svRules"></span></summary>
+  <p class="small" style="margin:0 0 8px">Änderst du bei einer Buchung die Kategorie, merkt sich die App den Händler. Das gilt dann beim Eintragen, beim Belegfoto und beim Import.</p>
+  <ul class="list" id="ruleList"></ul>
+  </details>
+  <details class="sec" data-sec="b_tax"><summary><h2>Steuer-Merker</h2><span class="sv" id="svTax"></span></summary>
+  <p class="small" style="margin:0 0 8px">Beim Eintragen auf „Für die Steuer merken“ tippen. Hier steht dann die Liste fürs Jahr, zum Kopieren oder Herunterladen. Das ist eine Sammelhilfe, keine Steuerberatung: Was absetzbar ist, prüft deine Steuersoftware oder Beratung.</p>
+  <div class="row" style="gap:8px"><select id="taxYear" aria-label="Jahr"></select><button type="button" id="taxCopy">Kopieren</button><button type="button" id="taxDl">Herunterladen</button></div>
+  <div id="taxList"></div>
+  </details>
+  <details class="sec" data-sec="b_data"><summary><h2>Daten und Backup</h2><span class="sv">lokal gespeichert</span></summary>
+  <p class="small">Alles bleibt lokal in diesem Browser. Sichere ab und zu ein Backup.</p>
+  <div class="tools">
+    <button id="bkCopy">Backup kopieren</button>
+    <button id="csvCopy">Buchungen als CSV kopieren</button>
+    <label style="flex:1 1 150px"><span class="small">Backup-Datei laden</span><input type="file" id="bkFile" accept=".json,application/json,text/plain"></label>
+  </div>
+  <label>Backup einfügen<textarea id="bkText" placeholder="Hier ein kopiertes Backup einfügen"></textarea></label>
+  <div class="tools" style="margin-top:8px">
+    <button id="bkImport">Backup einspielen</button>
+    <button id="obStart">Einrichtung neu starten</button>
+    <button id="tourStart">Tour durch die App</button><button type="button" id="newsOpen">Was ist neu und Wünsche</button>
+    <button id="demo">Demo-Daten laden</button>
+    <button id="reset">Alles löschen</button>
+  </div>
+  <p class="small" id="storeInfo"></p>
+  </details>
+  </div>
+  </form>
+</div>
+<div class="sheet" id="sRecd" role="dialog" aria-modal="true" aria-labelledby="sRecdT">
+  <form id="fRecd">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="row"><h2 id="sRecdT" style="margin:0">Regelmäßige Zahlungen</h2><button type="button" class="ghost" data-close>Später</button></div>
+  <p class="small" style="margin:0">Diese Zahlungen kommen in deinen Buchungen immer wieder vor, mit gleichem Betrag. Mit Haken legt die App einen Dauerauftrag an und fragt am Fälligkeitstag, bevor sie bucht. Nichts wird doppelt angelegt.</p>
+  <ul class="list" id="recdList"></ul>
+  <button class="pri" type="submit" id="recdGo">Ausgewählte weiterführen</button>
+  <button type="button" class="ghost" id="recdNo">Nicht mehr vorschlagen</button>
+  </form>
+</div>
 <div class="sheet" id="sMore" role="dialog" aria-modal="true" aria-labelledby="sMoreT">
   <form onsubmit="return false">
   <div class="grab" aria-hidden="true"></div>
-  <div class="row"><h2 id="sMoreT" style="margin:0">Nachtragen</h2><button type="button" class="ghost" data-close>Schließen</button></div>
+  <div class="row"><h2 id="sMoreT" style="margin:0">Mehr</h2><button type="button" class="ghost" data-close>Schließen</button></div>
+  <div class="morelist">
+    <button type="button" data-more="imp"><span>⤓</span><b>Importieren</b><i>Excel, CSV oder Export einer Banking-App</i></button>
+    <button type="button" data-more="kto" id="moreKto"><span>🦆</span><b>Kontostand abgleichen</b><i>Stimmt die App mit dem Konto überein?</i></button>
+    <button type="button" data-more="recd" id="moreRecd"><span>🔁</span><b>Regelmäßige Zahlungen finden</b><i>Aus deinen Buchungen erkennen</i></button>
+    <button type="button" data-pane="b_tax"><span>🧾</span><b>Steuer-Merker</b><i>Jahresliste zum Kopieren</i></button>
+    <button type="button" data-pane="b_rules"><span>🛒</span><b>Gelernte Händler</b><i>Welcher Händler in welche Kategorie</i></button>
+    <button type="button" data-pane="b_hh"><span>👥</span><b>Haushalt und Einstellungen</b><i>Personen, Ausgleich, Wetten mit Ente</i></button>
+    <button type="button" data-pane="b_data"><span>💾</span><b>Daten und Backup</b><i>Sichern, einspielen, Tour, Neuigkeiten</i></button>
+  </div>
+  <h3 style="margin:14px 0 0">Nachtragen</h3>
   <p class="small" style="margin:0">Öffnet nur diesen Schritt der Einrichtung, mit deinen bisherigen Angaben. Buchungen und alles andere bleiben, wie sie sind.</p>
   <div class="morelist">
     <button type="button" data-more="abo"><span>↻</span><b>Abos</b><i>Netflix, Spotify, BahnCard, ADAC …</i></button>
@@ -958,14 +1001,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="dpick"><div class="dq" id="eDq" role="group" aria-label="Datum"><button type="button" data-dq="0">Heute</button><button type="button" data-dq="1">Gestern</button><button type="button" data-dq="2">Vorgestern</button></div><label class="dcal"><span class="sr">Datum wählen</span><input id="eDate" type="date" required aria-label="Datum"></label></div>
     <div class="small dlbl" id="eDLbl"></div>
     <div class="bmrow" id="eBmW" hidden><span class="small">Zählt fürs Budget im</span><div class="typ" id="eBm" role="radiogroup" aria-label="Budgetmonat"></div></div>
-    <label><span id="eNoteL">Wofür? <span class="small">(optional, die App erkennt die Kategorie)</span></span><input id="eNote" placeholder="z. B. Rewe, Shell, Netflix" autocomplete="off" enterkeyhint="done"></label>
+    <label><span id="eNoteL">Wofür? <span class="small">(optional)</span></span><input id="eNote" placeholder="z. B. Rewe, Shell, Netflix" autocomplete="off" enterkeyhint="done"></label>
     <div id="eTarif"></div>
-    <div id="eRecW"><div class="small" style="margin-bottom:6px">Häufig: antippen, dann nur noch den Betrag eintippen</div><div class="recent" id="eRec"></div></div>
     <div>
       <div class="small" style="margin-bottom:6px" id="eChipsL">Kategorie oder Topf</div>
       <div class="chips" id="eChips"></div>
       <div class="ehum" id="eHum" hidden aria-live="polite"><span class="ehs"></span><span class="eht"></span></div>
     </div>
+    <div id="eRecW"><div class="small" style="margin-bottom:6px">Häufig, nur noch Betrag eintippen</div><div class="recent" id="eRec"></div></div>
     <div id="eSubW" hidden><div class="small" style="margin-bottom:6px">Unterkategorie (optional)</div><div class="chips" id="eSub"></div></div>
     <div class="taxw" id="eTaxW"><button type="button" class="taxt" id="eTaxT" aria-expanded="false">🧾 Für die Steuer merken</button><div class="chips" id="eTax" hidden></div><p class="small" id="eTaxH" hidden style="margin:4px 0 0"></p></div>
     <div class="newcat" id="eNew" hidden>
@@ -1053,7 +1096,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <!-- Excel-Import -->
 <div class="sheet" id="sImp" role="dialog" aria-modal="true" aria-labelledby="sImpT">
   <form id="fImp" class="wide">
-    <div class="row"><h2 id="sImpT" style="margin:0">Aus Excel importieren</h2><button type="button" class="ghost" data-close>Schließen</button></div>
+    <div class="row"><h2 id="sImpT" style="margin:0">Importieren</h2><button type="button" class="ghost" data-close>Schließen</button></div>
     <div class="drop" id="drop">
       <span>Excel-, Numbers-Export-, ODS- oder CSV-Datei wählen oder hierher ziehen.</span>
       <input type="file" id="impFile" accept=".xlsx,.xlsm,.xls,.ods,.csv,.txt" aria-label="Datei wählen">
@@ -1841,7 +1884,7 @@ function rOv(){
     ? `<button class="pri" id="sweepBtn">Rest in einen Topf schieben</button>${swept ? `<span class="small">Bereits ${fm(swept)} verschoben.</span>` : ''}` : (swept ? `<span class="small">${fm(swept)} des Monats in Töpfe verschoben.</span>` : '');
   donut(y, m);
   noSpend(y, m);
-  trend(y, m); quickDraw(); rulesDraw(); taxDrawList(); betDraw();
+  trend(y, m); quickDraw(); rulesDraw(); taxDrawList(); betDraw(); hSetupDraw(); recdCardDraw();
   settleCard();
   rProg();
   const b = balance(y, m), base = Math.max(b.income, b.spent) || 1;
@@ -1891,7 +1934,7 @@ function rOv(){
 
   $('ovPots').innerHTML = S.pots.filter(p => inScope(p) && !isAnl(p)).map(p => { const b = potBal(p), rr = p.goal ? b/p.goal : 0;
     const eta = potEta(p), r = potRate(p);
-    return `<li style="--c:${colP(p)}"><div class="row"><span class="nm">${icon(p.name, colP(p))}${esc(p.name)}${ownerTag(p)}</span><span class="amt">${fm0(b)}${p.goal > 0 ? ` <span class="small">/ ${fm0(p.goal)}</span>` : ''}</span></div>${p.goal > 0 ? `<div class="bar"><i style="width:${pct(rr)}"></i></div>` : ''}<div class="small">${KIND_L[potKind(p)]} · ${r ? '+' + fm0(r) + ' pro Monat' : 'keine Sparrate'}${eta?.done ? ' · Ziel erreicht' : eta ? ' · voll im ' + monthYear(eta.date) : ''}</div></li>`;
+    return `<li class="tap" onclick="location.hash='toepfe'" style="--c:${colP(p)}"><div class="row"><span class="nm">${icon(p.name, colP(p))}${esc(p.name)}${ownerTag(p)}</span><span class="amt">${fm0(b)}${p.goal > 0 ? ` <span class="small">/ ${fm0(p.goal)}</span>` : ''}</span></div>${p.goal > 0 ? `<div class="bar"><i style="width:${pct(rr)}"></i></div>` : ''}<div class="small">${KIND_L[potKind(p)]} · ${r ? '+' + fm0(r) + ' pro Monat' : 'keine Sparrate'}${eta?.done ? ' · Ziel erreicht' : eta ? ' · voll im ' + monthYear(eta.date) : ''}</div></li>`;
   }).join('') || '<li class="empty">Noch keine Spartöpfe.</li>';
 
   const recAll = [...S.exp.filter(e => inMonth(e) && expIn(e)).map(e => [e, expRow]), ...S.inc.filter(x => inMonth(x) && incIn(x)).map(x => [x, incRow])].sort((a,b) => b[0].date.localeCompare(a[0].date));
@@ -2032,7 +2075,7 @@ function rProg(){
   const diffTxt = (proj, budget) => { const d = proj - budget; return Math.abs(d) < 1 ? 'genau im Budget' : d > 0 ? `<span style="color:var(--bad)">${fm0(d)} über Budget</span>` : `<span style="color:var(--good)">${fm0(-d)} unter Budget</span>`; };
   if (progMode === 'q'){ el.innerHTML = head(quarterHTML(y, m, bar, diffTxt)); return; }
   if (progMode === 'm'){
-    const p = projMonth(y, m), st = monthState(y, m);
+    const p = projMonth(y, m), st = monthState(y, m); p.rows.forEach(r => { r.b = avail(r.c, y, m); }); p.budget = sum(p.rows, r => r.b); /* wie die Kopfkarte, mit Übertrag */
     const rows = p.rows.filter(r => r.pr > 0 || r.b > 0).sort((a,b) => (b.pr - b.b) - (a.pr - a.b));
     el.innerHTML = head(`
       <div class="small">${st === 'past' ? 'Ergebnis' : 'Voraussichtlich am Ende von'} ${MONTHS[m]}</div>
@@ -2416,9 +2459,14 @@ function chips(){
   const valid = k => k && (k.startsWith('c:') ? catBy(k.slice(2)) : potBy(k.slice(2)));
   if (!valid(pick)) pick = valid(S.lastPick) && !catBy(S.lastPick.slice(2))?.fix ? S.lastPick : cs[0] ? 'c:' + cs[0].id : (S.pots[0] ? 'p:' + S.pots[0].id : null);
   if (amt > 0 && !pickManual && !editRef && !$('eNote').value.trim() && cs[0] && sc(cs[0]) > 0 && !cs[0].fix) pick = 'c:' + cs[0].id;
-  $('eChips').innerHTML = cs.map(c => `<button type="button" data-pick="c:${esc(c.id)}" class="${pick==='c:'+c.id?'on':''}" style="--c:${colC(c)}"><i></i>${esc(c.name)}</button>`).join('')
-    + S.pots.filter(p => !isAnl(p)).map(p => `<button type="button" data-pick="p:${esc(p.id)}" class="${pick==='p:'+p.id?'on':''}" style="--c:${colP(p)}"><i></i>Aus Topf: ${esc(p.name)}</button>`).join('')
-    + '<button type="button" class="add" data-new="cat">+ Neu</button>';
+  if (pick?.startsWith('p:')) chipsAll = true;
+  const TOP = 6, normal = cs.filter(c => !c.fix), pc = pick?.startsWith('c:') ? catBy(pick.slice(2)) : null;
+  let shown = chipsAll ? cs : normal.slice(0, TOP); if (!chipsAll && pc && !shown.includes(pc)) shown = [...shown.slice(0, TOP - 1), pc];
+  const rest = cs.length - shown.length + S.pots.filter(p => !isAnl(p)).length;
+  $('eChips').innerHTML = shown.map(c => `<button type="button" data-pick="c:${esc(c.id)}" class="${pick==='c:'+c.id?'on':''}" style="--c:${colC(c)}"><i></i>${esc(c.name)}</button>`).join('')
+    + (!chipsAll ? (rest ? `<button type="button" class="more" data-all="1">Alle (${rest}) ›</button>` : '') + '<button type="button" class="add" data-new="cat">+ Neu</button>' : '')
+    + (!chipsAll ? '' : S.pots.filter(p => !isAnl(p)).map(p => `<button type="button" data-pick="p:${esc(p.id)}" class="${pick==='p:'+p.id?'on':''}" style="--c:${colP(p)}"><i></i>Aus Topf: ${esc(p.name)}</button>`).join('')
+    + '<button type="button" class="add" data-new="cat">+ Neu</button>');
   subChips(); humHint();
 }
 function humHint(){ // Hummi hilft beim Eintragen: Restbudget der gewählten Kategorie
@@ -2458,7 +2506,8 @@ $('eNewOk').onclick = () => {
     S.cats.push(c); save(); toast('Kategorie „' + n + '“ angelegt'); }
   pick = 'c:' + c.id; $('eNew').hidden = true; chips();
 };
-$('eChips').onclick = e => { const b = e.target.closest('[data-pick]'); if (b){ pick = b.dataset.pick; pickManual = true; chips(); } };
+let chipsAll = false;
+$('eChips').onclick = e => { if (e.target.closest('[data-all]')){ chipsAll = true; chips(); return; } const b = e.target.closest('[data-pick]'); if (b){ pick = b.dataset.pick; pickManual = true; chips(); } };
 document.addEventListener('click', e => { const g = e.target.closest('[data-gopot]'); if (g){ location.hash = g.dataset.gopot === 'anl' ? 'anlegen' : 'toepfe'; } });
 // Kategorie erraten: aus der Notiz, eigene Auswahl hat Vorrang
 let pickManual = false;
@@ -2520,7 +2569,7 @@ let typ = 'out', src = 'Gehalt', refund = false;
 function typSync(){ if (typ === 'in') refund = false; setTimeout(taxDraw, 0); if ($("scanRow")) $("scanRow").hidden = !(SCAN && !editRef && typ === "out" && !refund);
   document.querySelectorAll('#eTyp [data-typ]').forEach(b => b.classList.toggle('on', b.dataset.typ === (refund ? 'ref' : typ)));
   $('eChipsL').textContent = typ === 'in' ? 'Art der Einnahme' : refund ? 'Zurück auf welche Kategorie?' : 'Kategorie oder Topf'; $('eRefH').hidden = !refund; if ($('eRepL') && !editRef) $('eRepL').hidden = refund;
-  $('eNoteL').innerHTML = typ === 'in' ? 'Notiz <span class="small">(optional)</span>' : 'Wofür? <span class="small">(optional, die App erkennt die Kategorie)</span>'; $('eNote').placeholder = typ === 'in' ? 'z. B. Gehalt Dezember' : refund ? 'z. B. Rücksendung Zalando' : 'z. B. Rewe, Shell, Netflix'; if (typeof eTarifDraw === 'function') eTarifDraw();
+  $('eNoteL').innerHTML = typ === 'in' ? 'Notiz <span class="small">(optional)</span>' : 'Wofür? <span class="small">(optional)</span>'; $('eNote').placeholder = typ === 'in' ? 'z. B. Gehalt Dezember' : refund ? 'z. B. Rücksendung Zalando' : 'z. B. Rewe, Shell, Netflix'; if (typeof eTarifDraw === 'function') eTarifDraw();
   if (typ === 'in'){
     if (!srcList().includes(src)) src = srcList()[0];
     $('eChips').innerHTML = srcList().map(n => `<button type="button" data-src="${esc(n)}" class="${src===n?'on':''}" style="--c:${srcCol(n)}"><i></i>${esc(n)}</button>`).join('') + '<button type="button" class="add" data-new="src">+ Neu</button>';
@@ -2563,7 +2612,7 @@ function recentTpl(){
 $('eRec').onclick = e => { const b = e.target.closest('[data-tpl]'); if (!b) return; const x = freqTpl(6).find(q => q.id === b.dataset.tpl); if (!x) return;
   tplUse(x); };
 function openEntry(ref){ setTimeout(eTarifDraw, 0);
-  editRef = ref || null; if (!ref) pick = null; pickManual = false; bmPick = null; refund = false;
+  editRef = ref || null; if (!ref) pick = null; pickManual = false; bmPick = null; refund = false; chipsAll = false;
   $('fExp').reset(); $('eNew').hidden = true; subPick = '';
   const now = new Date();
   setTimeout(dSync, 0);
@@ -2661,6 +2710,7 @@ function bmDraw(){ const v = $('eDate').value; if (!v){ $('eBmW').hidden = true;
 $('eBm').onclick = e => { const b = e.target.closest('[data-bm]'); if (b){ bmPick = b.dataset.bm; bmDraw(); } };
 function dSync(){ bmDraw(); const v = $('eDate').value, t = today(); const back = k => { const d = new Date(); d.setDate(d.getDate() - k); return ymd(d); };
   document.querySelectorAll('#eDq [data-dq]').forEach(b => b.classList.toggle('on', back(+b.dataset.dq) === v));
+  $('eDLbl').hidden = !v || v === t || v === ymd(new Date(Date.now() - 864e5)); // bei Heute/Gestern reicht der Knopf
   $('eDLbl').textContent = v ? pDate(v).toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + (v > t ? (S.startYM && v.startsWith(S.startYM) && t.slice(0,7) < S.startYM ? ' · Start deines Budgets' : ' · in der Zukunft') : '') : ''; }
 $('eDq').onclick = e => { const b = e.target.closest('[data-dq]'); if (!b) return; const d = new Date(); d.setDate(d.getDate() - +b.dataset.dq); $('eDate').value = ymd(d); dSync(); };
 $('eDate').addEventListener('input', dSync); $('eDate').addEventListener('change', dSync);
@@ -3385,7 +3435,7 @@ function obRender(){
       </ul>
       ${incSum ? `<p class="small" style="margin:0">${incSum - fb - vb - pb >= 0 ? 'Nicht verplant: ' + fm0(incSum - fb - vb - pb) + ' im Monat.' : '<span style="color:var(--bad)">Du hast ' + fm0(fb + vb + pb - incSum) + ' mehr verplant als dein Einkommen.</span>'}</p>` : ''}
       <p class="small" style="margin:0">Monatliche Fixkosten, Abos und Einkommen mit Betrag legt die App als Daueraufträge an. Am Fälligkeitstag fragt sie kurz nach, bevor sie bucht. Tag und Einstellung änderst du unter Budgets.</p>
-      <p class="small" style="margin:0">Du hast eine Excel-Tabelle? Unter Budgets kannst du sie jederzeit importieren.</p>`;
+      <p class="small" style="margin:0">Du hast eine Excel-Tabelle oder einen Export deiner Banking-App? Oben unter „Mehr“ kannst du sie jederzeit importieren.</p>`;
     $('obNext').textContent = 'Los geht’s';
   }
   body.innerHTML = h; body.scrollTop = 0;
@@ -3597,9 +3647,13 @@ function obApply(quick, msg, silent){
   if (!silent){ const kn = only ? 0 : keptN; toast((msg || (quick ? 'Los geht’s! Die Einrichtung holst du oben über den Stern nach.' : 'Dein Budget ist eingerichtet.')) + (kn ? (kn === 1 ? ' Deine Buchung ist übernommen.' : ' Deine ' + kn + ' Buchungen sind übernommen.') : ''), () => { S = old; commit(); }); }
   ideaHold = Date.now() + 4000; if (!quick) setTimeout(tourStart, 450);
 }
-$('obCtaBtn').onclick = obOpen; $('obStart').onclick = obOpen; $('hSetup').onclick = e => { if (S.sample || S.fresh || !S.cats.length) return obOpen(e); open('sMore', true); };
+function paneOpen(k){ document.querySelectorAll('#paneBody>details').forEach(d => { const on = d.dataset.sec === k; d.classList.toggle('show', on); if (on) d.open = true; });
+  $('sPaneT').textContent = document.querySelector('#paneBody>details[data-sec="' + k + '"] summary h2')?.textContent || ''; open('sPane', true); render(); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-pane]'); if (!b) return; close('sMore'); paneOpen(b.dataset.pane); });
+function hSetupDraw(){ const setup = S.sample || S.fresh || !S.cats.length, b = $('hSetup'); b.classList.toggle('more', !setup); b.setAttribute('aria-label', setup ? 'Einrichten' : 'Mehr'); b.querySelector('.hbl').textContent = setup ? 'Einrichten' : 'Mehr'; }
+$('obCtaBtn').onclick = obOpen; $('obStart').onclick = obOpen; $('hSetup').onclick = e => { if (S.sample || S.fresh || !S.cats.length) return obOpen(e); $('moreKto').hidden = !(S.startYM && today() >= S.startYM + '-01'); open('sMore', true); };
 function obStep(name){ obAuto = false; obTouched = true; obInit(); try { obFromState(S); } catch(e){ return obOpen(true); } ob.step = OB_STEPS.indexOf(name); ob.only = name; obRender(); $('ob').hidden = false; document.body.style.overflow = 'hidden'; }
-document.addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; const k = b.dataset.more; close('sMore'); if (k === 'abo') return openAbo(); if (k === 'all') return obOpen(e); if (k === 'kfz'){ obStep('fix'); if (!ob.fix['Kfz-Steuer']?.on) ob.fix['Kfz-Steuer'] = {on:1, amt:'', per:'y', owner:'shared'}; obRender(); return openKfz('ob'); } obStep(k); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; const k = b.dataset.more; close('sMore'); if (k === 'abo') return openAbo(); if (k === 'kto') return ktoOpen(); if (k === 'recd') return recdOpen(); if (k === 'imp') return $('openImp').click(); if (k === 'all') return obOpen(e); if (k === 'kfz'){ obStep('fix'); if (!ob.fix['Kfz-Steuer']?.on) ob.fix['Kfz-Steuer'] = {on:1, amt:'', per:'y', owner:'shared'}; obRender(); return openKfz('ob'); } obStep(k); });
 
 // ---------- Tour ----------
 const TOUR = [
@@ -3608,7 +3662,7 @@ const TOUR = [
   {v:'uebersicht', sel:'#seg', t:'Hier wechselst du zwischen allen, gemeinsamen und eigenen Ausgaben.', when:() => multi()},
   {v:'uebersicht', sel:'#bal', t:'Die Monatsbilanz vergleicht Einnahmen und Ausgaben und zeigt deine Sparquote und deinen Kontostand.'},
   {v:'uebersicht', sel:'#prog', t:'Die Hochrechnung zeigt, wo du am Monats- und am Jahresende voraussichtlich landest.'},
-  {v:'budgets', sel:'#openImp', t:'Unter Budgets änderst du Kategorien, Fixkosten und Unterkategorien. Hier importierst du auch deine Excel-Tabelle.'},
+  {v:'budgets', sel:'#addCat', t:'Unter Budgets änderst du Kategorien, Fixkosten und Unterkategorien. Importieren, Backup und Einstellungen findest du oben unter „Mehr“.'},
   {v:'toepfe', sel:'#potTab', t:'Unter „Sparen“ findest du zwei getrennte Bereiche: Spartöpfe für Ausgaben wie Urlaub und „Anlegen und investieren“ für ETF, Tagesgeld oder Altersvorsorge.'},
   {v:'schulden', sel:'nav.tabs a[data-v="schulden"]', t:'In der Schuldenliste notierst du, was dir andere schulden und was du anderen schuldest.'},
 ];
@@ -3876,7 +3930,8 @@ function betOffer(){ // Vorschlag aus den eigenen Kategorien der letzten vier Wo
   const g = {}; L.forEach(x => { (g[x.cat] = g[x.cat] || {n:0, s:0}); g[x.cat].n++; g[x.cat].s += x.amt; });
   const E = Object.entries(g).filter(([c, v]) => v.n >= 2).sort((a, b) => b[1].n - a[1].n); if (!E.length) return null;
   const skip = (S.bet?.skip || []), pickE = E.find(([c]) => !skip.includes(c)) || E[0], [cat, v] = pickE, wkAvg = v.s / 4;
-  return v.n <= 6 ? {kind:'none', cat} : {kind:'under', cat, lim: Math.max(5, Math.round(wkAvg * .75 / 5) * 5)};
+  const need = /lebensmittel|supermarkt|einkauf|drogerie|tanken|haushalt|gesundheit|apotheke|arzt|kinder|baby|haustier|mobilit|auto/i.test(catBy(cat)?.name || '');
+  return v.n <= 6 && !need ? {kind:'none', cat} : {kind:'under', cat, lim: Math.max(5, Math.round(wkAvg * .75 / 5) * 5)};
 }
 const betText = b => b.kind === 'none' ? `Schaffst du diese Woche ohne „${esc(catBy(b.cat)?.name || '')}“?` : `Bleibst du diese Woche bei „${esc(catBy(b.cat)?.name || '')}“ unter ${fm0(b.lim)}?`;
 const betWon = b => b.kind === 'none' ? betCount(b) === 0 : betSpent(b) <= b.lim;
@@ -3896,9 +3951,47 @@ $('betCard').addEventListener('click', e => { const b = e.target.closest('[data-
   if (k === 'take' && B.offer){ B.cur = {...B.offer, wk}; B.skip = []; save(); betDraw(); toast('Die Wette gilt bis Sonntag. Ente drückt die Daumen 🦆'); }
   else if (k === 'other'){ (B.skip = B.skip || []).push(B.offer?.cat); betDraw(); }
   else if (k === 'skip'){ B.skipWk = wk; B.skip = []; save(); betDraw(); }
-  else if (k === 'off'){ B.on = false; save(); betDraw(); toast('Wetten ausgeschaltet. Einschalten unter Budgets → Haushalt', () => { B.on = true; save(); betDraw(); }); }
+  else if (k === 'off'){ B.on = false; save(); betDraw(); toast('Wetten ausgeschaltet. Einschalten unter Mehr → Haushalt und Einstellungen', () => { B.on = true; save(); betDraw(); }); }
   else if (k === 'ok'){ (B.hist = B.hist || []).push({...B.cur, won: betWon(B.cur)}); B.hist = B.hist.slice(-20); B.cur = null; if (B.hist[B.hist.length - 1].wk === wk) B.skipWk = wk; save(); betDraw(); } });
 $('betOn').onchange = () => { S.bet = S.bet || {}; S.bet.on = $('betOn').checked; save(); betDraw(); };
+
+// ---------- Regelmäßige Zahlungen aus den Buchungen erkennen ----------
+const ymI = d => +d.slice(0, 4) * 12 + +d.slice(5, 7) - 1;
+function recDetect(){ const out = [], t = today(), tI = ymI(t), seen = S.recdSeen || [];
+  const scan = (L, kind) => { const g = {};
+    L.forEach(x => { const k = ruleKey(x.note) || String(x.note || '').trim().toLowerCase(); if (!k || ymI(x.date) < tI - 13) return; (g[k] = g[k] || []).push(x); });
+    Object.entries(g).forEach(([k, xs]) => { if (xs.length < 3 || seen.includes(kind + ':' + k)) return; xs.sort((a, b) => a.date.localeCompare(b.date));
+      const mons = [...new Set(xs.map(x => ymI(x.date)))]; if (mons.length < 3 || xs.length > mons.length * 1.25) return;
+      const am = xs.map(x => x.amt).sort((a, b) => a - b), med = am[am.length >> 1], last = xs[xs.length - 1];
+      const recent = xs.slice(-4); if (recent.some(x => Math.abs(x.amt - last.amt) > Math.max(1, last.amt * .08))) return; // Betrag muss stabil sein
+      const gaps = mons.slice(1).map((m, i) => m - mons[i]).sort((a, b) => a - b), gm = gaps[gaps.length >> 1];
+      const every = gm === 1 ? 1 : gm === 3 ? 3 : 0; if (!every) return;
+      if (tI - ymI(last.date) > every + 1) return; // läuft nicht mehr
+      const days = xs.map(x => +x.date.slice(8, 10)).sort((a, b) => a - b), day = days[days.length >> 1];
+      const cnt = {}; xs.forEach(x => { const n = (x.note || '').trim(); cnt[n] = (cnt[n] || 0) + 1; }); const name = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0][0] || k;
+      const cc = {}; xs.forEach(x => { const c = kind === 'in' ? x.src : x.cat; if (c) cc[c] = (cc[c] || 0) + 1; }); const cat = Object.entries(cc).sort((a, b) => b[1] - a[1])[0]?.[0];
+      if (kind === 'out' && !catBy(cat)) return;
+      const have = S.rec.some(r => r.kind === kind && (ruleKey(r.note) === k || (kind === 'out' ? r.cat === cat : r.src === cat) && Math.abs(r.amt - last.amt) <= Math.max(1, last.amt * .05)));
+      if (have) return;
+      let nx = ymI(last.date) + every; while (nx < tI) nx += every;
+      let from = Math.floor(nx / 12) + '-' + pad(nx % 12 + 1); if (S.startYM && from < S.startYM) from = S.startYM;
+      out.push({key: kind + ':' + k, kind, name, amt: last.amt, every, day, cat, n: xs.length, from}); }); };
+  scan(S.exp.filter(x => x.amt > 0 && x.cat && !x.pot && !x.to), 'out'); scan(S.inc, 'in');
+  return out.sort((a, b) => b.amt - a.amt).slice(0, 20); }
+let RECD = [];
+function recdCardDraw(){ const el = $('recdCard'); if (S.sample || S.fresh){ el.hidden = true; return; } RECD = recDetect();
+  el.hidden = !RECD.length; if (RECD.length) el.innerHTML = `<span class="pki" aria-hidden="true">🔁</span><span><b>${RECD.length === 1 ? 'Eine regelmäßige Zahlung' : RECD.length + ' regelmäßige Zahlungen'} erkannt</b><span class="small">${esc(RECD.slice(0, 3).map(x => x.name).join(', '))}${RECD.length > 3 ? ' …' : ''}. Weiterführen?</span></span><span class="pkc">›</span>`; }
+function recdOpen(){ RECD = recDetect(); const EVL = {1:'monatlich', 3:'vierteljährlich'};
+  $('recdList').innerHTML = RECD.map((x, i) => `<li class="exp"><label class="chk" style="margin:0;display:flex;gap:10px;align-items:center;min-width:0;flex:1"><input type="checkbox" data-recd="${i}" checked><span style="min-width:0">${esc(x.name)}<span class="small" style="display:block">${x.kind === 'in' ? 'Einnahme' : esc(catBy(x.cat)?.name || '')} · ${EVL[x.every]} am ${x.day}. · ${x.n}× gefunden</span></span></label><b class="amt" style="color:${x.kind === 'in' ? 'var(--good)' : 'inherit'}">${fm(x.amt)}</b></li>`).join('') || '<p class="empty">Gerade nichts Neues gefunden. Dafür braucht es mindestens drei gleiche Zahlungen in verschiedenen Monaten.</p>';
+  $('recdGo').hidden = $('recdNo').hidden = !RECD.length; open('sRecd', true); }
+$('recdCard').onclick = recdOpen;
+$('fRecd').onsubmit = e => { e.preventDefault(); const sel = [...document.querySelectorAll('#recdList [data-recd]')].filter(i => i.checked).map(i => RECD[+i.dataset.recd]).filter(Boolean);
+  const skip = [...document.querySelectorAll('#recdList [data-recd]')].filter(i => !i.checked).map(i => RECD[+i.dataset.recd]?.key).filter(Boolean);
+  const old = snap(); S.recdSeen = [...new Set([...(S.recdSeen || []), ...skip])];
+  sel.forEach(x => { const base = {id:uid(), amt:x.amt, day:Math.min(31, x.day), every:x.every, from:x.from, mode:'ask', note:x.name, done:[], det:1};
+    S.rec.push(x.kind === 'in' ? {...base, kind:'in', src: srcList().includes(x.cat) ? x.cat : 'Sonstiges', by:S.people[0].id} : {...base, kind:'out', cat:x.cat}); });
+  applyRec(); commit(); close('sRecd'); toast(sel.length ? sel.length + ' Daueraufträge angelegt. Am Fälligkeitstag fragt die App nach.' : 'Alles klar, die nicht mehr vorschlagen', undoTo(old)); };
+$('recdNo').onclick = () => { const old = snap(); S.recdSeen = [...new Set([...(S.recdSeen || []), ...RECD.map(x => x.key)])]; commit(); close('sRecd'); toast('Werden nicht mehr vorgeschlagen', undoTo(old)); };
 
 // ---------- Gelernte Händler ----------
 function rulesDraw(){ const L = Object.entries(S.rules || {}).filter(([k, r]) => catBy(r.cat)).sort((a, b) => a[0].localeCompare(b[0], 'de'));
@@ -4049,12 +4142,15 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2027-01-01c', date:'1. Januar 2027', items:[
-  ['🛒','Die App lernt deine Händler','Änderst du bei einer Buchung die Kategorie, merkt sich die App den Händler, beim Eintragen, beim Belegfoto und beim Import. Ansehen und ändern unter Budgets → Gelernte Händler.'],
-  ['🧾','Steuer-Merker','Beim Eintragen „Für die Steuer merken“ antippen, z. B. für Handwerker oder Spenden. Die Jahresliste steht unter Budgets, zum Kopieren oder Herunterladen.'],
-  ['🦆','Wetten mit Ente','Auf der Übersicht schlägt Ente eine kleine Wochenwette vor. Gewinnst du, tanzt Ente. Abschaltbar unter Budgets → Haushalt.'],
+const NEWS = {v:'2027-01-01d', date:'1. Januar 2027', items:[
+  ['☰','Alles unter „Mehr“','Oben rechts gibt es jetzt „Mehr“ statt Stern und Fragezeichen: Importieren, Kontostand abgleichen, Steuer-Merker, Gelernte Händler, Haushalt und Einstellungen, Daten und Backup, Tour und das Nachtragen einzelner Einrichtungsschritte. Unter Budgets stehen nur noch Budgets und regelmäßige Zahlungen.'],
+  ['⚡','Eintragen ohne Scrollen','Beim Eintragen stehen deine sechs häufigsten Kategorien vorn, der Rest unter „Alle“. Hummis Hinweis und „Speichern“ sind gleich zu sehen.'],
+  ['🔁','Regelmäßige Zahlungen erkennen','Kommt eine Zahlung jeden Monat mit gleichem Betrag, schlägt die App auf der Übersicht vor, sie als Dauerauftrag weiterzuführen. Du wählst aus, nichts passiert ohne dein Ja.'],
+  ['🛒','Die App lernt deine Händler','Änderst du bei einer Buchung die Kategorie, merkt sich die App den Händler, beim Eintragen, beim Belegfoto und beim Import. Ansehen und ändern unter Mehr → Gelernte Händler.'],
+  ['🧾','Steuer-Merker','Beim Eintragen „Für die Steuer merken“ antippen, z. B. für Handwerker oder Spenden. Die Jahresliste steht unter Mehr → Steuer-Merker, zum Kopieren oder Herunterladen.'],
+  ['🦆','Wetten mit Ente','Auf der Übersicht schlägt Ente eine kleine Wochenwette vor. Gewinnst du, tanzt Ente. Abschaltbar unter Mehr → Haushalt und Einstellungen.'],
   ['👉','Wischen','Links und rechts wischen wechselt den Bereich unten, auf der Monatsleiste und der großen Karte den Monat.'],
-  ['🤝','Ausgleich mit dem Partner nur auf Wunsch','Die App rechnet nur noch aus, wer wem etwas schuldet, wenn ihr das wollt. Umstellen unter Budgets → Haushalt.'],
+  ['🤝','Ausgleich mit dem Partner nur auf Wunsch','Die App rechnet nur noch aus, wer wem etwas schuldet, wenn ihr das wollt. Umstellen unter Mehr → Haushalt und Einstellungen.'],
   ['📱','Fold-Handys','Aufgeklappt zeigt die Übersicht zwei Spalten.'],
   ['🎉','Monatsabschluss mit Hummi und Ente','Bleibt der Monat im Budget, feiern die beiden.'],
   ['🐢','Timmy warnt früh','Ist eine Kategorie zu 80 % aufgebraucht, schaut Timmy grummelig und sagt, welche.'],
@@ -4068,7 +4164,7 @@ const NEWS = {v:'2027-01-01c', date:'1. Januar 2027', items:[
   ['⚡','Schnell eintragen','Häufige Ausgaben wie „Bäcker“ stehen auf der Übersicht. Antippen, Betrag eintippen, fertig.'],
   ['📅','Spartag frei wählen','Automatisches Sparen in Töpfe und Anlagen geht jetzt an jedem Tag des Monats, nicht nur am 1.'],
   ['🤔','Hast du das vergessen?','Bei den Fixkosten schlägt die App typische Kosten vor, die leicht durchrutschen, wie Haftpflicht oder Nebenkosten-Nachzahlung.'],
-  ['📥','Finanzguru-Import','Unter Budgets → Excel lässt sich der Finanzguru-Export „Alle Buchungen“ einlesen, z. B. das letzte Jahr. Umbuchungen und Doppeltes fallen weg, Kategorien ordnest du vorher zu. Fixkosten, Abos und Gehalt aus Finanzguru lassen sich ab Januar als Daueraufträge weiterführen. Alles lässt sich rückgängig machen.'],
+  ['📥','Finanzguru-Import','Unter Mehr → Importieren lässt sich der Finanzguru-Export „Alle Buchungen“ einlesen, z. B. das letzte Jahr. Umbuchungen und Doppeltes fallen weg, Kategorien ordnest du vorher zu. Fixkosten, Abos und Gehalt aus Finanzguru lassen sich ab Januar als Daueraufträge weiterführen. Alles lässt sich rückgängig machen.'],
   ['✏️','Alles änderbar','Jeder Eintrag lässt sich antippen und ändern oder löschen: Buchungen, Kategorien, Abos, Daueraufträge, Einkommensarten, Töpfe und Schulden. Abos kündigst du direkt im Abo-Fenster, schon Gebuchtes bleibt.'],
   ['⬆️','Vorab gebucht','Was Ende Dezember schon fürs Januar-Budget gebucht ist, steht im Januar ganz oben. Raten von Schulden sind am Tag des Eintrags geplant.'],
   ['↔️','Weiche Monatsgrenzen','Was du einträgst, zählt für den Monat, den du gerade ansiehst. Du kannst also schon im Dezember fürs Januar-Budget buchen. Gehalt, Fixkosten und Abos, die Ende Dezember kommen, zählen fürs Januar-Budget. Geplante Buchungen tippst du an, um sie zu ändern.'],
@@ -4276,7 +4372,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-d67104a614', STAND = '01.01.2027, 21:44 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-0607d3586c', STAND = '01.01.2027, 21:55 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
