@@ -217,6 +217,7 @@ nav.tabs a.on svg{filter:drop-shadow(0 2px 3px #ffd23f88)}
 .list li.tap{min-height:56px}.drow.tap{cursor:pointer}.pot .row.tap{margin:-6px -8px 0;padding:6px 8px;border-radius:12px}
 .edhint{margin:2px 0 10px;color:var(--mute);font-size:13px}
 .day{font-size:13px;font-weight:700;color:var(--mute);padding:14px 0 4px!important;border-bottom:0!important;display:flex;justify-content:space-between}
+html,body{overscroll-behavior-x:none} /* Wischen wechselt Bereiche, nicht den Browserverlauf */
 .grab{width:44px;height:5px;border-radius:3px;background:light-dark(#cfd3e3,#3a4066);margin:-8px auto 2px;touch-action:none}
 .sheet form{touch-action:pan-y}
 .recent{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -386,6 +387,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
   main{padding-bottom:110px}
 }
 @media(min-width:1100px){main{max-width:920px}}
+/* Aufgeklapptes Fold-Handy und Tablets: Übersicht zweispaltig, Kopfkarte und Schnell-Eintragen über die ganze Breite */
+@media(min-width:700px) and (max-width:1099px){main{max-width:1000px}}
+@media(min-width:700px){#v-uebersicht.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}#v-uebersicht>.ncard,#v-uebersicht>.ktip,#v-uebersicht>.notes,#v-uebersicht>.hero,#v-uebersicht>.quick,#v-uebersicht>h1,#v-uebersicht>.row{grid-column:1/-1}}
+textarea{font-size:16px}
+#ktoBtn{min-height:34px!important;padding:6px 12px!important}
 @media(hover:hover){.exp.tap:hover,.qc:hover{background:light-dark(#f5f6fb,#1e2340)}button:hover{filter:brightness(1.04)}}
 .news{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .news li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
@@ -404,9 +410,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .dq{display:flex;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none}
 .dq button{min-height:40px;padding:0 12px;border-radius:99px;font-size:14px;white-space:nowrap;flex:none}
 .dq button.on{background:light-dark(#1e2a4f,#aab8ee);color:light-dark(#fff,#10162d);border-color:transparent}
-.dcal input{min-height:40px;padding:0 10px;border-radius:12px;font:inherit;font-size:15px;max-width:150px}
+.dcal input{min-height:40px;padding:0 10px;border-radius:12px;font:inherit;font-size:16px;max-width:150px}
 .dlbl{margin-top:-6px}
-@media(max-width:430px){.dq [data-dq="2"]{display:none}}@media(max-width:380px){.dcal input{max-width:128px;padding:0 6px;font-size:14px}.dq button{padding:0 10px}}
+@media(max-width:430px){.dq [data-dq="2"]{display:none}}@media(max-width:380px){.dcal input{max-width:132px;padding:0 4px;font-size:16px}.dq button{padding:0 10px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .ideaadd{display:grid;gap:8px;margin-bottom:10px}
 .sheet form.ideaadd{background:none;box-shadow:none;padding:0;border-radius:0;max-height:none;overflow:visible;max-width:none}
@@ -675,8 +681,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <ul class="legend" id="envLegend"></ul>
   </div>
   <details class="sec" data-sec="b_hh"><summary><h2>Haushalt</h2><span class="sv" id="svHH"></span></summary>
-  <p class="small" id="hhInfo">Lebst du zu zweit? Füge deinen Partner hinzu. Dann gehört jede Kategorie und jeder Topf entweder euch gemeinsam oder einer Person allein. Gemeinsame Kosten werden nach eurem Anteil aufgeteilt und die App rechnet aus, wer wem etwas schuldet.</p>
+  <p class="small" id="hhInfo">Lebst du zu zweit? Füge deinen Partner hinzu. Dann gehört jede Kategorie und jeder Topf entweder euch gemeinsam oder einer Person allein. Wenn ihr untereinander abrechnet, teilt die App gemeinsame Kosten nach eurem Anteil auf und rechnet aus, wer wem etwas schuldet.</p>
   <div class="ppl" id="ppl"></div>
+  <label class="chk" id="splitL" hidden><input type="checkbox" id="splitOn"> Gemeinsame Kosten untereinander abrechnen</label>
+  <p class="small" id="splitInfo" hidden style="margin:0 0 10px">Aus: Ihr plant gemeinsam, niemand schuldet dem anderen etwas. An: Die App rechnet nach eurem Anteil aus, wer wem etwas schuldet, und zeigt es bei den Schulden.</p>
   <button id="addPerson" style="margin-bottom:12px">Person hinzufügen</button>
   </details>
   <details class="sec" data-sec="b_data"><summary><h2>Daten und Backup</h2><span class="sv">lokal gespeichert</span></summary>
@@ -710,7 +718,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 <section class="view" id="v-schulden">
   <div class="ktip" id="tip-schulden" hidden></div>
-  <p class="small">Hier trägst du ein, was du anderen geliehen oder vorgestreckt hast und was du selbst noch zurückzahlen musst. Den Anteil deines Partners an gemeinsamen Kosten rechnet die App automatisch dazu.</p>
+  <p class="small">Hier trägst du ein, was du anderen geliehen oder vorgestreckt hast und was du selbst noch zurückzahlen musst. Rechnet ihr im Haushalt untereinander ab, zeigt die App hier auch den Anteil deines Partners an gemeinsamen Kosten.</p>
   <div class="dsum" id="dSum"></div>
   <div class="settle" id="dAuto" hidden></div>
   <div class="row"><h2>Offen <span class="mascot in" id="dHum" data-hummi role="button" aria-label="Hummi"></span></h2><button class="pri" id="addDebt">Eintrag hinzufügen</button></div>
@@ -1858,8 +1866,8 @@ function expRow(e){
   return `<li class="exp tap" data-eedit="${esc(e.id)}" role="button" tabindex="0" aria-label="${esc((e.note || lbl) + ', ' + fm(e.amt) + ', bearbeiten')}"><div class="nm">${icon((to || p || c)?.name || lbl, col)}<div><div>${esc(e.note || lbl)}</div><div class="small">${esc(dShort(e.date))}${e.bm ? ' · zählt für ' + MONTHS[+e.bm.slice(5,7) - 1] : ''} · ${esc(lbl)}</div></div></div><span class="amt"${back ? ' style="color:var(--good)"' : ''}>${to || back ? '+' : '−'}${fm(Math.abs(e.amt))}</span><span class="chev" aria-hidden="true">›</span></li>`;
 }
 
-function autoDebt(){ // Anteil anderer Haushaltsmitglieder an gemeinsamen Kosten
-  if (!multi()) return null;
+function autoDebt(){ // Anteil anderer Haushaltsmitglieder an gemeinsamen Kosten, nur wenn ihr untereinander abrechnet
+  if (!multi() || !S.splitOn) return null;
   const net = balances(), me = S.people[0];
   const rows = S.people.slice(1).map(p => ({p, amt: Math.max(0, -net[p.id])})).filter(r => r.amt > 0.009);
   return rows;
@@ -2267,7 +2275,9 @@ function rPeople(){
     <label>Anteil (%)<input data-pf="share" data-pid="${esc(p.id)}" inputmode="decimal" value="${esc(multi() ? fmIn(Math.round(share(p.id)*1000)/10) : '100')}" ${multi() ? '' : 'disabled'} autocomplete="off"></label>
     <button type="button" data-prm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen" ${multi() ? '' : 'hidden'}>×</button></div>`).join('');
   $('addPerson').textContent = multi() ? 'Weitere Person hinzufügen' : 'Partner hinzufügen';
+  $('splitL').hidden = $('splitInfo').hidden = !multi(); $('splitOn').checked = !!S.splitOn;
 }
+$('splitOn').onchange = () => { const old = snap(); S.splitOn = $('splitOn').checked; commit(); toast(S.splitOn ? 'Ihr rechnet jetzt untereinander ab' : 'Kein Ausgleich mehr, niemand schuldet dem anderen etwas', undoTo(old)); };
 $('ppl').addEventListener('change', e => {
   const i = e.target.closest('[data-pf]'); if (!i) return; const p = personBy(i.dataset.pid); if (!p) return;
   if (i.dataset.pf === 'name') p.name = i.value.trim() || p.name;
@@ -3070,25 +3080,36 @@ $('reset').onclick = () => ask('Alles löschen?', 'Alle Ausgaben, Kategorien, T�
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-eedit],[data-iedit],[data-fcat],.tap[role="button"]')){ e.preventDefault(); e.target.click(); } });
 $('filterClear').onclick = () => { $('fCat').value = ''; $('q').value = ''; rExp(); };
 $('todayBtn').onclick = () => { cur = new Date(); cur.setDate(1); render(); };
-// Wischen: Monat wechseln (Kopf und große Karte), Formulare nach unten schließen
+// Wischen: Monat wechseln (Kopf und große Karte), sonst Bereich wechseln, Einrichtung vor und zurück, Formulare nach unten schließen
 {
-  let sx = 0, sy = 0, el = null;
+  let sx = 0, sy = 0, el = null, swiped = 0;
+  addEventListener('click', e => { if (Date.now() - swiped < 450){ e.preventDefault(); e.stopPropagation(); } }, true);
   const zones = () => [$('monthNav'), document.querySelector('.hero'), document.querySelector('.env')];
   addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; el = e.target; }, {passive:true});
   addEventListener('touchend', e => {
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     const sheet = el?.closest?.('.sheet.on form');
     if (sheet && dy > 90 && Math.abs(dx) < 60 && sheet.scrollTop <= 0 && !el.closest('input,select,textarea,.recent,.scroll')){ close(sheet.parentElement.id); return; }
-    if (view !== 'toepfe' && view !== 'schulden' && Math.abs(dx) > 70 && Math.abs(dy) < 40 && zones().some(z => z && z.contains(el)) && !el.closest('input,.seg')){
-      cur.setMonth(cur.getMonth() + (dx < 0 ? 1 : -1)); render();
-    }
+    if (!el || Math.abs(dx) < 70 || Math.abs(dy) > 45 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    if (sx < 24 || sx > innerWidth - 24) return; // Rand-Geste des iPhones (Zurück) nicht stören
+    if (el.closest('input,select,textarea,.seg,.recent,.chips,.trtabs,.typ,.dq,#cmtBar') || hScroll(el)) return;
+    if (!$('ob').hidden){ const b = dx < 0 ? $('obNext') : $('obBack'); if (b && !b.hidden && !b.disabled && b.offsetParent) b.click(); swiped = Date.now(); return; } // Einrichtung: vor und zurück
+    swiped = Date.now(); // ein Wischen löst keinen Tipp aus
+    if (document.querySelector('.sheet.on')) return;
+    if (view !== 'toepfe' && view !== 'schulden' && zones().some(z => z && z.contains(el))){ cur.setMonth(cur.getMonth() + (dx < 0 ? 1 : -1)); render(); return; }
+    // sonst: zum nächsten oder vorigen Bereich der unteren Leiste
+    const tabs = [...document.querySelectorAll('nav.tabs a[href^="#"]')].map(a => a.getAttribute('href').slice(1)).filter(Boolean);
+    const here = view === 'toepfe' && potTab === 'anl' ? 'anlegen' : view, i = tabs.indexOf(here), nx = tabs[i + (dx < 0 ? 1 : -1)];
+    if (i >= 0 && nx){ location.hash = nx; scrollTo(0, 0); }
   }, {passive:true});
+  function hScroll(n){ for (; n && n !== document.body; n = n.parentElement){ if (n.scrollWidth > n.clientWidth + 4){ const o = getComputedStyle(n).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; }
 }
 $('prev').onclick = () => { cur.setMonth(cur.getMonth()-1); render(); };
 $('next').onclick = () => { cur.setMonth(cur.getMonth()+1); render(); };
 $('q').oninput = rExp; $('fCat').onchange = rExp;
 const route = () => { const h = location.hash.slice(1); if (h === 'anlegen' || h === 'toepfe') potTab = h === 'anlegen' ? 'anl' : 'spar'; view = h === 'anlegen' ? 'toepfe' : ['uebersicht','ausgaben','budgets','toepfe','schulden'].includes(h) ? h : 'uebersicht'; render(); };
 addEventListener('hashchange', route);
+document.querySelector('nav.tabs').addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && location.hash === a.getAttribute('href')){ e.preventDefault(); scrollTo({top:0, behavior:'smooth'}); } }); // Tipp auf den aktiven Bereich: nach oben
 addEventListener('claude:export', e => e.detail?.setRows?.('#expList', S.exp.map(x => ({Datum:x.date, Betrag:fm(x.amt), Kategorie:catBy(x.cat)?.name||'', Topf:potBy(x.pot||x.to)?.name||'', Notiz:x.note||''}))));
 
 // ---------- Einrichtung (Onboarding) ----------
@@ -3148,7 +3169,7 @@ const obKids = () => ob.hh === 'family' ? ob.kids : 0;
 const obName = i => (ob.names[i] || '').trim() || (i === 0 ? 'Ich' : 'Partner');
 function obInit(){
   const n = new Date(), d0 = new Date(n.getFullYear(), n.getMonth() + (n.getDate() >= 20 ? 1 : 0), 1);
-  ob = {step:0, hh:'solo', adults:2, kids:1, names:['',''], share:'50', startYM:ymOf(d0.getFullYear(), d0.getMonth()), startMode:'zero', startAmt:'', roll:'yes',
+  ob = {step:0, hh:'solo', split:'no', adults:2, kids:1, names:['',''], share:'50', startYM:ymOf(d0.getFullYear(), d0.getMonth()), startMode:'zero', startAmt:'', roll:'yes',
     inc:{Gehalt:{on:1, amt:['','']}}, incExtra:[], fix:{}, fixExtra:[], abos:{}, aboExtra:[], debts:[], cats:null, catExtra:[], pots:{}, budTouched:{}};
 }
 const obHad = n => !!(ob.had && ob.had[n]); // schon eingetragen: bleibt sichtbar, auch wenn es nicht zu den Angaben passt
@@ -3189,7 +3210,8 @@ function obRender(){
         <div class="obstep"><span>Kinder</span><div><button type="button" data-obinc="kids" data-d="-1" aria-label="Weniger Kinder">−</button><b>${ob.kids}</b><button type="button" data-obinc="kids" data-d="1" aria-label="Mehr Kinder">+</button></div></div>` : ''}
       <h3>${obAd() > 1 ? 'Eure Namen' : 'Dein Name (optional)'}</h3>
       ${[...Array(obAd()).keys()].map(i => `<label>${i === 0 ? 'Du' : 'Partner'}<input data-obname="${i}" value="${esc(ob.names[i] || '')}" placeholder="${i === 0 ? 'Ich' : 'Partner'}" autocomplete="off"></label>`).join('')}
-      ${obAd() > 1 ? `<label>Dein Anteil an gemeinsamen Kosten (%)<input data-obin="share" inputmode="decimal" value="${esc(ob.share)}" autocomplete="off"></label><p class="small" style="margin:0">50 % heißt halbe-halbe. Bei unterschiedlichem Einkommen passt z. B. 60/40.</p>` : ''}`;
+      ${obAd() > 1 ? `<h3>Rechnet ihr gemeinsame Kosten untereinander ab?</h3><div class="obopts">${opt('split','no','Nein, gemeinsame Kasse','Ihr plant zusammen, niemand schuldet dem anderen etwas')}${opt('split','yes','Ja, wir rechnen ab','Die App rechnet aus, wer dem anderen wie viel schuldet')}</div>
+        ${ob.split === 'yes' ? `<label>Dein Anteil an gemeinsamen Kosten (%)<input data-obin="share" inputmode="decimal" value="${esc(ob.share)}" autocomplete="off"></label><p class="small" style="margin:0">50 % heißt halbe-halbe. Bei unterschiedlichem Einkommen passt z. B. 60/40.</p>` : ''}` : ''}`;
   } else if (st === 'start'){
     const n = new Date(), opts = [...Array(14).keys()].map(i => new Date(n.getFullYear(), n.getMonth() - 1 + i, 1));
     h = `<h2 id="obT">Wann und wie startest du?</h2>
@@ -3422,7 +3444,7 @@ function reMerge(old, n){
 // Bisherige Angaben in die Einrichtung übernehmen
 function obFromState(st){
   const pl = st.people || [], pi = id => { const i = pl.findIndex(p => p.id === id); return i < 0 ? 'shared' : 'p' + i; };
-  ob.hh = st.kids > 0 || pl.length > 2 ? 'family' : pl.length === 2 ? 'partner' : 'solo'; ob.adults = Math.min(2, Math.max(1, pl.length)); ob.kids = st.kids || (ob.hh === 'family' ? 1 : ob.kids);
+  ob.split = st.splitOn ? 'yes' : 'no'; ob.hh = st.kids > 0 || pl.length > 2 ? 'family' : pl.length === 2 ? 'partner' : 'solo'; ob.adults = Math.min(2, Math.max(1, pl.length)); ob.kids = st.kids || (ob.hh === 'family' ? 1 : ob.kids);
   ob.names = [pl[0]?.name === 'Ich' ? '' : pl[0]?.name || '', pl[1]?.name === 'Partner' ? '' : pl[1]?.name || '']; ob.share = String(pl[0]?.share ?? 50);
   if (st.startYM) ob.startYM = st.startYM; ob.startMode = st.startBal ? 'carry' : 'zero'; ob.startAmt = st.startBal ? fmIn(st.startBal) : ''; ob.roll = st.rollDefault === false ? 'no' : 'yes';
   ob.inc = {}; (st.incPlan || []).forEach(x => { const k = ob.inc[x.src] || (ob.inc[x.src] = {on:1, amt:['','']}); const i = pl.findIndex(p => p.id === x.by); k.amt[Math.max(0, i)] = fmIn(x.amt); const r = (st.rec || []).find(q => q.kind === 'in' && q.src === x.src && q.every === 1); if (r){ k.day = String(r.day || 1); k.next = +r.bmNext || 0; } });
@@ -3502,7 +3524,7 @@ function obApply(quick, msg, silent){
     rec.forEach(r => { if (!old.rec.some(o => o.kind === r.kind && lc(o.note) === lc(r.note) && (o.src || '') === (r.src || '')) && r.from < cur){ if ((r.every || 1) > 1){ let [y, m] = r.from.split('-').map(Number); while (ymOf(y, m - 1) < cur){ m += r.every; while (m > 12){ m -= 12; y++; } } r.from = ymOf(y, m - 1); } else r.from = cur; } }); }
   else [...kept.exp, ...kept.inc].forEach(x => delete x._r);
   const keptN = kept.exp.filter(x => x.own).length + kept.inc.filter(x => x.own).length;
-  S = migrate({v:1, sample:false, people, settle:[], debts, rec, cats, exp:kept.exp, inc:kept.inc, pots, srcs, incPlan, startYM:ob.startYM, startBal: ob.startMode === 'carry' ? (+num(ob.startAmt) || 0) : 0 /* Übertrag darf negativ sein (Dispo) */, rollDefault: ob.roll === 'yes', kids:obKids()});
+  S = migrate({v:1, sample:false, splitOn: obAd() > 1 && ob.split === 'yes', people, settle:[], debts, rec, cats, exp:kept.exp, inc:kept.inc, pots, srcs, incPlan, startYM:ob.startYM, startBal: ob.startMode === 'carry' ? (+num(ob.startAmt) || 0) : 0 /* Übertrag darf negativ sein (Dispo) */, rollDefault: ob.roll === 'yes', kids:obKids()});
   const [sy, sm] = ob.startYM.split('-').map(Number); cur = new Date(sy, sm - 1, 1); who = 'all';
   if (!silent) obDraftClear(); setTimeout(newsCheck, 600); // Neuigkeiten-Karte bleibt, bis sie mit × weggeklickt wird
   const only = ob && ob.only; applyAuto(); applyRec(); if (!silent){ obHide(true); if (!only) location.hash = 'uebersicht'; } commit();
@@ -4098,7 +4120,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-35b425eb62', STAND = '01.01.2027, 21:07 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-5a79a2770e', STAND = '01.01.2027, 21:15 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
