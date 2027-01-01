@@ -4027,7 +4027,7 @@ async function ideasRender(){
   $('ideaForm').hidden = !writable; $('wList').hidden = !writable || !wishOn.size && !$('wText').value.trim();
   if (!writable) $('ideasInfo').textContent = 'Du kannst die Ideen lesen. Zum Eintragen und Abstimmen brauchst du Bearbeitungsrechte für die App.';
   const cnt = id => IDEAS.votes.filter(v => v.idea === id).length, mine = id => IDEAS.votes.some(v => v.idea === id && v.by === IDEAS.me);
-  const f = IDEAS.filter, L = IDEAS.list.filter(x => f === 'all' || (x.status || 'open') === f).sort((a, b) => cnt(b.id) - cnt(a.id) || (b.at || 0) - (a.at || 0));
+  const f = IDEAS.filter, L = IDEAS.list.filter(x => f === 'all' || (x.status || 'open') === f).sort((a, b) => (!!b.pin - !!a.pin) || cnt(b.id) - cnt(a.id) || (b.at || 0) - (a.at || 0)); // angeheftete Ideen zuerst
   const open = IDEAS.list.filter(x => (x.status || 'open') !== 'done').length;
   $('hIdeasN').hidden = !open; $('hIdeasN').textContent = open;
   let names = {}; try { if (IDEAS.user) names = await IDEAS.user.profiles([...new Set(IDEAS.list.map(x => x.by).filter(Boolean))]) || {}; } catch {}
@@ -4164,7 +4164,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-1456e5839c', STAND = '01.01.2027, 21:25 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-873eef75d1', STAND = '01.01.2027, 21:32 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
