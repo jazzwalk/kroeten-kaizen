@@ -415,6 +415,20 @@ textarea{font-size:16px}
 #hTour{display:none!important}#hSetup .ic-more{display:none}#hSetup.more .ic-more{display:block}#hSetup.more .ic-star{display:none}
 .bkrem{display:flex;gap:8px;align-items:center;padding:10px 12px;font-size:.9rem}.bkrem span{flex:1}.bkrem button{flex:none}
 .bkprev{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;font-size:.9rem;margin:8px 0}.bkprev b{font-weight:600}.bkprev .h{opacity:.7;font-size:.8rem}
+details.sec>.bal{margin:0 0 8px;padding:14px 16px}
+#v-uebersicht>details.sec{margin:0 0 2px}#v-uebersicht>details.sec>summary{min-height:44px}#v-uebersicht>details.sec>summary h2{font-size:18px}#v-uebersicht>details.sec[open]{margin-bottom:12px}
+details.sec>#bal>.row:first-child>h2,details.sec>#prog .ptop>h2{display:none}
+details.sec>#prog .ptop{justify-content:flex-start}
+.ncard.one{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;cursor:pointer}
+.ncard.one .ncrow{flex:1;display:flex;align-items:center;gap:8px;margin:0}
+.ncard.one .ncrow b{flex:1;font-size:14px;line-height:1.25}
+.ncard.one #newsMini,.ncard.one #newsAll{display:none}
+.ncard.one .ncn{font-size:13px;opacity:.75;white-space:nowrap}
+.betcard.mini{grid-template-columns:1fr;padding:8px 12px;cursor:pointer}
+.betcard.mini .bb{display:none}
+.betcard.mini .bh .bm svg{width:20px;height:32px}
+.betcard.mini .bh .small{display:none}
+.bkrem button{min-height:34px;padding:4px 10px;font-size:13px}
 @media(hover:hover){.exp.tap:hover,.qc:hover{background:light-dark(#f5f6fb,#1e2340)}button:hover{filter:brightness(1.04)}}
 .news{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .news li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
@@ -672,8 +686,8 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
   <div id="bkRemind" class="card bkrem" hidden></div>
   <button type="button" class="pkvcard" id="recdCard" hidden></button>
   <div class="betcard" id="betCard" hidden></div>
-  <div class="bal" id="bal"></div>
-  <div class="bal" id="prog"></div>
+  <details class="sec" data-sec="bal"><summary><h2>Monatsbilanz</h2><span class="sv" id="svBal"></span></summary><div class="bal" id="bal"></div></details>
+  <details class="sec" data-sec="prog"><summary><h2>Hochrechnung</h2><span class="sv" id="svProg"></span></summary><div class="bal" id="prog"></div></details>
   <div class="settle" id="settle" hidden style="padding:14px 18px;margin-bottom:24px"></div>
   <details class="sec" data-sec="ns"><summary><h2>No-Spend-Tage</h2><span class="sv" id="svNs"></span></summary><div class="nsbox" id="ns"></div></details>
   <details class="sec" data-sec="cats"><summary><h2>Monatsbudgets</h2><span class="sv" id="svCats"></span></summary><ul class="list" id="ovCats"></ul></details>
@@ -1898,6 +1912,7 @@ function rOv(){
   if (S.startYM && who === 'all' && ymOf(y,m) >= S.startYM){ const end = ymOf(y,m), inR = x => x.date.slice(0,7) >= S.startYM && x.date.slice(0,7) <= end;
     const k = (+S.startBal || 0) + sum(S.inc.filter(inR), x => x.amt) - sum(S.exp.filter(e => inR(e) && !e.to), e => e.amt) + sum(S.pots.filter(p => !isAnl(p)).flatMap(p => p.moves.filter(x => x.amt < 0 && inR(x))), x => x.amt) /* Entnahmen aus Töpfen sind ausgegeben */ + sum((S.adj || []).filter(inR), x => x.amt), inPots = sum(S.pots, potBal);
     kto = `<div class="small" style="margin-top:6px">Kontostand Ende ${MONTHS[m]} (geschätzt): <b style="display:inline;font-size:15px;color:var(--ink)">${fm0(k)}</b>${inPots ? ' · davon ' + fm0(inPots) + ' in Töpfen' : ''}${k < 0 ? ' · Nur Hummi darf hier rot sein 🦞' : ''}${today() >= S.startYM + '-01' ? ' <button type="button" class="ghost" id="ktoBtn" style="display:inline;padding:2px 8px;min-height:0;font-size:13px">Abgleichen ›</button>' : ''}</div>`; }
+  $('svBal').textContent = b.income ? 'frei ' + fm0(b.rest - b.toPots) + ' · Sparquote ' + Math.round(b.rest/b.income*100) + ' %' : b.spent ? fm0(b.spent) + ' ausgegeben' : '';
   $('bal').innerHTML = `<div class="row"><h2 style="margin:0">Monatsbilanz</h2><span class="small">${b.income ? 'Sparquote ' + Math.round(b.rest/b.income*100) + ' % inkl. investiert' : ''}</span></div>
     <div class="g4"><div><span class="small">Einnahmen</span><b style="color:var(--good)">${fm0(b.income)}</b></div><div><span class="small">Ausgaben</span><b style="color:var(--bad)">${fm0(b.spent)}</b></div><div><span class="small">Investiert</span><b style="color:light-dark(#6a3fd6,#b9a2ff)">${fm0(b.toInv)}</b></div><div><span class="small">${b.rest - b.toInv >= 0 ? 'Übrig' : 'Minus'}</span><b>${fm0(b.rest - b.toInv)}</b></div></div>
     <div class="split" aria-hidden="true"><span style="width:${(b.spent/base*100).toFixed(1)}%;background:#ff6b5b"></span><span style="width:${(Math.max(0, b.toSpend)/base*100).toFixed(1)}%;background:#ffd23f"></span><span style="width:${(Math.max(0, b.toInv)/base*100).toFixed(1)}%;background:#8b5cf6"></span><span style="width:${(Math.max(0, b.rest - b.toPots)/base*100).toFixed(1)}%;background:#3ddc97"></span></div>
@@ -2083,6 +2098,7 @@ function rProg(){
   if (progMode === 'm'){
     const p = projMonth(y, m), st = monthState(y, m); p.rows.forEach(r => { r.b = avail(r.c, y, m); }); p.budget = sum(p.rows, r => r.b); /* wie die Kopfkarte, mit Übertrag */
     const rows = p.rows.filter(r => r.pr > 0 || r.b > 0).sort((a,b) => (b.pr - b.b) - (a.pr - a.b));
+    { const pr = sum(p.rows, r => r.pr), d = pr - p.budget; $('svProg').innerHTML = !p.budget && !pr ? '' : Math.abs(d) < 1 ? 'genau im Budget' : d > 0 ? `<span style="color:var(--bad)">${fm0(d)} drüber</span>` : `${fm0(-d)} Luft`; }
     el.innerHTML = head(`
       <div class="small">${st === 'past' ? 'Ergebnis' : 'Voraussichtlich am Ende von'} ${MONTHS[m]}</div>
       <div class="pbig">${fm0(p.proj)} <span class="small" style="font-size:16px">von ${fm0(p.budget)} Budget (${p.budget ? Math.round(p.proj/p.budget*100) : 0} %)</span></div>
@@ -2111,8 +2127,10 @@ function rProg(){
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pm]'); if (b){ progMode = b.dataset.pm; rProg(); } });
 // Auf- und Zuklappen der Übersichts-Bereiche merken (nur Darstellung, keine Budgetdaten)
-const SEC_DEF = {ns:true, cats:true, donut:false, year:false, pots:false, inv:false, recent:true};
+const SEC_DEF = {ns:false, cats:false, bal:false, prog:false, donut:false, year:false, pots:false, inv:false, recent:false};
 let secOpen = {...SEC_DEF}; try { Object.assign(secOpen, JSON.parse(localStorage.getItem('budgetapp.ui') || '{}')); } catch {}
+// Übersicht kürzer (1.1.2027): einmalig alle Bereiche der Übersicht zuklappen, danach merkt sich die App wieder, was offen ist
+if (secOpen._v !== 2){ ['ns','cats','bal','prog','donut','trend','year','pots','inv','recent'].forEach(k => secOpen[k] = false); secOpen._v = 2; try { localStorage.setItem('budgetapp.ui', JSON.stringify(secOpen)); } catch {} }
 document.querySelectorAll('details.sec').forEach(d => { d.open = !!secOpen[d.dataset.sec];
   d.addEventListener('toggle', () => { secOpen[d.dataset.sec] = d.open; try { localStorage.setItem('budgetapp.ui', JSON.stringify(secOpen)); } catch {} }); });
 
@@ -4001,9 +4019,9 @@ function betDraw(){ const B = S.bet = S.bet || {on:true}, el = $('betCard'); $('
     el.innerHTML = `<div class="bh"><span class="bm">${ENTE}</span><span><b>Wette läuft</b><br><span class="small">${betText(c)} ${c.kind === 'none' ? (n ? 'Schon ' + n + '× gebucht, die Wette ist verloren.' : 'Bisher gut!') : 'Bisher ' + fm(sp) + ' von ' + fm0(c.lim) + '.'} ${left > 0 ? 'Noch ' + left + (left === 1 ? ' Tag' : ' Tage') + '.' : 'Heute ist der letzte Tag.'}</span></span></div>${ok ? '' : '<div class="bb"><button type="button" data-bet="ok">Wette beenden</button></div>'}`; return; }
   if ((B.skipWk || '') === wk){ el.hidden = true; return; }
   const o = betOffer(); if (!o){ el.hidden = true; return; } B.offer = o;
-  el.className = 'betcard'; el.hidden = false;
-  el.innerHTML = `<div class="bh"><span class="bm">${ENTE}</span><span><b>Wette mit Ente</b><br><span class="small">${betText(o)}</span></span></div><div class="bb"><button type="button" class="pri" data-bet="take">Wette gilt</button><button type="button" data-bet="other">Andere Wette</button><button type="button" data-bet="skip">Diese Woche nicht</button><button type="button" class="ghost" data-bet="off">Wetten aus</button></div>`; }
-$('betCard').addEventListener('click', e => { const b = e.target.closest('[data-bet]'); if (!b) return; const B = S.bet, k = b.dataset.bet, wk = ymd(wkStart(new Date()));
+  el.className = 'betcard' + (B.offerOpen ? '' : ' mini'); el.hidden = false;
+  el.innerHTML = `<div class="bh"><span class="bm">${ENTE}</span><span><b>Ente bietet dir eine Wette an${B.offerOpen ? '' : ' ›'}</b><br><span class="small">${betText(o)}</span></span></div><div class="bb"><button type="button" class="pri" data-bet="take">Wette gilt</button><button type="button" data-bet="other">Andere Wette</button><button type="button" data-bet="skip">Diese Woche nicht</button><button type="button" class="ghost" data-bet="off">Wetten aus</button></div>`; }
+$('betCard').addEventListener('click', e => { const b = e.target.closest('[data-bet]'); if (!b){ if ($('betCard').classList.contains('mini')){ S.bet.offerOpen = true; betDraw(); } return; } const B = S.bet, k = b.dataset.bet, wk = ymd(wkStart(new Date()));
   if (k === 'take' && B.offer){ B.cur = {...B.offer, wk}; B.skip = []; save(); betDraw(); toast('Die Wette gilt bis Sonntag. Ente drückt die Daumen 🦆'); }
   else if (k === 'other'){ (B.skip = B.skip || []).push(B.offer?.cat); betDraw(); }
   else if (k === 'skip'){ B.skipWk = wk; B.skip = []; save(); betDraw(); }
@@ -4264,7 +4282,10 @@ function newsCheck(){ let seen = ''; try { seen = store?.getItem(KEY + '.news') 
   // Neuigkeiten als kleine Karte oben auf der Übersicht statt Fenster, wegklickbar
   const top = NEWS.items.slice(0, 4), more = NEWS.items.length - top.length;
   $('newsMini').innerHTML = top.map(([i, t]) => `<li><i aria-hidden="true">${i}</i>${esc(t)}</li>`).join('') + (more > 0 ? `<li class="more">und ${more} weitere</li>` : '');
+  $('newsCard').classList.add('one'); const cnt = $('newsCard').querySelector('.ncn') || Object.assign(document.createElement('span'), {className:'ncn'});
+  cnt.textContent = 'Ansehen ›'; $('newsX').before(cnt);
   $('newsCard').hidden = false; }
+$('newsCard').addEventListener('click', e => { if (e.target.closest('#newsX')) return; if ($('newsCard').classList.contains('one')) $('newsAll').click(); });
 const newsDone = () => { try { store?.setItem(KEY + '.news', NEWS.v); } catch {} $('newsCard').hidden = true; };
 $('newsX').onclick = newsDone;
 $('newsAll').onclick = () => { newsDone(); $('newsOpen').click(); };
@@ -4429,7 +4450,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-104cd2fc89', STAND = '01.01.2027, 22:18 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-d68f97189a', STAND = '01.01.2027, 22:38 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
