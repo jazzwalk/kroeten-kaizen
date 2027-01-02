@@ -445,6 +445,9 @@ main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .ovch{display:grid;gap:6px;margin-top:4px}.ovch label{display:flex;align-items:center;gap:8px;margin:0;font-size:15px}.ovch label{justify-content:flex-start;flex-wrap:nowrap}#overList .ovch input[type=radio]{appearance:auto;-webkit-appearance:radio;width:20px;height:20px;min-height:0;flex:none;margin:0;padding:0;box-shadow:none;border:0;background:none;accent-color:#2c3c73}#overList .ovch input[type=number]{width:100px;flex:none;min-height:40px;padding:4px 10px;margin:0}
 .fab2{position:fixed;z-index:6;bottom:calc(158px + env(safe-area-inset-bottom));right:max(20px,calc(50% - 430px));min-height:44px;border-radius:22px;padding:0 14px;font-size:15px}
 .fab2>span{color:light-dark(#2c3c73,#f2b632);font-weight:700}
+.shx{position:sticky;top:0;z-index:3;justify-self:end;align-self:start;width:40px;height:40px;min-height:40px;padding:0;margin:-8px -8px -52px auto;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:24px;line-height:1;font-weight:500;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--sh1)}
+.sheet .row:has(>h2)>[data-close]:not(.shx),.sheet .row:has(>h2)>.ghost[data-close]{display:none}
+.sheet .row:has(>h2){padding-right:44px}
 @media(hover:hover){.exp.tap:hover,.qc:hover{background:light-dark(#f5f6fb,#1e2340)}button:hover{filter:brightness(1.04)}}
 .news{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .news li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
@@ -889,9 +892,11 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
   </form>
 </div>
 <div class="sheet" id="sFabPick" role="dialog" aria-modal="true" aria-labelledby="sFabPickT">
+  <form onsubmit="return false">
   <div class="grab" aria-hidden="true"></div>
   <div class="row"><h2 id="sFabPickT" style="margin:0">In welchen Topf?</h2><button type="button" class="ghost" data-close>Schließen</button></div>
   <ul class="list" id="fabPickList"></ul>
+  </form>
 </div>
 <div class="sheet" id="sOver" role="dialog" aria-modal="true" aria-labelledby="sOverT">
   <form id="fOver">
@@ -2489,10 +2494,21 @@ function potCard(p){
 }
 
 // Sheets
-const open = (id, nofocus) => { $(id).classList.add('on'); if (!nofocus) setTimeout(() => $(id).querySelector('input:not([type=checkbox]),select')?.focus({preventScroll:true}), 50); };
-const close = id => $(id).classList.remove('on');
-document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) close(s.id); }));
-addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.sheet.on').forEach(s => close(s.id)); });
+// Fenster-Stapel: Wer aus einem Fenster (z. B. „Mehr“) ein anderes öffnet und dort abbricht, landet wieder im ersten Fenster
+let sheetStack = [], lastClosed = null, goingBack = false;
+const shxSync = el => { const b = el.querySelector(':scope > * > .shx'); if (!b) return; const p = el.dataset.parent; b.innerHTML = p ? '‹' : '×'; b.setAttribute('aria-label', p ? 'Zurück' : 'Schließen'); b.title = p ? 'Zurück' : 'Schließen'; };
+const open = (id, nofocus) => { const el = $(id);
+  if (!goingBack && lastClosed && lastClosed.id !== id && Date.now() - lastClosed.t < 80 && !$(lastClosed.id).classList.contains('on')) el.dataset.parent = lastClosed.id; else if (!goingBack && !el.classList.contains('on')) delete el.dataset.parent;
+  lastClosed = null; el.classList.add('on'); sheetStack = sheetStack.filter(x => x !== id); sheetStack.push(id); shxSync(el);
+  if (!nofocus) setTimeout(() => el.querySelector('input:not([type=checkbox]),select')?.focus({preventScroll:true}), 50); };
+const close = id => { const el = $(id); if (el.classList.contains('on')) lastClosed = {id, t:Date.now()}; el.classList.remove('on'); sheetStack = sheetStack.filter(x => x !== id); };
+function back(id){ const el = $(id), p = el.dataset.parent; close(id); lastClosed = null; delete el.dataset.parent;
+  if (p && $(p) && !$(p).classList.contains('on')){ goingBack = true; try { if (p === 'sMore') $('hSetup').click(); else open(p, true); } finally { goingBack = false; } } }
+const topSheet = () => { for (let i = sheetStack.length - 1; i >= 0; i--) if ($(sheetStack[i]).classList.contains('on')) return sheetStack[i]; return document.querySelector('.sheet.on')?.id; };
+document.querySelectorAll('.sheet').forEach(sh => { const pan = sh.firstElementChild; if (!pan) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'shx'; b.dataset.close = ''; b.textContent = '×'; b.setAttribute('aria-label', 'Schließen'); pan.prepend(b); });
+document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) back(s.id); }));
+addEventListener('keydown', e => { if (e.key === 'Escape'){ const t = topSheet(); if (t) back(t); } }); // nur das oberste Fenster, auch bei der Zurück-Taste unter Android
 
 let toastT, undoFn;
 function toast(t, undo){
@@ -3327,7 +3343,7 @@ $('todayBtn').onclick = () => { cur = new Date(); cur.setDate(1); render(); };
   addEventListener('touchend', e => {
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     const sheet = el?.closest?.('.sheet.on form');
-    if (sheet && dy > 90 && Math.abs(dx) < 60 && sheet.scrollTop <= 0 && !el.closest('input,select,textarea,.recent,.scroll')){ close(sheet.parentElement.id); return; }
+    if (sheet && dy > 90 && Math.abs(dx) < 60 && sheet.scrollTop <= 0 && !el.closest('input,select,textarea,.recent,.scroll')){ back(sheet.parentElement.id); return; }
     if (!el || Math.abs(dx) < 70 || Math.abs(dy) > 45 || Math.abs(dx) < 2 * Math.abs(dy)) return;
     if (sx < 24 || sx > innerWidth - 24) return; // Rand-Geste des iPhones (Zurück) nicht stören
     if (el.closest('input,select,textarea,.seg,.recent,.chips,.trtabs,.typ,.dq,#cmtBar') || hScroll(el)) return;
@@ -3635,7 +3651,7 @@ $('ob').addEventListener('input', e => { const i = e.target;
 });
 $('ob').addEventListener('change', e => { if (e.target.tagName === 'SELECT') e.target.dispatchEvent(new Event('input', {bubbles:true})); });
 $('obBack').onclick = () => { if (ob.step > 0){ ob.step--; obRender(); } };
-$('obClose').onclick = () => obHide(!!ob?.only);
+$('obClose').onclick = () => { const p = ob?.only ? obParent : null; obHide(!!ob?.only); obParent = null; if (p === 'sMore') $('hSetup').click(); else if (p && $(p)) open(p, true); };
 $('obAlt').onclick = () => { const st = OB_STEPS[ob.step];
   if (st === 'welcome'){ obHide(); return; } // Demo ansehen
   if (st === 'pots') Object.values(ob.pots).forEach(q => { if (q.kind !== 'anlage') q.on = false; });
@@ -3774,7 +3790,8 @@ function paneOpen(k){ document.querySelectorAll('#paneBody>details').forEach(d =
 document.addEventListener('click', e => { const b = e.target.closest('[data-pane]'); if (!b) return; close('sMore'); paneOpen(b.dataset.pane); });
 function hSetupDraw(){ const setup = S.sample || S.fresh || !S.cats.length, b = $('hSetup'); b.classList.toggle('more', !setup); b.classList.toggle('pri', setup); b.setAttribute('aria-label', setup ? 'Einrichten' : 'Mehr'); b.querySelector('.hbl').textContent = setup ? 'Einrichten' : 'Mehr'; }
 $('obCtaBtn').onclick = obOpen; $('obStart').onclick = obOpen; $('hSetup').onclick = e => { if (S.sample || S.fresh || !S.cats.length) return obOpen(e); $('moreKto').hidden = !(S.startYM && today() >= S.startYM + '-01'); open('sMore', true); };
-function obStep(name){ obAuto = false; obTouched = true; obInit(); try { obFromState(S); } catch(e){ return obOpen(true); } ob.step = OB_STEPS.indexOf(name); ob.only = name; obRender(); $('ob').hidden = false; document.body.style.overflow = 'hidden'; }
+let obParent = null;
+function obStep(name){ obParent = lastClosed && Date.now() - lastClosed.t < 80 ? lastClosed.id : null; obAuto = false; obTouched = true; obInit(); try { obFromState(S); } catch(e){ return obOpen(true); } ob.step = OB_STEPS.indexOf(name); ob.only = name; obRender(); $('ob').hidden = false; document.body.style.overflow = 'hidden'; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; const k = b.dataset.more; close('sMore'); if (k === 'abo') return openAbo(); if (k === 'kto') return ktoOpen(); if (k === 'recd') return recdOpen(); if (k === 'imp') return $('openImp').click(); if (k === 'all') return obOpen(e); if (k === 'kfz'){ obStep('fix'); if (!ob.fix['Kfz-Steuer']?.on) ob.fix['Kfz-Steuer'] = {on:1, amt:'', per:'y', owner:'shared'}; obRender(); return openKfz('ob'); } obStep(k); });
 
 // ---------- Tour ----------
@@ -4544,7 +4561,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-346956218e', STAND = '02.01.2027, 11:28 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-910a9a7fb8', STAND = '02.01.2027, 11:43 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
