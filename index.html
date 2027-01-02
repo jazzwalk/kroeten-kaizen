@@ -443,6 +443,8 @@ header.top .month{margin-top:10px}
 main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .ovlist{margin:10px 0}.ovitem{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}.ovitem .row b{display:flex;align-items:center;gap:8px}.ovitem .row b::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c)}
 .ovch{display:grid;gap:6px;margin-top:4px}.ovch label{display:flex;align-items:center;gap:8px;margin:0;font-size:15px}.ovch label{justify-content:flex-start;flex-wrap:nowrap}#overList .ovch input[type=radio]{appearance:auto;-webkit-appearance:radio;width:20px;height:20px;min-height:0;flex:none;margin:0;padding:0;box-shadow:none;border:0;background:none;accent-color:#2c3c73}#overList .ovch input[type=number]{width:100px;flex:none;min-height:40px;padding:4px 10px;margin:0}
+.fab2{position:fixed;z-index:6;bottom:calc(158px + env(safe-area-inset-bottom));right:max(20px,calc(50% - 430px));min-height:44px;border-radius:22px;padding:0 14px;font-size:15px}
+.fab2>span{color:light-dark(#2c3c73,#f2b632);font-weight:700}
 @media(hover:hover){.exp.tap:hover,.qc:hover{background:light-dark(#f5f6fb,#1e2340)}button:hover{filter:brightness(1.04)}}
 .news{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .news li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
@@ -777,7 +779,7 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
 </section>
 </main>
 
-<button class="fab yel" id="fab" aria-label="Eintragen"><span class="fp" aria-hidden="true">+</span><span class="fl">Eintragen</span></button>
+<button type="button" class="fab2 soft" id="fab2" hidden aria-label="Ausgabe eintragen"><span aria-hidden="true">+</span> Ausgabe</button><button class="fab yel" id="fab" aria-label="Eintragen"><span class="fp" aria-hidden="true">+</span><span class="fl">Eintragen</span></button>
 
 <nav class="tabs" aria-label="Bereiche">
   <a href="#uebersicht" data-v="uebersicht"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><rect x="3" y="3" width="8" height="10" rx="1"/><rect x="13" y="3" width="8" height="6" rx="1"/><rect x="13" y="11" width="8" height="10" rx="1"/><rect x="3" y="15" width="8" height="6" rx="1"/></svg>Übersicht</a>
@@ -885,6 +887,11 @@ details.sec>summary h2{min-width:min-content}details.sec>summary .sv{min-width:0
   </details>
   </div>
   </form>
+</div>
+<div class="sheet" id="sFabPick" role="dialog" aria-modal="true" aria-labelledby="sFabPickT">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="row"><h2 id="sFabPickT" style="margin:0">In welchen Topf?</h2><button type="button" class="ghost" data-close>Schließen</button></div>
+  <ul class="list" id="fabPickList"></ul>
 </div>
 <div class="sheet" id="sOver" role="dialog" aria-modal="true" aria-labelledby="sOverT">
   <form id="fOver">
@@ -1829,6 +1836,7 @@ let jumpedFor = '';
 function render(){
   { const n = new Date(), nYM = ymOf(n.getFullYear(), n.getMonth()); /* liegt der Start in der Zukunft, gleich den Startmonat zeigen */
     if (S.startYM && S.startYM > nYM && jumpedFor !== S.startYM && !S.sample && ymOf(Y(), M()) === nYM){ jumpedFor = S.startYM; const [sy, sm] = S.startYM.split('-').map(Number); cur = new Date(sy, sm - 1, 1); } }
+  try { fabDraw(); } catch {}
   $('monthLbl').textContent = MONTHS[M()] + ' ' + Y();
   { const n = new Date(); $('todayBtn').hidden = n.getFullYear() === Y() && n.getMonth() === M(); }
   $('ttl').textContent = {uebersicht:'Übersicht', ausgaben:'Buchungen', budgets:'Budgets', toepfe:'Sparen', schulden:'Schulden'}[view];
@@ -1929,7 +1937,7 @@ function rOv(){
     ? `<button class="soft" id="sweepBtn">Rest in einen Topf schieben</button>${swept ? `<span class="small">Bereits ${fm(swept)} verschoben.</span>` : ''}` : (swept ? `<span class="small">${fm(swept)} des Monats in Töpfe verschoben.</span>` : '');
   donut(y, m);
   noSpend(y, m);
-  trend(y, m); quickDraw(); rulesDraw(); taxDrawList(); betDraw(); hSetupDraw(); recdCardDraw(); overCardDraw(); bkLastDraw();
+  trend(y, m); quickDraw(); rulesDraw(); taxDrawList(); betDraw(); hSetupDraw(); recdCardDraw(); overCardDraw(); bkLastDraw(); fabDraw();
   settleCard();
   rProg();
   const b = balance(y, m), base = Math.max(b.income, b.spent) || 1;
@@ -2748,7 +2756,20 @@ $('eDel').onclick = () => {
 };
 { let lastY = scrollY, fabT; addEventListener('scroll', () => { const y = scrollY, f = $('fab'); if (Math.abs(y - lastY) < 6) return;
     f.classList.toggle('mini', y > 140 && y > lastY); lastY = y; clearTimeout(fabT); fabT = setTimeout(() => { if (scrollY < 140) f.classList.remove('mini'); }, 250); }, {passive:true}); }
-$('fab').onclick = () => { openEntry(null); try { $('eAmt').focus({preventScroll:true}); } catch {} }; // direkt im Tipp, damit das iPhone die Tastatur öffnet
+const fabEntry = () => { openEntry(null); try { $('eAmt').focus({preventScroll:true}); } catch {} };
+// „+“ passt sich dem offenen Tab an; eine normale Ausgabe bleibt daneben mit einem Tipp erreichbar
+function fabMode(){ if (view === 'toepfe') return potTab === 'anl' ? 'anl' : 'spar'; if (view === 'schulden') return 'debt'; return 'entry'; }
+function fabDraw(){ const k = fabMode(), L = {entry:'Eintragen', spar:'Einzahlen', anl:'Anlegen', debt:'Schuld'}, A = {entry:'Eintragen', spar:'In einen Spartopf einzahlen', anl:'Geld anlegen', debt:'Schuld eintragen'};
+  $('fab').querySelector('.fl').textContent = L[k]; $('fab').setAttribute('aria-label', A[k]); $('fab2').hidden = k === 'entry'; document.body.classList.toggle('fab2on', k !== 'entry'); }
+function fabPots(anl){ const L = S.pots.filter(p => !!isAnl(p) === anl && inScope(p));
+  if (!L.length){ $('addPot').click(); return; }
+  if (L.length === 1) return move(L[0].id, 1);
+  $('sFabPickT').textContent = anl ? 'Wo legst du an?' : 'In welchen Topf?';
+  $('fabPickList').innerHTML = L.map(p => `<li class="exp tap" data-fpot="${esc(p.id)}" style="--c:${colP(p)}"><span class="nm">${icon(p.name, colP(p))}${esc(p.name)}</span><span class="amt">${fm0(potBal(p))}${p.goal > 0 ? ' <span class="small">/ ' + fm0(p.goal) + '</span>' : ''} ›</span></li>`).join('');
+  open('sFabPick'); }
+$('fabPickList').addEventListener('click', e => { const r = e.target.closest('[data-fpot]'); if (!r) return; close('sFabPick'); move(r.dataset.fpot, 1); });
+$('fab2').onclick = fabEntry;
+$('fab').onclick = () => { const k = fabMode(); if (k === 'spar') return fabPots(false); if (k === 'anl') return fabPots(true); if (k === 'debt') return editDebt(null); fabEntry(); }; // direkt im Tipp, damit das iPhone die Tastatur öffnet
 $('fExp').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#eAmt,#eNote')){ e.preventDefault(); if (e.target.id === 'eAmt' && !$('eNote').value) { $('eNote').focus(); return; } $('fExp').requestSubmit($('eSave')); } });
 $('eDate').addEventListener('change', () => humHint());
 let amtT; $('eAmt').oninput = () => { $('eAmt').setCustomValidity(''); clearTimeout(amtT); amtT = setTimeout(() => { if (typ === 'out' && !editRef) chips(); }, 250); };
@@ -3324,7 +3345,7 @@ $('todayBtn').onclick = () => { cur = new Date(); cur.setDate(1); render(); };
 $('prev').onclick = () => { cur.setMonth(cur.getMonth()-1); render(); };
 $('next').onclick = () => { cur.setMonth(cur.getMonth()+1); render(); };
 $('q').oninput = rExp; $('fCat').onchange = rExp;
-const route = () => { const h = location.hash.slice(1); if (h === 'anlegen' || h === 'toepfe') potTab = h === 'anlegen' ? 'anl' : 'spar'; view = h === 'anlegen' ? 'toepfe' : ['uebersicht','ausgaben','budgets','toepfe','schulden'].includes(h) ? h : 'uebersicht'; render(); };
+const route = () => { const h = location.hash.slice(1); if (h === 'anlegen' || h === 'toepfe') potTab = h === 'anlegen' ? 'anl' : 'spar'; view = h === 'anlegen' ? 'toepfe' : ['uebersicht','ausgaben','budgets','toepfe','schulden'].includes(h) ? h : 'uebersicht'; render(); try { fabDraw(); } catch {} };
 addEventListener('hashchange', route);
 document.querySelector('nav.tabs').addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && location.hash === a.getAttribute('href')){ e.preventDefault(); scrollTo({top:0, behavior:'smooth'}); } }); // Tipp auf den aktiven Bereich: nach oben
 addEventListener('claude:export', e => e.detail?.setRows?.('#expList', S.exp.map(x => ({Datum:x.date, Betrag:fm(x.amt), Kategorie:catBy(x.cat)?.name||'', Topf:potBy(x.pot||x.to)?.name||'', Notiz:x.note||''}))));
@@ -4287,7 +4308,8 @@ function wishRender(){
 }
 $('wOpts').onclick = e => { const b = e.target.closest('[data-wish]'); if (!b) return; const k = b.dataset.wish; wishOn.has(k) ? wishOn.delete(k) : wishOn.add(k); wishRender(); };
 $('wText').oninput = wishRender;
-const NEWS = {v:'2027-01-01f', date:'1. Januar 2027', items:[
+const NEWS = {v:'2027-01-02a', date:'2. Januar 2027', items:[
+  ['➕','Das „+“ passt zum Tab','Bei den Spartöpfen zahlt es in einen Topf ein, bei Investieren legt es an, bei Schulden trägt es eine Schuld ein. Eine normale Ausgabe geht dort über „+ Ausgabe“ direkt darüber.'],
   ['🧮','Budgets, die nicht mehr passen','War eine Kategorie drei Monate in Folge über Budget oder wird ein Spartopf nicht rechtzeitig voll, fragt die App einmal freundlich nach: anpassen oder so lassen. Auch im Monatsabschluss.'],
   ['💾','Backup als Datei','Unter „Mehr“ → Daten und Backup sicherst du alles mit einem Tipp als Datei, auf dem iPhone über „In Dateien sichern“. Beim Einspielen zeigt die App vorher, was drin ist, und du kannst es rückgängig machen.'],
   ['☰','Alles unter „Mehr“','Oben rechts gibt es jetzt „Mehr“ statt Stern und Fragezeichen: Importieren, Kontostand abgleichen, Steuer-Merker, Gelernte Händler, Haushalt und Einstellungen, Daten und Backup, Tour und das Nachtragen einzelner Einrichtungsschritte. Unter Budgets stehen nur noch Budgets und regelmäßige Zahlungen.'],
@@ -4522,7 +4544,7 @@ setTimeout(ideaHighlight, 1200);
 <script>
 /* Hält die Webseite aktuell: vergleicht den geladenen Stand mit version.json auf dem Server. Budgetdaten (localStorage) bleiben unberührt. */
 (() => {
-  const BUILD = 'kroeten-d5f9e1ac57', STAND = '01.01.2027, 23:05 Uhr', TRIED = 'kroeten.update';
+  const BUILD = 'kroeten-346956218e', STAND = '02.01.2027, 11:28 Uhr', TRIED = 'kroeten.update';
   const info = document.getElementById('storeInfo');
   if (info) info.insertAdjacentHTML('afterend', '<p class="small" id="appStand">Version vom ' + STAND + '</p>');
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {}));
